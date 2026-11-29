@@ -1,19 +1,19 @@
 {
   "status": "ready",
-  "updatedAt": "2026-11-28T20:06:56.834Z",
+  "updatedAt": "2026-11-29T20:33:21.217Z",
   "steamId": "76561198825902593",
   "profile": {
     "name": "awaqwq233",
     "url": "https://steamcommunity.com/profiles/76561198825902593/",
     "avatar": "https://avatars.steamstatic.com/2dbaaaafea7b99a6f70aa52e737976ca0632fb2e_full.jpg",
-    "status": 3,
-    "lastLogoff": "2026-11-27T18:38:10.000Z"
+    "status": 0,
+    "lastLogoff": "2026-11-29T17:20:49.000Z"
   },
   "stats": {
     "gameCount": 262,
-    "playedGameCount": 187,
-    "totalMinutes": 181132,
-    "recentMinutes": 849
+    "playedGameCount": 188,
+    "totalMinutes": 181253,
+    "recentMinutes": 850
   },
   "games": [
     {
@@ -850,6 +850,34 @@
       }
     },
     {
+      "appid": 1617400,
+      "name": "The Bazaar",
+      "playtimeForever": 1131,
+      "playtimeTwoWeeks": 72,
+      "lastPlayed": "2026-11-29T17:18:58.000Z",
+      "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/1617400/9fa251921f007cfa0f074b3a548f083cb3150d1c.jpg",
+      "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/1617400/header.jpg",
+      "storeUrl": "https://store.steampowered.com/app/1617400/",
+      "storeInfo": {
+        "type": "game",
+        "isFree": false,
+        "categoryIds": [
+          2,
+          1,
+          49,
+          36,
+          35,
+          68,
+          74,
+          79,
+          69
+        ],
+        "genreIds": [
+          "2"
+        ]
+      }
+    },
+    {
       "appid": 1922560,
       "name": "Plants vs. Zombies™ Garden Warfare 2: Deluxe Edition",
       "playtimeForever": 1079,
@@ -874,34 +902,6 @@
         "genreIds": [
           "1",
           "4",
-          "2"
-        ]
-      }
-    },
-    {
-      "appid": 1617400,
-      "name": "The Bazaar",
-      "playtimeForever": 1059,
-      "playtimeTwoWeeks": 0,
-      "lastPlayed": "2026-11-12T12:45:36.000Z",
-      "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/1617400/9fa251921f007cfa0f074b3a548f083cb3150d1c.jpg",
-      "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/1617400/header.jpg",
-      "storeUrl": "https://store.steampowered.com/app/1617400/",
-      "storeInfo": {
-        "type": "game",
-        "isFree": false,
-        "categoryIds": [
-          2,
-          1,
-          49,
-          36,
-          35,
-          68,
-          74,
-          79,
-          69
-        ],
-        "genreIds": [
           "2"
         ]
       }
@@ -1625,7 +1625,7 @@
       "appid": 550,
       "name": "Left 4 Dead 2",
       "playtimeForever": 614,
-      "playtimeTwoWeeks": 120,
+      "playtimeTwoWeeks": 0,
       "lastPlayed": "2026-11-15T11:40:47.000Z",
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/550/7d5a243f9500d2f8467312822f8af2a2928777ed.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/550/header.jpg",
@@ -4667,6 +4667,40 @@
         ],
         "genreIds": [
           "23"
+        ]
+      }
+    },
+    {
+      "appid": 3240220,
+      "name": "Grand Theft Auto V Enhanced",
+      "playtimeForever": 49,
+      "playtimeTwoWeeks": 49,
+      "lastPlayed": "2026-11-29T12:50:43.000Z",
+      "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/3240220/8355a7bbdb704f727bfba80ec56bc7228991338e.jpg",
+      "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/3240220/header.jpg",
+      "storeUrl": "https://store.steampowered.com/app/3240220/",
+      "storeInfo": {
+        "type": "game",
+        "isFree": false,
+        "categoryIds": [
+          2,
+          1,
+          49,
+          36,
+          9,
+          38,
+          22,
+          35,
+          57,
+          58,
+          18,
+          41,
+          42
+        ],
+        "genreIds": [
+          "1",
+          "25",
+          "9"
         ]
       }
     },
@@ -8272,40 +8306,6 @@
           "28",
           "2",
           "70"
-        ]
-      }
-    },
-    {
-      "appid": 3240220,
-      "name": "Grand Theft Auto V Enhanced",
-      "playtimeForever": 0,
-      "playtimeTwoWeeks": 0,
-      "lastPlayed": null,
-      "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/3240220/8355a7bbdb704f727bfba80ec56bc7228991338e.jpg",
-      "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/3240220/header.jpg",
-      "storeUrl": "https://store.steampowered.com/app/3240220/",
-      "storeInfo": {
-        "type": "game",
-        "isFree": false,
-        "categoryIds": [
-          2,
-          1,
-          49,
-          36,
-          9,
-          38,
-          22,
-          35,
-          57,
-          58,
-          18,
-          41,
-          42
-        ],
-        "genreIds": [
-          "1",
-          "25",
-          "9"
         ]
       }
     }
