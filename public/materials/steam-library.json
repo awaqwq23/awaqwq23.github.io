@@ -1,19 +1,19 @@
 {
   "status": "ready",
-  "updatedAt": "2026-11-30T08:27:02.160Z",
+  "updatedAt": "2026-12-01T02:10:11.108Z",
   "steamId": "76561198825902593",
   "profile": {
     "name": "awaqwq233",
     "url": "https://steamcommunity.com/profiles/76561198825902593/",
     "avatar": "https://avatars.steamstatic.com/2dbaaaafea7b99a6f70aa52e737976ca0632fb2e_full.jpg",
-    "status": 1,
-    "lastLogoff": "2026-11-30T04:17:37.000Z"
+    "status": 0,
+    "lastLogoff": "2026-11-30T16:37:35.000Z"
   },
   "stats": {
     "gameCount": 266,
-    "playedGameCount": 190,
-    "totalMinutes": 181568,
-    "recentMinutes": 981
+    "playedGameCount": 191,
+    "totalMinutes": 181860,
+    "recentMinutes": 1273
   },
   "games": [
     {
@@ -2141,6 +2141,37 @@
       }
     },
     {
+      "appid": 3446770,
+      "name": "Sakura Arms ~Radiant Duels~ ",
+      "playtimeForever": 389,
+      "playtimeTwoWeeks": 389,
+      "lastPlayed": "2026-11-30T10:55:21.000Z",
+      "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/3446770/15ca42ac2596033bbde3e887d628fb0c0a5c5eaa.jpg",
+      "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/3446770/header.jpg",
+      "storeUrl": "https://store.steampowered.com/app/3446770/",
+      "storeInfo": {
+        "type": "game",
+        "isFree": false,
+        "categoryIds": [
+          2,
+          1,
+          49,
+          36,
+          22,
+          68,
+          74,
+          23,
+          15,
+          25,
+          62
+        ],
+        "genreIds": [
+          "2",
+          "70"
+        ]
+      }
+    },
+    {
       "appid": 4704690,
       "name": "MECCHA CHAMELEON",
       "playtimeForever": 384,
@@ -3149,37 +3180,6 @@
       }
     },
     {
-      "appid": 3446770,
-      "name": "Sakura Arms ~Radiant Duels~ ",
-      "playtimeForever": 225,
-      "playtimeTwoWeeks": 225,
-      "lastPlayed": "2026-11-30T08:10:36.000Z",
-      "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/3446770/15ca42ac2596033bbde3e887d628fb0c0a5c5eaa.jpg",
-      "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/3446770/header.jpg",
-      "storeUrl": "https://store.steampowered.com/app/3446770/",
-      "storeInfo": {
-        "type": "game",
-        "isFree": false,
-        "categoryIds": [
-          2,
-          1,
-          49,
-          36,
-          22,
-          68,
-          74,
-          23,
-          15,
-          25,
-          62
-        ],
-        "genreIds": [
-          "2",
-          "70"
-        ]
-      }
-    },
-    {
       "appid": 881100,
       "name": "Noita",
       "playtimeForever": 213,
@@ -3933,6 +3933,41 @@
       }
     },
     {
+      "appid": 1931770,
+      "name": "Chants of Sennaar",
+      "playtimeForever": 131,
+      "playtimeTwoWeeks": 131,
+      "lastPlayed": "2026-11-30T09:00:03.000Z",
+      "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/1931770/99618001a2111dd020f1fc957c5c47c0d6d5d327.jpg",
+      "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/1931770/header.jpg",
+      "storeUrl": "https://store.steampowered.com/app/1931770/",
+      "storeInfo": {
+        "type": "game",
+        "isFree": false,
+        "categoryIds": [
+          2,
+          22,
+          28,
+          29,
+          67,
+          68,
+          76,
+          55,
+          56,
+          57,
+          58,
+          79,
+          77,
+          23,
+          62
+        ],
+        "genreIds": [
+          "25",
+          "23"
+        ]
+      }
+    },
+    {
       "appid": 2918500,
       "name": "Cozy Island",
       "playtimeForever": 124,
@@ -4336,41 +4371,6 @@
       }
     },
     {
-      "appid": 1931770,
-      "name": "Chants of Sennaar",
-      "playtimeForever": 90,
-      "playtimeTwoWeeks": 90,
-      "lastPlayed": "2026-11-30T08:18:46.000Z",
-      "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/1931770/99618001a2111dd020f1fc957c5c47c0d6d5d327.jpg",
-      "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/1931770/header.jpg",
-      "storeUrl": "https://store.steampowered.com/app/1931770/",
-      "storeInfo": {
-        "type": "game",
-        "isFree": false,
-        "categoryIds": [
-          2,
-          22,
-          28,
-          29,
-          67,
-          68,
-          76,
-          55,
-          56,
-          57,
-          58,
-          79,
-          77,
-          23,
-          62
-        ],
-        "genreIds": [
-          "25",
-          "23"
-        ]
-      }
-    },
-    {
       "appid": 204360,
       "name": "Castle Crashers",
       "playtimeForever": 87,
@@ -4451,6 +4451,47 @@
           "3",
           "2",
           "37"
+        ]
+      }
+    },
+    {
+      "appid": 4815320,
+      "name": "Gold Miner: Party Rush",
+      "playtimeForever": 87,
+      "playtimeTwoWeeks": 87,
+      "lastPlayed": "2026-11-30T14:02:51.000Z",
+      "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/4815320/9954cc6ff4123b97b3d7dd0a2fe27c296f922dda.jpg",
+      "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/4815320/header.jpg",
+      "storeUrl": "https://store.steampowered.com/app/4815320/",
+      "storeInfo": {
+        "type": "game",
+        "isFree": false,
+        "categoryIds": [
+          2,
+          1,
+          49,
+          36,
+          37,
+          9,
+          38,
+          39,
+          24,
+          22,
+          28,
+          67,
+          68,
+          76,
+          59,
+          69,
+          23,
+          25,
+          44
+        ],
+        "genreIds": [
+          "1",
+          "4",
+          "23",
+          "70"
         ]
       }
     },
@@ -8405,47 +8446,6 @@
           "23",
           "28",
           "2",
-          "70"
-        ]
-      }
-    },
-    {
-      "appid": 4815320,
-      "name": "Gold Miner: Party Rush",
-      "playtimeForever": 0,
-      "playtimeTwoWeeks": 0,
-      "lastPlayed": null,
-      "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/4815320/9954cc6ff4123b97b3d7dd0a2fe27c296f922dda.jpg",
-      "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/4815320/header.jpg",
-      "storeUrl": "https://store.steampowered.com/app/4815320/",
-      "storeInfo": {
-        "type": "game",
-        "isFree": false,
-        "categoryIds": [
-          2,
-          1,
-          49,
-          36,
-          37,
-          9,
-          38,
-          39,
-          24,
-          22,
-          28,
-          67,
-          68,
-          76,
-          59,
-          69,
-          23,
-          25,
-          44
-        ],
-        "genreIds": [
-          "1",
-          "4",
-          "23",
           "70"
         ]
       }
