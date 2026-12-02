@@ -1,19 +1,19 @@
 {
   "status": "ready",
-  "updatedAt": "2026-12-01T02:10:11.108Z",
+  "updatedAt": "2026-12-02T02:37:01.999Z",
   "steamId": "76561198825902593",
   "profile": {
     "name": "awaqwq233",
     "url": "https://steamcommunity.com/profiles/76561198825902593/",
     "avatar": "https://avatars.steamstatic.com/2dbaaaafea7b99a6f70aa52e737976ca0632fb2e_full.jpg",
-    "status": 0,
+    "status": 1,
     "lastLogoff": "2026-11-30T16:37:35.000Z"
   },
   "stats": {
-    "gameCount": 266,
-    "playedGameCount": 191,
-    "totalMinutes": 181860,
-    "recentMinutes": 1273
+    "gameCount": 265,
+    "playedGameCount": 190,
+    "totalMinutes": 182287,
+    "recentMinutes": 1699
   },
   "games": [
     {
@@ -982,6 +982,37 @@
       }
     },
     {
+      "appid": 3446770,
+      "name": "Sakura Arms ~Radiant Duels~ ",
+      "playtimeForever": 976,
+      "playtimeTwoWeeks": 976,
+      "lastPlayed": "2026-12-02T02:16:04.000Z",
+      "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/3446770/15ca42ac2596033bbde3e887d628fb0c0a5c5eaa.jpg",
+      "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/3446770/header.jpg",
+      "storeUrl": "https://store.steampowered.com/app/3446770/",
+      "storeInfo": {
+        "type": "game",
+        "isFree": false,
+        "categoryIds": [
+          2,
+          1,
+          49,
+          36,
+          22,
+          68,
+          74,
+          23,
+          15,
+          25,
+          62
+        ],
+        "genreIds": [
+          "2",
+          "70"
+        ]
+      }
+    },
+    {
       "appid": 1293830,
       "name": "Forza Horizon 4",
       "playtimeForever": 918,
@@ -1329,9 +1360,9 @@
     {
       "appid": 3003460,
       "name": "Bang Bang Barrage",
-      "playtimeForever": 741,
-      "playtimeTwoWeeks": 0,
-      "lastPlayed": "2026-10-29T15:45:50.000Z",
+      "playtimeForever": 766,
+      "playtimeTwoWeeks": 24,
+      "lastPlayed": "2026-12-01T10:21:45.000Z",
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/3003460/01d276b5350c2fe17530b8670f04a2b898e23ac8.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/3003460/header.jpg",
       "storeUrl": "https://store.steampowered.com/app/3003460/",
@@ -2137,37 +2168,6 @@
         "genreIds": [
           "51",
           "57"
-        ]
-      }
-    },
-    {
-      "appid": 3446770,
-      "name": "Sakura Arms ~Radiant Duels~ ",
-      "playtimeForever": 389,
-      "playtimeTwoWeeks": 389,
-      "lastPlayed": "2026-11-30T10:55:21.000Z",
-      "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/3446770/15ca42ac2596033bbde3e887d628fb0c0a5c5eaa.jpg",
-      "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/3446770/header.jpg",
-      "storeUrl": "https://store.steampowered.com/app/3446770/",
-      "storeInfo": {
-        "type": "game",
-        "isFree": false,
-        "categoryIds": [
-          2,
-          1,
-          49,
-          36,
-          22,
-          68,
-          74,
-          23,
-          15,
-          25,
-          62
-        ],
-        "genreIds": [
-          "2",
-          "70"
         ]
       }
     },
@@ -3042,6 +3042,42 @@
       }
     },
     {
+      "appid": 2273430,
+      "name": "BlazBlue Entropy Effect",
+      "playtimeForever": 248,
+      "playtimeTwoWeeks": 7,
+      "lastPlayed": "2026-12-01T13:30:26.000Z",
+      "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/2273430/060539eb9cbd6121e431a0c580ba1d52e2b0edd0.jpg",
+      "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/2273430/header.jpg",
+      "storeUrl": "https://store.steampowered.com/app/2273430/",
+      "storeInfo": {
+        "type": "game",
+        "isFree": false,
+        "categoryIds": [
+          2,
+          1,
+          9,
+          38,
+          48,
+          39,
+          24,
+          22,
+          28,
+          55,
+          56,
+          57,
+          58,
+          23,
+          62
+        ],
+        "genreIds": [
+          "1",
+          "25",
+          "23"
+        ]
+      }
+    },
+    {
       "appid": 2853160,
       "name": "SHOOPER NOVA",
       "playtimeForever": 247,
@@ -3070,42 +3106,6 @@
           "4",
           "23",
           "2"
-        ]
-      }
-    },
-    {
-      "appid": 2273430,
-      "name": "BlazBlue Entropy Effect",
-      "playtimeForever": 241,
-      "playtimeTwoWeeks": 0,
-      "lastPlayed": "2026-02-20T15:31:42.000Z",
-      "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/2273430/060539eb9cbd6121e431a0c580ba1d52e2b0edd0.jpg",
-      "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/2273430/header.jpg",
-      "storeUrl": "https://store.steampowered.com/app/2273430/",
-      "storeInfo": {
-        "type": "game",
-        "isFree": false,
-        "categoryIds": [
-          2,
-          1,
-          9,
-          38,
-          48,
-          39,
-          24,
-          22,
-          28,
-          55,
-          56,
-          57,
-          58,
-          23,
-          62
-        ],
-        "genreIds": [
-          "1",
-          "25",
-          "23"
         ]
       }
     },
@@ -3468,36 +3468,6 @@
         "genreIds": [
           "1",
           "23"
-        ]
-      }
-    },
-    {
-      "appid": 5480890,
-      "name": "Mayday Airways Demo",
-      "playtimeForever": 192,
-      "playtimeTwoWeeks": 192,
-      "lastPlayed": "2026-11-19T13:20:44.000Z",
-      "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/5480890/5489d0b2cec8b715823667370e1fa48bdb1eda5d.jpg",
-      "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/5480890/header.jpg",
-      "storeUrl": "https://store.steampowered.com/app/5480890/",
-      "storeInfo": {
-        "type": "demo",
-        "isFree": true,
-        "categoryIds": [
-          2,
-          1,
-          9,
-          38,
-          48,
-          10,
-          22
-        ],
-        "genreIds": [
-          "1",
-          "25",
-          "4",
-          "23",
-          "28"
         ]
       }
     },
