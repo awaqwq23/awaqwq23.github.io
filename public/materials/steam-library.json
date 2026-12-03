@@ -1,19 +1,19 @@
 {
   "status": "ready",
-  "updatedAt": "2026-12-02T02:37:01.999Z",
+  "updatedAt": "2026-12-03T07:26:48.892Z",
   "steamId": "76561198825902593",
   "profile": {
     "name": "awaqwq233",
     "url": "https://steamcommunity.com/profiles/76561198825902593/",
     "avatar": "https://avatars.steamstatic.com/2dbaaaafea7b99a6f70aa52e737976ca0632fb2e_full.jpg",
-    "status": 1,
-    "lastLogoff": "2026-11-30T16:37:35.000Z"
+    "status": 3,
+    "lastLogoff": "2026-12-03T03:38:01.000Z"
   },
   "stats": {
     "gameCount": 265,
     "playedGameCount": 190,
-    "totalMinutes": 182287,
-    "recentMinutes": 1699
+    "totalMinutes": 183038,
+    "recentMinutes": 2450
   },
   "games": [
     {
@@ -616,6 +616,37 @@
       }
     },
     {
+      "appid": 3446770,
+      "name": "Sakura Arms ~Radiant Duels~ ",
+      "playtimeForever": 1727,
+      "playtimeTwoWeeks": 1727,
+      "lastPlayed": "2026-12-02T14:47:18.000Z",
+      "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/3446770/15ca42ac2596033bbde3e887d628fb0c0a5c5eaa.jpg",
+      "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/3446770/header.jpg",
+      "storeUrl": "https://store.steampowered.com/app/3446770/",
+      "storeInfo": {
+        "type": "game",
+        "isFree": false,
+        "categoryIds": [
+          2,
+          1,
+          49,
+          36,
+          22,
+          68,
+          74,
+          23,
+          15,
+          25,
+          62
+        ],
+        "genreIds": [
+          "2",
+          "70"
+        ]
+      }
+    },
+    {
       "appid": 386940,
       "name": "Ultimate Chicken Horse",
       "playtimeForever": 1553,
@@ -978,37 +1009,6 @@
         "genreIds": [
           "1",
           "25"
-        ]
-      }
-    },
-    {
-      "appid": 3446770,
-      "name": "Sakura Arms ~Radiant Duels~ ",
-      "playtimeForever": 976,
-      "playtimeTwoWeeks": 976,
-      "lastPlayed": "2026-12-02T02:16:04.000Z",
-      "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/3446770/15ca42ac2596033bbde3e887d628fb0c0a5c5eaa.jpg",
-      "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/3446770/header.jpg",
-      "storeUrl": "https://store.steampowered.com/app/3446770/",
-      "storeInfo": {
-        "type": "game",
-        "isFree": false,
-        "categoryIds": [
-          2,
-          1,
-          49,
-          36,
-          22,
-          68,
-          74,
-          23,
-          15,
-          25,
-          62
-        ],
-        "genreIds": [
-          "2",
-          "70"
         ]
       }
     },
