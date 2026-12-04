@@ -1,27 +1,27 @@
 {
   "status": "ready",
-  "updatedAt": "2026-12-03T07:26:48.892Z",
+  "updatedAt": "2026-12-04T07:57:23.343Z",
   "steamId": "76561198825902593",
   "profile": {
     "name": "awaqwq233",
     "url": "https://steamcommunity.com/profiles/76561198825902593/",
     "avatar": "https://avatars.steamstatic.com/2dbaaaafea7b99a6f70aa52e737976ca0632fb2e_full.jpg",
-    "status": 3,
-    "lastLogoff": "2026-12-03T03:38:01.000Z"
+    "status": 0,
+    "lastLogoff": "2026-12-04T06:57:44.000Z"
   },
   "stats": {
-    "gameCount": 265,
+    "gameCount": 266,
     "playedGameCount": 190,
-    "totalMinutes": 183038,
-    "recentMinutes": 2450
+    "totalMinutes": 183340,
+    "recentMinutes": 2713
   },
   "games": [
     {
       "appid": 2622000,
       "name": "Astral Party ",
-      "playtimeForever": 42417,
-      "playtimeTwoWeeks": 0,
-      "lastPlayed": "2026-11-12T07:02:46.000Z",
+      "playtimeForever": 42420,
+      "playtimeTwoWeeks": 2,
+      "lastPlayed": "2026-12-04T01:11:23.000Z",
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/2622000/28b423d243946c22f001974d22fc4c61b1da7da2.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/2622000/header.jpg",
       "storeUrl": "https://store.steampowered.com/app/2622000/",
@@ -49,7 +49,7 @@
       "appid": 431960,
       "name": "Wallpaper Engine",
       "playtimeForever": 15922,
-      "playtimeTwoWeeks": 1,
+      "playtimeTwoWeeks": 0,
       "lastPlayed": "2026-11-19T08:51:42.000Z",
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/431960/72edaed9d748c6cf7397ffb1c83f0b837b9ebd9d.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/431960/header.jpg",
@@ -586,6 +586,37 @@
       }
     },
     {
+      "appid": 3446770,
+      "name": "Sakura Arms ~Radiant Duels~ ",
+      "playtimeForever": 2026,
+      "playtimeTwoWeeks": 2026,
+      "lastPlayed": "2026-12-03T16:15:07.000Z",
+      "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/3446770/15ca42ac2596033bbde3e887d628fb0c0a5c5eaa.jpg",
+      "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/3446770/header.jpg",
+      "storeUrl": "https://store.steampowered.com/app/3446770/",
+      "storeInfo": {
+        "type": "game",
+        "isFree": false,
+        "categoryIds": [
+          2,
+          1,
+          49,
+          36,
+          22,
+          68,
+          74,
+          23,
+          15,
+          25,
+          62
+        ],
+        "genreIds": [
+          "2",
+          "70"
+        ]
+      }
+    },
+    {
       "appid": 367520,
       "name": "Hollow Knight",
       "playtimeForever": 1869,
@@ -612,37 +643,6 @@
           "1",
           "25",
           "23"
-        ]
-      }
-    },
-    {
-      "appid": 3446770,
-      "name": "Sakura Arms ~Radiant Duels~ ",
-      "playtimeForever": 1727,
-      "playtimeTwoWeeks": 1727,
-      "lastPlayed": "2026-12-02T14:47:18.000Z",
-      "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/3446770/15ca42ac2596033bbde3e887d628fb0c0a5c5eaa.jpg",
-      "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/3446770/header.jpg",
-      "storeUrl": "https://store.steampowered.com/app/3446770/",
-      "storeInfo": {
-        "type": "game",
-        "isFree": false,
-        "categoryIds": [
-          2,
-          1,
-          49,
-          36,
-          22,
-          68,
-          74,
-          23,
-          15,
-          25,
-          62
-        ],
-        "genreIds": [
-          "2",
-          "70"
         ]
       }
     },
@@ -4909,7 +4909,7 @@
       "appid": 5175310,
       "name": "Worst Class Ever",
       "playtimeForever": 37,
-      "playtimeTwoWeeks": 37,
+      "playtimeTwoWeeks": 0,
       "lastPlayed": "2026-11-19T14:04:45.000Z",
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/5175310/cd65a532953e089c1ca950a40334405d4ac118de.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/5175310/header.jpg",
@@ -8417,6 +8417,42 @@
           "28",
           "2",
           "70"
+        ]
+      }
+    },
+    {
+      "appid": 4115450,
+      "name": "Phantom Blade Zero",
+      "playtimeForever": 0,
+      "playtimeTwoWeeks": 0,
+      "lastPlayed": null,
+      "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/4115450/ce420dc458dd3d7af276f48fbaa44a05876760dc.jpg",
+      "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/4115450/header.jpg",
+      "storeUrl": "https://store.steampowered.com/app/4115450/",
+      "storeInfo": {
+        "type": "game",
+        "isFree": false,
+        "categoryIds": [
+          2,
+          22,
+          28,
+          64,
+          68,
+          78,
+          60,
+          55,
+          56,
+          57,
+          58,
+          59,
+          69,
+          65,
+          23,
+          62
+        ],
+        "genreIds": [
+          "1",
+          "3"
         ]
       }
     }
