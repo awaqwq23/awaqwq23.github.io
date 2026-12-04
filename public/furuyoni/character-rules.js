@@ -18,7 +18,7 @@
     const currentCard = !card || current?.forms?.some(f => f.cards.some(c => c.id === card.id));
     const edition = currentCard ? currentEdition : card?.id?.startsWith('re_') ? 're' : card?.id?.startsWith('na_') ? 'na' : currentEdition;
     if (owner.id === '12_raira_a1' && (!card || card.text?.includes('岚之力'))) {
-      return [entry('岚之力（§10-4）',
+      return [entry('岚之力（§10-'+(edition==='re'?'4':'5')+'）',
         '选择风神槽或雷神槽，降低所选槽1至3点，执行对应效果。风神1：距↔虚（1）；2：抽一张牌，再盖伏一张手牌；3：自己获得一点集中力，对方失去一点集中力。雷神1：本回合下次攻击+1/+0；2：进行距离0–4、伤害1/1的攻击；3：本回合下次对装伤害不为“－”的攻击+0/+1。',
         edition, 10, 50)];
     }

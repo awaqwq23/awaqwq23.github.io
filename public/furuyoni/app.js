@@ -5,10 +5,12 @@
   const esc = v => String(v ?? '').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
   const pages = {cards:'女神牌库', decks:'组卡工坊', guides:'攻略', history:'赛季沿革', diy:'自定义卡牌'};
   const kinds = {normal:'通常牌',special:'王牌',extra:'追加牌'};
-  const editions=[...(D?.seasons||[])].reverse(), updates=[...(D?.updates||[])].reverse();
-  for(const edition of editions) {
+  const editions=[...(D?.seasons||[])].filter(s=>!s.archive).reverse(), deckEditions=[...editions,...(D?.seasons||[]).filter(s=>s.archive)], updates=[...(D?.updates||[])].reverse();
+  for(const edition of deckEditions) {
     const megumi=edition.forms.find(f=>f.id==='19_megumi_o');
-    if(megumi) megumi.name='希（唐卓）';
+    if(megumi) megumi.name='希（唐棹）';
+    const kamuwi=edition.forms.find(f=>f.id==='21_kamuwi_o');
+    if(kamuwi) kamuwi.name='神威（神居）';
   }
   const catalogueCards=[
     ...editions.flatMap(s=>s.forms.flatMap(f=>f.cards)),
@@ -30,9 +32,15 @@
   let cardZoom, exportBusy=false, previewTimer, previewRevision=0;
   const drafts = new Map(), historyFilter = {value:''};
   const deckFaces = new Map();
-  const route = (p, s=season.id, f='') => '#/' + [s,p,f].filter(Boolean).map(encodeURIComponent).join('/');
+  const route = (p, s=season.id, f='') => '#/' + [p!=='decks'&&D.seasons.find(a=>a.id===s)?.archive?editions[0].id:s,p,f].filter(Boolean).map(encodeURIComponent).join('/');
   const go = (p,s,f) => { location.hash=route(p,s,f); };
-  const image = (url, alt='', cls='') => url ? `<img src="${esc(url)}" alt="${esc(alt)}" class="${cls}" loading="lazy" decoding="async">` : '';
+  const image = (url, alt='', cls='') => url ? `<img src="${esc(url)}"${CardPainter.artFallback(url)?` data-art-fallback="${esc(CardPainter.artFallback(url))}"`:''} alt="${esc(alt)}" class="${cls}" loading="lazy" decoding="async">` : '';
+  document.addEventListener('error',event=>{
+    const img=event.target;
+    if(img instanceof HTMLImageElement&&img.dataset.artFallback){
+      const fallback=img.dataset.artFallback;delete img.dataset.artFallback;img.src=fallback;
+    }
+  },true);
   const btn = (label, action, cls='soft') => `<button class="${cls}" data-act="${action}">${esc(label)}</button>`;
   const options = (items,current,prop='name') => items.map(x=>`<option value="${esc(x.id)}"${x.id===current?' selected':''}>${esc(x[prop])}</option>`).join('');
   function toast(msg) { $('#status').textContent=msg; clearTimeout(timer); timer=setTimeout(()=>$('#status').textContent='',4200); }
@@ -60,14 +68,14 @@
     if(canvas) CardPainter.draw(canvas,c,c.author ?? f.name);
   }
   function banner() {
-    return `<div class="edition"><div><span class="diamond"></span>${esc(season.label)}</div>${editions.length>1?`<label>切换赛季 <select id="season">${options(editions,season.id,'label')}</select></label>`:''}</div>`;
+    return `<div class="edition"><div><span class="diamond"></span>${esc(season.label)}</div>${editions.length>1?`<label>切换赛季 <select id="season">${options(page==='decks'?deckEditions:editions,season.id,'label')}</select></label>`:''}</div>`;
   }
   function getDraft() {
     if (!drafts.has(season.id)) drafts.set(season.id,{season:season.id,mode:2,forms:[],decks:{}});
     return drafts.get(season.id);
   }
   const lookup = id => season.forms.find(f=>f.id===id);
-  const goddessName = f => f.name.split('（')[0];
+  const goddessName = f => f.base==='21'?'神居':f.name.split('（')[0];
   const formCode = f => f.id.split('_').at(-1).toUpperCase();
   const formTitle = f => f.name.match(/（(.+)）$/)?.[1] || f.name;
   function goddessGroups() {
@@ -136,8 +144,10 @@
     if(!item) return;
     if(item.change) return compareChange(item,false);
     const {f,c}=item;
+    const reviews=reviewEntries(c);
+    const cardGuide=reviews.length?`<section class="detail-reviews"><h3>单卡攻略</h3>${reviews.map(reviewText).join('')}<a href="${route('guides',season.archive?'re-s1-2':season.id,f.id)}/card-${encodeURIComponent(c.id)}">查看角色攻略和构筑</a></section>`:'';
     const recovery=CardPainter.recovery(c).map(([label,condition])=>`<dt>${label}</dt><dd class="rules">${esc(condition)}</dd>`).join('');
-    modal(`<div class="card-detail"><div class="enlarged"><canvas id="large-face" data-card-preview></canvas><details><summary>查看立绘</summary>${image(c.art||c.image,c.name)}${c.officialFace?.url?`<a target="_blank" rel="noopener" href="${esc(c.officialFace.url)}">查看该版原始牌面</a>`:''}</details></div><article><span class="eyebrow">${esc(c.author ?? f.name)}　/　${esc(kinds[c.kind])}</span><h2>${esc(c.name || '自定义卡牌')}</h2><p class="meta">${esc([c.type,cardStats(c)].filter(Boolean).join('　'))}</p><p class="rules">${esc(c.text)}</p>${recovery?`<dl class="card-recovery">${recovery}</dl>`:''}${ruleTexts(f,c)}</article></div>`);
+    modal(`<div class="card-detail"><div class="enlarged"><canvas id="large-face" data-card-preview></canvas><details><summary>查看立绘</summary>${image(c.art||c.image,c.name)}${c.officialFace?.url?`<a target="_blank" rel="noopener" href="${esc(c.officialFace.url)}">查看该版原始牌面</a>`:''}</details></div><article><span class="eyebrow">${esc(c.author ?? f.name)}　/　${esc(kinds[c.kind])}</span><h2>${esc(c.name || '自定义卡牌')}</h2><p class="meta">${esc([c.type,cardStats(c)].filter(Boolean).join('　'))}</p><p class="rules">${esc(c.text)}</p>${recovery?`<dl class="card-recovery">${recovery}</dl>`:''}${ruleTexts(f,c)}${cardGuide}</article></div>`);
     CardPainter.draw($('#large-face'),c,c.author ?? f.name);
     registerPreview($('#large-face'),()=>item);
     detailCard=item;
@@ -172,9 +182,10 @@
     const translations=window.FuruyoniCharacterManuals?.zh||{};
     const added=[...(translations[scope+':'+owner.base]||[]),...(translations[scope+':'+owner.id]||[])];
     const rows=[...manual.filter(Boolean).map(r=>typeof r==='string'?(r.startsWith('https://')?{url:r}:{text:r}):r),...added,...supplied];
+    const visiblePictures=pictures.filter(p=>!rows.some(r=>r.replacesSupplement===p.title));
     const seen=new Set(pictures.map(p=>p.image));
-    const sheet=(src,title)=>`<figure><figcaption>${esc(title)}</figcaption><a href="${esc(src)}" target="_blank" rel="noopener">${image(src,title)}</a></figure>`;
-    const sheets=[],text=[],chineseSources=[],reference=[];
+    const sheet=(src,title)=>`<figure><figcaption>${esc(title)}</figcaption><a href="${esc(src)}" target="_blank" rel="noopener">${image(src,title)}</a>${window.FuruyoniCharacterManuals?.componentTexts?.[src]?`<p class="rules image-translation" lang="zh-Hans">${esc(window.FuruyoniCharacterManuals.componentTexts[src])}</p><small>图中文字与标识的简体中文说明 · 本站翻译</small>`:""}</figure>`;
+    const sheets=[],text=[],chineseSources=[],reference=[],componentSheets=[];
     for(const row of rows){
       if(row.kind==='official-profile')continue;
       const key=row.image||row.text||row.url;
@@ -182,9 +193,9 @@
       seen.add(key);
       if(row.image){
         const title=row.title||owner.name+'说明书';
-        const caption=row.url?`<small><a href="${esc(row.url)}" target="_blank" rel="noopener">${esc(row.edition||'原图来源')}</a></small>`:row.image.startsWith('assets/digital/manuals/')?'<small>《散樱乱武 ～绚烂竞演～》简中原图</small>':'';
-        const group=row.kind==='rules-original'?reference:sheets;
-        group.push(sheet(row.image,title).replace('</figure>',caption+'</figure>'));
+        const caption=row.url?`<small>${row.author?esc('感谢 '+row.author)+' · ':''}<a href="${esc(row.url)}" target="_blank" rel="noopener">${esc(row.edition||'原图来源')}</a>${row.originalUrl?` · <a href="${esc(row.originalUrl)}" target="_blank" rel="noopener">完整原页</a>`:''}</small>`:row.image.startsWith('assets/digital/manuals/')?'<small>感谢《散樱乱武 ～绚烂竞演～》制作组 · 简中原图出自该游戏 · <a href="https://store.steampowered.com/app/3446770/" target="_blank" rel="noopener">作品原页</a></small>':'';
+        const group=row.kind==='rules-original'?reference:row.component?componentSheets:sheets;
+        group.push(sheet(row.image,title).replace('</figure>',caption+(row.translation?`<details class="image-translation"><summary>${esc(row.translationTitle||'简体译文')}</summary><p class="rules" lang="zh-Hans">${esc(row.translation)}</p></details>`:'')+'</figure>'));
       }
       else if(row.text){
         const source=row.edition||(['01','02','03','04'].includes(owner.base)?'《散樱乱武 ～绚烂竞演～》简中原文':'SakuraDuel 角色资料 · 简中原文');
@@ -195,7 +206,7 @@
       }
     }
     const grid=items=>items.length?`<div class="supplement-grid">${items.join('')}</div>`:'';
-    const body=`<div class="manual-zh" lang="zh"><h3>${esc(owner.name)}中文说明书</h3>${grid(sheets)}${text.join('')}${ruleTexts(owner)}${chineseSources.join('')}</div>${pictures.length?`<h3>追加组件</h3>${grid(pictures.map(p=>sheet(p.image,p.title)))}`:''}${reference.length?`<details class="manual-original"><summary>日文规则原件</summary>${grid(reference)}</details>`:''}`;
+    const body=`<div class="manual-zh" lang="zh"><h3>${esc(owner.name)}中文说明书</h3>${grid(sheets)}${text.join('')}${ruleTexts(owner)}${chineseSources.join('')}</div>${visiblePictures.length||componentSheets.length?`<h3>追加组件</h3>${grid([...componentSheets,...visiblePictures.map(p=>sheet(p.image,p.title))])}`:''}${reference.length?`<details class="manual-original"><summary>日文规则原件</summary>${grid(reference)}</details>`:''}`;
     return collapsible?`<details class="card-supplements"><summary>说明书与追加组件</summary>${body}</details>`:
       `<section class="panel card-supplements" id="card-supplements"><h2>说明书与追加组件</h2>${body}</section>`;
   }
@@ -208,8 +219,8 @@
     if(!note)return '';
     const src=note.aliasSource, story=note.profiles?.[owner.id];
     return `<section id="community-notes" class="panel community-notes"><h2>角色备注</h2>
-      ${note.alias&&src?`<p>玩家称呼　${esc(note.alias)}　<small><a href="${esc(src.url)}" target="_blank" rel="noopener">${esc(src.author)} · ${esc(src.title)}</a></small></p>`:''}
-      ${story?`<details><summary>人物小传（日文原图）</summary><figure><figcaption>${esc(story.title)}</figcaption><a href="${esc(story.image)}" target="_blank" rel="noopener">${image(story.image,story.title,'guide-profile')}</a><small><a href="${esc(story.url)}" target="_blank" rel="noopener">${esc(story.author)} · ${esc(story.edition)}</a></small></figure></details>`:''}
+      ${owner.base==='21'?'<p>本站简称　神居</p>':''}${note.alias&&src?`<p>玩家称呼　${esc(note.alias)}　<small><a href="${esc(src.url)}" target="_blank" rel="noopener">${esc(src.author)} · ${esc(src.title)}</a></small></p>`:''}
+      ${story?`<details><summary>人物小传</summary><figure><figcaption>${esc(story.title)}</figcaption><a href="${esc(story.image)}" target="_blank" rel="noopener">${image(story.image,story.title,'guide-profile')}</a><small><a href="${esc(story.url)}" target="_blank" rel="noopener">${esc(story.author)} · ${esc(story.edition)}</a></small>${window.FuruyoniProfileZh?.[owner.id]?`<p class="rules image-translation" lang="zh-Hans">${esc(window.FuruyoniProfileZh[owner.id])}</p><small>本站简体中文翻译 · 原文见上图</small>`:''}</figure></details>`:''}
       <a href="${route('guides',season.id,owner.id)}">角色攻略</a></section>`;
   }
   function guideSources(rows) {
@@ -225,15 +236,23 @@
     const list=entries=>`<ul class="guide-sources">${entries.map(r=>`<li><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a><small>${esc(r.author)} · ${esc(r.edition)}</small>${r.excerpt?`<p>${esc(r.excerpt)}</p>`:''}</li>`).join('')}</ul>`;
     return (current.length?list(current):'')+(archive.length?`<details class="guide-archive"${current.length?'':' open'}><summary>其他赛季和历史参考（${archive.length}）</summary>${list(archive)}</details>`:'');
   }
+  function reviewEntries(card) {
+    return [...(window.FuruyoniCardReviews?.[card.id]||[]),...(window.FuruyoniCommunityReviews?.[card.id]||[])];
+  }
+  function reviewText(entry) {
+    const otherSeries=entry.edition.startsWith('再演')!==season.id.startsWith('re-')&&!season.archive;
+    return `<div class="source-review"><small>${otherSeries?'跨系列参考 · ':''}${esc(entry.edition)}</small>
+      <p class="rules">${esc(entry.text)}</p>${entry.rating?`<p>原文易用度　${'★'.repeat(entry.rating)}${'☆'.repeat(5-entry.rating)}</p>`:''}
+      <small>感谢 ${esc(entry.author)} · <a href="${esc(entry.url)}" target="_blank" rel="noopener">${esc(entry.title)}</a></small></div>`;
+  }
   function strategyGuides(selected) {
-    const src=window.FuruyoniGuideSources, reviews=window.FuruyoniCardReviews;
+    const src=window.FuruyoniGuideSources;
     if(!src) return '<p class="panel">攻略来源未加载，请刷新重试。</p>';
     activeCards=[];
-    const comments=c=>[...(reviews?.[c.id]||[]),...(window.FuruyoniCommunityReviews?.[c.id]||[])];
     function reviewRow(owner,c,entries,label='') {
       const i=activeCards.push({f:owner,c})-1;
-      const text=entries.map(r=>`<p class="rules">${esc(r.text)}</p>${r.rating?`<p>原文易用度　${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</p>`:''}<small><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.author)} · ${esc(r.title)}</a> · ${esc(r.edition)}</small>`).join('');
-      return `<div class="review-row"><dt><button type="button" class="review-face" data-card="${i}" aria-label="放大${esc(c.name)}牌面">${cardFace(c,i)}</button><button type="button" class="guide-card-name" data-card="${i}">${esc(c.name)}</button></dt><dd>${label?`<small class="meta">${esc(label)}</small>`:''}${text}</dd></div>`;
+      const text=entries.map(reviewText).join('');
+      return `<div class="review-row" id="guide-card-${esc(c.id)}"><dt><button type="button" class="review-face" data-card="${i}" aria-label="放大${esc(c.name)}牌面">${cardFace(c,i)}</button><button type="button" class="guide-card-name" data-card="${i}">${esc(c.name)}</button></dt><dd>${label?`<small class="meta">${esc(label)}</small>`:''}${text}</dd></div>`;
     }
     const cardButton=(owner,card)=>{
       const i=activeCards.push({f:owner,c:card})-1;
@@ -255,12 +274,17 @@
         <section id="guide-books" class="panel"><h2>完整文集与系列</h2>${guideSources(src.collections)}</section>
         <section class="panel"><h2>来源与致谢</h2><p>感谢碩星楼、各攻略作者和牌表投稿者。</p></section></article>`;
     }
+    const pairGuides=(window.FuruyoniPairGuides||[]).filter(row=>row.forms.includes(selected.id)).map(row=>{
+      const names=row.forms.map(id=>editions.flatMap(s=>s.forms).find(f=>f.id===id)?.name||id).join('／');
+      return `<details><summary>${esc(names)} · ${esc(row.edition)}</summary><p>${esc(row.text)}</p>
+        <small>感谢 ${esc(row.author)} · ${esc(row.date)} · <a href="${esc(row.url)}" target="_blank" rel="noopener">《ふるよにデッキ辞書》日文原文与历史牌表</a></small></details>`;
+    }).join('');
     const profile=(window.FuruyoniCharacterManuals?.byForm[selected.id]||[]).find(v=>v.kind==='official-profile');
     const seen=new Set();
     const group=(cards,label)=>{
       const rows=[];
       for(const {c,version} of cards){
-        const entries=comments(c);
+        const entries=reviewEntries(c);
         if(!entries.length||seen.has(c.id))continue;
         seen.add(c.id);
         rows.push(reviewRow(selected,c,entries,version));
@@ -272,10 +296,10 @@
     return `<article class="strategy-page" data-guide-form="${esc(selected.id)}"><a href="${route('guides')}">‹ 攻略目录</a>
       <div class="heading"><h1>${esc(selected.name)}攻略</h1>${chooser}</div>
       ${jumps(selected.id,[['assessment','女神评测'],['builds','构筑牌表'],['reviews','逐卡简评'],['reading','延伸阅读']])}
-      <section id="guide-assessment" class="panel"><h2>女神评测</h2>${selected.base==='01'?'<p><a href="yurina-guide.html">阅读摇波（刀）再演官方攻略中译</a></p>':''}${profile?`<figure><figcaption>${esc(profile.title)}</figcaption><a href="${esc(profile.image)}" target="_blank" rel="noopener">${image(profile.image,profile.title,'guide-profile')}</a><small><a href="${esc(profile.url)}" target="_blank" rel="noopener">BakaFire Party · ${esc(profile.edition)}</a></small></figure>`:''}<a href="${route('cards',season.id,selected.id)}">查看角色说明书与牌面</a></section>
+      <section id="guide-assessment" class="panel"><h2>女神评测</h2>${selected.base==='01'?'<p><a href="yurina-guide.html">阅读摇波（刀）再演官方攻略中译</a></p>':''}${profile?`<figure><figcaption>${esc(profile.title)}</figcaption><a href="${esc(profile.image)}" target="_blank" rel="noopener">${image(profile.image,profile.title,'guide-profile')}</a><small><a href="${esc(profile.url)}" target="_blank" rel="noopener">BakaFire Party · ${esc(profile.edition)}</a></small>${window.FuruyoniBattleZh?.[selected.id]?`<p class="rules image-translation" lang="zh-Hans">${esc(window.FuruyoniBattleZh[selected.id])}</p><small>本站简体中文翻译 · 原文见上图</small>`:''}</figure>`:''}<a href="${route('cards',season.id,selected.id)}">查看角色说明书与牌面</a></section>
       <section id="guide-builds" class="panel"><h2>2Pick 与 3Pick 构筑</h2>${window.FuruyoniGuideDecks.render(season,selected,cardButton)}</section>
       <section id="guide-reviews" class="panel"><div class="heading"><h2>逐卡简评</h2>${selected.base==='11'?thallyaToggle():''}</div>${reviewGroups}${history?`<details><summary>历史牌版的原作评价</summary>${history}</details>`:''}${!reviewGroups&&!history?'<p class="meta">本形态暂无已核实的单卡评价。</p>':''}</section>
-      <section id="guide-reading" class="panel"><h2>延伸阅读与致谢</h2>${guideSources(src.byBase[selected.base]||[])}</section></article>`;
+      <section id="guide-reading" class="panel"><h2>延伸阅读与致谢</h2>${pairGuides?`<h3>历史双柱攻略 · 简中节译</h3>${pairGuides}`:''}${guideSources(src.byBase[selected.base]||[])}</section></article>`;
   }
   function library() {
     const art = form.portrait || form.cards.find(c=>c.art)?.art || '';
@@ -283,7 +307,7 @@
     return `<section class="hero">${art?`<img class="hero-art" src="${esc(art)}" alt="">`:''}<div class="orbit"></div><div class="hero-content"><p class="eyebrow"><i></i>女神牌谱　/　${esc(season.label)}</p><h1>${esc(form.name)}</h1><p class="hero-trait">${esc(form.trait || '女神卡牌')}</p><div class="actions"><a class="ghost guide-hero-link" href="${route('guides',season.id,form.id)}">角色攻略</a>${btn('加入构筑','build-here','ghost')}</div></div></section>
     <section class="roster-box"><div class="heading"><h2>女神一览</h2><span>${roster.length} 位女神</span></div><div class="roster">${roster.map(f=>`<a class="roster-item ${f.base===form.base?'current':''}" href="${route('cards',season.id,f.id)}">${f.thumb||f.portrait?image(f.thumb||f.portrait,''):`<i>${esc(f.name.slice(0,1))}</i>`}<span>${esc(goddessName(f))}</span></a>`).join('')}</div></section>
     <section><div class="heading"><h2>${esc(form.name)}的卡牌</h2><div class="card-tools">${form.base==='11'?thallyaToggle():''}<label class="search">⌕ <input id="query" value="${esc(query)}" placeholder="搜索本赛季牌名或效果" aria-label="搜索本赛季牌名或效果"></label>${zoomControls()}</div></div>
-    <nav class="tabs form-tabs" aria-label="女神形态">${variants.map(f=>`<a href="${route('cards',season.id,f.id)}"${f.id===form.id?' aria-current="page"':''} title="${esc(f.name)}">${image(f.thumb||f.portrait,'','choice-avatar')}<span>${esc(formTitle(f))}</span></a>`).join('')}</nav><p class="touch-card-hint">点按牌面可查看大图和完整牌文。</p><div id="cards"></div></section>${cardSupplements(form)}${communityNotes(form)}`;
+    <nav class="tabs form-tabs" aria-label="女神形态">${variants.map(f=>`<a href="${route('cards',season.id,f.id)}"${f.id===form.id?' aria-current="page"':''} title="${esc(f.name)}">${image(f.thumb||f.portrait,'','choice-avatar')}<span>${esc(formTitle(f))}</span></a>`).join('')}</nav><p class="touch-card-hint">点按牌面可查看大图和完整牌文。</p><div id="cards"></div></section>${season.id.startsWith('na-')&&['15','19'].includes(form.base)?`<p class="panel">新幕 ${esc(season.label.split(' ')[1])} 只收录本女神的原版形态。再演新增的 <a href="${route('cards','re-s1-2',form.base==='19'?'19_megumi_a1':'15_korunu_a1')}">${form.base==='19'?'虚拟树':'徒神'}（A1）</a> 可在再演牌库查看。<a href="https://furuyoni.sekiseiro.com/re/rules/comprehensive-rule/appendix/" target="_blank" rel="noopener">官方牌表</a></p>`:''}${cardSupplements(form)}${communityNotes(form)}`;
   }
   function renderCards() {
     activeCards=[];
@@ -304,10 +328,10 @@
   const activeGroup = d => pairsOf(d)[pairIndex] || d.forms.slice(0,2);
   const groupKey = ids => JSON.stringify(ids);
   const exportable = d => pairsOf(d).some(duo=>d.decks[groupKey(duo)]?.length);
-  function deckPool(ids) {
+  function deckPool(ids, sourceSeason=season) {
     const seen=new Set();
     return ids.map(id=>{
-      const f=lookup(id);
+      const f=sourceSeason.forms.find(form=>form.id===id);
       const cards=f.cards.filter(c=>{
         if(c.kind==='extra'||seen.has(c.id)) return false;
         seen.add(c.id);
@@ -316,15 +340,51 @@
       return {f,cards};
     });
   }
-  function deckPanels(d) {
+  function deckPanels(d, sourceSeason=season) {
     const pairs=pairsOf(d);
     return (pairs.length?pairs:[d.forms]).filter(group=>group.length).map(group=>{
-      const selected=new Set(d.decks[groupKey(group)]||[]), pool=deckPool(group);
+      const selected=new Set(d.decks[groupKey(group)]||[]), pool=deckPool(group,sourceSeason);
       return {
         forms:pool.map(({f})=>f),
         cards:pool.flatMap(({f,cards})=>cards.filter(c=>selected.has(C.cardKey(f.id,c.id))).map(c=>({f,c})))
       };
     });
+  }
+  const guideImages=new IntersectionObserver(entries=>{
+    for(const {target,isIntersecting} of entries){
+      if(!isIntersecting||!target.getBoundingClientRect().width) continue;
+      guideImages.unobserve(target);
+      paintGuideDeck(target);
+    }
+  });
+  async function paintGuideDeck(target){
+    try{
+      const d=C.decode(D,target.dataset.guideCode);
+      const ownerSeason=D.seasons.find(s=>s.id===d.season);
+      const canvas=await CardPainter.deckCanvas(deckPanels(d,ownerSeason),ownerSeason.label,target.dataset.label,.8);
+      canvas.setAttribute('role','img');
+      canvas.setAttribute('aria-label',target.dataset.label+' · 卡组图片');
+      const zoom=document.createElement('button');
+      zoom.type='button';
+      zoom.className='deck-image-zoom';
+      zoom.setAttribute('aria-label','放大卡组图：'+target.dataset.label);
+      zoom.append(canvas);
+      zoom.onclick=()=>{
+        modal('<div class="large-deck-image" tabindex="0" aria-label="完整卡组图，可左右滚动"></div>',target.dataset.label+' · 完整卡组图');
+        const large=document.createElement('canvas');
+        large.width=canvas.width;large.height=canvas.height;large.setAttribute('role','img');
+        large.setAttribute('aria-label',canvas.getAttribute('aria-label'));
+        large.getContext('2d').drawImage(canvas,0,0);
+        dlg.querySelector('.large-deck-image').append(large);
+      };
+      target.replaceChildren(zoom);
+    }catch(err){
+      target.textContent=err.message+' ';
+      const retry=document.createElement('button');
+      retry.textContent='重新加载卡组图';
+      retry.onclick=()=>{target.textContent='正在生成卡组图…';paintGuideDeck(target);};
+      target.append(retry);
+    }
   }
   function deckCounts(selected) {
     const count=kind=>activeCards.filter(({f,c})=>c.kind===kind&&selected.includes(C.cardKey(f.id,c.id))).length;
@@ -387,10 +447,11 @@
     refreshDeckPreview();
   }
   function choiceTable(d) {
-    const columns=['O','A1','A2','AA1'].filter(code=>season.forms.some(f=>formCode(f)===code));
-    const makeButton=f=>`<button type="button" class="${d.forms.includes(f.id)?'selected':''}" data-form="${esc(f.id)}" aria-pressed="${d.forms.includes(f.id)}" aria-label="${esc(f.name)}" title="${esc(f.name)}">${image(f.thumb||f.portrait,'','choice-avatar')}<span>${esc(formTitle(f))}</span></button>`;
+    const tableColumn=f=>formCode(f)==='AA1'?'A2':formCode(f);
+    const columns=['O','A1','A2'].filter(code=>season.forms.some(f=>tableColumn(f)===code));
+    const makeButton=f=>`<button type="button" class="${d.forms.includes(f.id)?'selected':''}" data-form="${esc(f.id)}" aria-pressed="${d.forms.includes(f.id)}" aria-label="${esc(f.name)}" title="${esc(f.name)}">${image(f.thumb||f.portrait,'','choice-avatar')}<span>${esc(formTitle(f))}</span>${formCode(f)==='AA1'?'<small class="form-note">AA1</small>':''}</button>`;
     const rows=[...goddessGroups().values()].map(variants=>{
-      const byCode=new Map(variants.map(f=>[formCode(f),f]));
+      const byCode=new Map(variants.map(f=>[tableColumn(f),f]));
       const cells=byCode.has('O1')?
         `<td colspan="${columns.length}"><div class="choice-forms">${variants.map(makeButton).join('')}</div></td>`:
         columns.map(code=>`<td>${byCode.has(code)?makeButton(byCode.get(code)):''}</td>`).join('');
@@ -488,7 +549,7 @@
   }
   function render() {
     let parts;try{parts=location.hash.slice(1).split('/').filter(Boolean).map(decodeURIComponent);}catch{parts=[];}
-    const next=editions.find(s=>s.id===parts[0])||editions[0];
+    const next=(parts[1]==='decks'?deckEditions:editions).find(s=>s.id===parts[0])||editions[0];
     const nextForm=next.forms.find(f=>f.id===parts[2])||next.forms[0];
     const choiceScroll=season===next&&page==='decks'?$('.choice-list')?.scrollTop||0:0;
     if(season!==next||form!==nextForm){query='';pairIndex=0;}
@@ -498,14 +559,15 @@
     if(page==='decks'&&lastPage!=='decks') CardPainter.preloadFrames?.();
     if(preview.open) preview.close();
     if(dlg.open) dlg.close();
-    $('#nav').innerHTML=Object.entries(pages).map(([id,label])=>`<a href="${route(id)}" ${id===page?'aria-current="page"':''}>${label}</a>`).join('');
+    $('#nav').innerHTML=Object.entries(pages).map(([id,label])=>`<a href="${route(id)}" ${id===page?'aria-current="page"':''}>${label}</a>`).join('')+'<a href="faq.html">常见疑问</a>';
     document.title=pages[page]+' · '+season.label+' · 散樱乱武';
     captionObserver.disconnect();
     app.classList.toggle('deck-page',page==='decks');
     app.innerHTML=banner()+(page==='cards'?library():page==='decks'?decks():page==='history'?history():page==='guides'?strategyGuides(next.forms.find(f=>f.id===parts[2])):'<div id="tool"></div>');
     applyCardZoom();
     if(page==='cards') renderCards();
-    if(page==='guides') paintGrid();
+    guideImages.disconnect();
+    if(page==='guides'){paintGrid();app.querySelectorAll('[data-guide-code]').forEach(el=>guideImages.observe(el));}
     if(page==='decks'){$('.choice-list').scrollTop=choiceScroll;showSaved();paintDeckGrid();}
     refreshDeckPreview();
     if(page==='diy') window.FuruyoniTools.render({season,form,esc,toast,options,registerPreview});
@@ -517,7 +579,7 @@
   });
   app.addEventListener('change',e=>{
     if(e.target.id==='season') {
-      const next=editions.find(s=>s.id===e.target.value);
+      const next=(page==='decks'?deckEditions:editions).find(s=>s.id===e.target.value);
       const guideForm=page==='guides'&&$('#guide-form')?.value&&next.forms.find(f=>f.id===form.id);
       go(page,next.id,guideForm?.id||'');
     }
@@ -568,6 +630,12 @@
       if('zoom' in t.dataset){setCardZoom((cardZoom?.percent??100)+Number(t.dataset.zoom));return;}
       if('pair' in t.dataset){pairIndex=+t.dataset.pair;render();return;}
       if('mode' in t.dataset){const d=getDraft();if(+t.dataset.mode<d.forms.length)return toast('请先取消第三位女神');d.mode=+t.dataset.mode;pairIndex=0;render();return;}
+      if('copyGuide' in t.dataset){
+        try{await navigator.clipboard.writeText(t.dataset.copyGuide);toast('已复制卡组码');}
+        catch{const range=document.createRange();range.selectNodeContents(t.parentElement.querySelector('code'));const selection=getSelection();selection.removeAllRanges();selection.addRange(range);toast('已选中卡组码，可直接复制');}
+        return;
+      }
+      if('importGuide' in t.dataset)return importDeck(t.dataset.importGuide);
       if('open' in t.dataset)return importDeck(saved()[+t.dataset.open].code);
       if('remove' in t.dataset){const s=saved();s.splice(+t.dataset.remove,1);localStorage.setItem('furuyoni.saved.v1',JSON.stringify(s));showSaved();return;}
       const a=t.dataset.act;
@@ -622,13 +690,14 @@
   function scrollToGuideSection() {
     if(page!=='guides') return false;
     const section=document.getElementById('guide-'+location.hash.split('/')[4]);
-    if(!section || !section.matches('.strategy-page > section')) return false;
+    if(!section||!section.matches('.strategy-page > section,.strategy-page .review-row')) return false;
+    for(let parent=section.parentElement;parent;parent=parent.parentElement) if(parent.tagName==='DETAILS') parent.open=true;
     section.scrollIntoView();
     return true;
   }
   window.addEventListener('hashchange',()=>{
     const guideRoute=app.querySelector('[data-guide-form]')?.dataset.guideForm;
-    if(guideRoute && location.hash.startsWith(route('guides',season.id,guideRoute)+'/') && scrollToGuideSection()) return;
+    if(guideRoute && location.hash.startsWith(route('guides',season.id,guideRoute)+'/') && scrollToGuideSection()){if(dlg.open)dlg.close();return;}
     const previous={season,page,scroll:window.scrollY};
     render();
     if(!scrollToGuideSection()) window.scrollTo({top:page===previous.page&&season===previous.season&&page!=='guides'?previous.scroll:0,behavior:'instant'});

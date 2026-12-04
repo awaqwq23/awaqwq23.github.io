@@ -608,15 +608,15 @@ window.FURUYONI_NOTES = {
     "profiles": {
       "22_renri_o": {
         "title": "恋离（衣） · 官方人物小传（日文原图）",
-        "image": "assets/character-manuals/story/22_renri_o.png",
-        "url": "https://main-bakafire.ssl-lolipop.jp/furuyoni/na/images/chara/22/text_story.png",
+        "image": "assets/character-manuals/story/22_renri_a1.png",
+        "url": "https://main-bakafire.ssl-lolipop.jp/furuyoni/na/images/chara/22/text_story_another.png",
         "author": "BakaFire Party / TOKIAME",
         "edition": "新幕官方角色页 · 日文"
       },
       "22_renri_a1": {
         "title": "恋离（遗物） · 官方人物小传（日文原图）",
-        "image": "assets/character-manuals/story/22_renri_a1.png",
-        "url": "https://main-bakafire.ssl-lolipop.jp/furuyoni/na/images/chara/22/text_story_another.png",
+        "image": "assets/character-manuals/story/22_renri_o.png",
+        "url": "https://main-bakafire.ssl-lolipop.jp/furuyoni/na/images/chara/22/text_story.png",
         "author": "BakaFire Party / TOKIAME",
         "edition": "新幕官方角色页 · 日文"
       }
