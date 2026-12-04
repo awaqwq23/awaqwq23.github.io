@@ -36,6 +36,13 @@ jobs:
         run: node .github/scripts/sync-netease.mjs
       - run: npm ci
       - run: npm run build
+      - name: Install Furuyoni static site
+        run: |
+          archive="$RUNNER_TEMP/furuyoni-site.zip"
+          curl --fail --location --retry 3 --output "$archive" https://github.com/awaqwq23/awaqwq23.github.io/releases/download/furuyoni-v1/furuyoni-site.zip
+          echo "4556a04b6a15a8741a7940bbfe324b94536c9359f83ede07c0ce642ffab8a9e7  $archive" | sha256sum --check
+          unzip -q "$archive" 'public/furuyoni/*' -d "$RUNNER_TEMP/furuyoni-release"
+          cp -a "$RUNNER_TEMP/furuyoni-release/public/furuyoni" dist/
       - name: Report optional data refreshes
         if: always()
         run: |
