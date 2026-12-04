@@ -15,18 +15,17 @@
   const fortuneSize=Object.freeze({width:1024,height:733});
   const cardSizeFor=c=>['命运牌','变形牌'].includes(c.type)?fortuneSize:cardSize;
   const footerLine=(c,owner)=>[c.author??(c.id?'':owner),c.footer??c.printedNumber??c.id].filter(Boolean).join('  ·  ');
-  const localCardFonts = {
-    'DF XingKai W5': ['DFXingKai SC2 W5','DFXingKaiSC2-W5','DFXingKai Std W5','DFXingKaiStd-W5',
-      'DFXingKai W5','DFXingKai-W5','DFXingKaiW5-GB','华康行楷体W5','華康行楷體W5'],
-    'DF KaiShu W5': ['DFKaiShu SC24 W5','DFKaiShuSC24-W5','DFKaiShu Std W5','DFKaiShu W5','华康楷书体 Std W5','华康楷书体W5','華康楷書體W5'],
-    'DF Kai W5': ['DFKaiW5-GB','DFKaiW5-A','DFKaiW5','DFPKaiW5-GB','DFKai GB Std W5','华康楷体W5','華康楷體W5'],
-    'DF System Kai': ['DFKai-SB','標楷體']
-  };
-  const cardFont=Object.keys(localCardFonts).map(name=>'"'+name+'"').join(',');
-  const cardFonts=Promise.allSettled(Object.entries(localCardFonts).map(([family,names])=>{
-    const font=new FontFace(family,names.map(name=>'local("'+name+'")').join(','),{weight:'100 900'});
-    return font.load().then(loaded=>document.fonts.add(loaded));
-  }));
+  const serif='"Noto Serif SC","Source Han Serif SC","Songti SC",SimSun,serif';
+  const sans='"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif';
+  const xingKai='"DF XingKai W5"';
+  const cardSerif='"Noto Serif SC Card",'+serif;
+  const cardFonts=Promise.allSettled([
+    new FontFace('DF XingKai W5',[
+      'DFXingKai SC2 W5','DFXingKaiSC2-W5','DFXingKai Std W5','DFXingKaiStd-W5',
+      'DFXingKai W5','DFXingKai-W5','DFXingKaiW5-GB','DFPXingKaiW5-GB','华康行楷体 W5','华康行楷体W5','華康行楷體 W5','華康行楷體W5'
+    ].map(name=>'local("'+name+'")').join(','),{weight:'100 900'}),
+    new FontFace('Noto Serif SC Card','url(assets/fonts/card-serif-black.woff2)',{weight:'900'})
+  ].map(font=>font.load().then(loaded=>document.fonts.add(loaded))));
   const canRecover=c=>(c.kind==='special'||c.kind==='extra'&&c.extraSpecial)&&!['任务牌','命运牌','变形牌','改装零件'].includes(c.type);
   const recovery=c=>canRecover(c)?[['再起',c.recover],['即再起',c.immediateRecover]].filter(([,condition])=>condition?.trim()):[];
   function faceRules(text='') {
@@ -128,22 +127,40 @@
     return lines;
   }
   const gears={R:'atk',B:'act',G:'eha',P:'rea',T:'tho',X:'x',Y:'y'};
+  // Positions in Steam's KiKouEffectFrame prefab, relative to the effect frame.
+  const mainGearSlots=[[62,-31],[34,-29],[9,-12],[-7,13],[-11,41],[1,71]];
+  const sideGearSlots={1:[[89,-22]],2:[[102,-45],[129,-45]],3:[[102,-45],[129,-45],[133,-17]]};
+  function gearRecipe(code='') {
+    const match=/^([RBGPTXY]+)(?:(\d+)(?:,(\d+))?)?$/.exec(code);
+    if(!match) return null;
+    const symbols=[...match[1]];
+    const main=[...'RBGX'].flatMap(symbol=>symbols.filter(value=>value===symbol));
+    const side=[...'PTY'].flatMap(symbol=>symbols.filter(value=>value===symbol));
+    if(main.length>7||side.length>3) return null;
+    const slots=main.length===7?[[89,-22],...mainGearSlots]:mainGearSlots;
+    return {symbols:match[1],height:Number(match[2])||90,
+      gems:[...main.map((symbol,i)=>({symbol,position:slots[i]})),
+        ...side.map((symbol,i)=>({symbol,position:sideGearSlots[side.length][i]}))]};
+  }
   const artPart=name=>load(root+name+'.png');
   const loadRecovery=c=>Promise.all(recovery(c).map(async ([label,text])=>{
     const mark=await artPart(label==='再起'?'common/resurgence':'common/resurgence_immedate');
     return {mark,runs:await ruleRuns((mark?'':label+'：')+faceRules(text))};
   }));
-  async function loadRuleArt({family,code,text}) {
-    let mark, gearIcons, level, label='';
+  async function loadRuleArt({family,code,text},adagami=false) {
+    let mark, gearIcons, gear, recipe, level, label='';
     if(family==='Plan'){
       label=code==='Divine'?'神算':'鬼谋';
       mark=await artPart('fixed_size_sp/plan_'+(code==='Divine'?1:2));
     }else if(family==='KiKou'){
-      const recipe=code.match(/^[RBGPTXY]+/)?.[0]||'';
-      label='机巧：'+recipe;
-      [mark,...gearIcons]=await Promise.all([artPart('variant_size/kikou_frame'),
-        ...[...recipe].map(symbol=>artPart('variant_size/g_'+gears[symbol]))]);
-      if(!gearIcons.length||gearIcons.some(icon=>!icon)) mark=null;
+      recipe=gearRecipe(code);
+      label='机巧：'+(recipe?.symbols||code);
+      if(recipe){
+        [mark,gear,...gearIcons]=await Promise.all([artPart('variant_size/kikou_frame'),
+          artPart('variant_size/gear'+(adagami?'_adagami':'')),
+          ...recipe.gems.map(({symbol})=>artPart('variant_size/g_'+gears[symbol]))]);
+        if(!gear||gearIcons.some(icon=>!icon)) mark=null;
+      }
     }else if(family==='KinKi'){
       const match=code.match(/^(\d+)([SML])$/);
       if(match){
@@ -152,7 +169,7 @@
         mark=await artPart('fixed_size_sp/kinki_'+match[2].toLowerCase());
       }
     }
-    return {family,mark,gearIcons,level,runs:await ruleRuns((!mark&&label?label+'\n':'')+faceRules(text))};
+    return {family,mark,gear,gearIcons,recipe,level,runs:await ruleRuns((!mark&&label?label+'\n':'')+faceRules(text))};
   }
   // Keep both ends of the printed strip in proportion. Only its blank middle changes width.
   function recoveryStrip(g,mark,x,y,width,height){
@@ -160,6 +177,12 @@
     g.drawImage(mark,104,873,120,99,x,y,left,height);
     g.drawImage(mark,224,873,471,99,x+left,y,width-left-right,height);
     g.drawImage(mark,695,873,24,99,x+width-right,y,right,height);
+  }
+  function gearFrame(g,mark,x,y,width,height){
+    const edge=Math.min(18*width/563,height/2);
+    g.drawImage(mark,0,0,563,18,x,y,width,edge);
+    g.drawImage(mark,0,18,563,162,x,y+edge,width,height-edge*2);
+    g.drawImage(mark,0,180,563,18,x,y+height-edge,width,edge);
   }
   function drawRules(g,runs,x,top,width,height,maxSize,conditions=[],effects=[]){
     g.textAlign='left';g.textBaseline='top';
@@ -170,9 +193,9 @@
       let total=0;
       for(const block of blocks){
         block.size=block.maxSize*scale;
-        g.font='700 '+block.size+'px '+cardFont;
-        block.heading=block.mark&&block.family==='KiKou'?34*scale:0;
-        block.inset=block.mark&&block.family!=='KiKou'?(block.family==='Transform'?28:block.family==='KinKi'?54*width/563:65):0;
+        g.font='700 '+block.size+'px '+xingKai;
+        block.heading=0;
+        block.inset=block.mark?(block.family==='KiKou'?30*width/563*scale:block.family==='Transform'?28:block.family==='KinKi'?54*width/563:65):0;
         const strip=block.condition&&block.mark;
         let stripHeight=99*scale;
         for(;;){
@@ -188,6 +211,12 @@
         if(strip&&block.boxHeight>150) total=Infinity;
         if(block.mark&&block.family==='KinKi')
           block.boxHeight=Math.max(block.mark.height*width/563*scale,block.height+56*width/563*scale);
+        if(block.mark&&block.family==='KiKou')
+          block.boxHeight=Math.max(block.recipe.height*width/563*scale,block.height+12*scale);
+        block.gearScale=width/563*scale;
+        const previous=blocks[blocks.indexOf(block)-1];
+        block.gap=block.gear&&previous?(previous.gear?22:60)*block.gearScale:0;
+        total+=block.gap;
         total+=block.boxHeight;
       }
       if(total<=height) break;
@@ -196,23 +225,31 @@
     let y=top;
     const conditionHeight=blocks.filter(block=>block.condition).reduce((sum,block)=>sum+block.boxHeight,0);
     let firstCondition=true;
-    for(const {lines,heights,size,condition,family,mark,gearIcons,heading,inset,level,boxHeight,height:contentHeight} of blocks){
+    for(const {lines,heights,size,condition,family,mark,gear,gearIcons,recipe,gearScale,gap,heading,inset,level,boxHeight,height:contentHeight} of blocks){
       if(condition&&firstCondition){
         y=top+height-conditionHeight;
         firstCondition=false;
       }
+      y+=gap;
       const end=y+boxHeight;
       const ink=g.fillStyle;
       if(mark){
         if(condition) recoveryStrip(g,mark,x-58,y,width+85,boxHeight);
         else if(family==='KinKi') g.drawImage(mark,x-10*width/563,y,582*width/563,boxHeight);
+        else if(family==='KiKou') gearFrame(g,mark,x,y,width,boxHeight);
         else g.drawImage(mark,x,y,width,boxHeight);
         if(family==='KiKou'){
-          gearIcons.forEach((icon,i)=>g.drawImage(icon,x+12+i*heading,y+3,heading,heading));
+          g.drawImage(gear,x-30*gearScale,y-71*gearScale,209*gearScale,183*gearScale);
+          gearIcons.forEach((icon,i)=>{
+            const [left,top]=recipe.gems[i].position;
+            const ratio=Math.min(25/icon.width,25/icon.height)*gearScale;
+            const w=icon.width*ratio,h=icon.height*ratio;
+            g.drawImage(icon,x+left*gearScale+(25*gearScale-w)/2,y+top*gearScale+(25*gearScale-h)/2,w,h);
+          });
         }else if(family==='KinKi'){
           g.fillStyle='#fff4ea';
           g.save();g.textAlign='center';g.textBaseline='middle';
-          g.font='900 '+30*width/563+'px '+cardFont;
+          g.font='900 '+30*width/563+'px '+cardSerif;
           g.fillText('+'+level,x+28*width/563,y+boxHeight/2,42*width/563);
           g.restore();
           g.fillStyle='#fff4ea';
@@ -222,7 +259,7 @@
         g.fillRect(x,y,width,1.5);
         y+=8;
       }
-      g.font='700 '+size+'px '+cardFont;
+      g.font='700 '+size+'px '+xingKai;
       lines.forEach((line,i)=>{
         let next=x+(mark?inset:0);
         for(const part of line){
@@ -255,10 +292,10 @@
     g.fillStyle='#222537';g.fillRect(0,0,733,1024);
     if(frame)g.drawImage(frame,0,0,733,1024);
     g.fillStyle='#fff5fa';
-    g.textAlign='center';g.textBaseline='middle';g.font='900 41px '+cardFont;
+    g.textAlign='center';g.textBaseline='middle';g.font='900 41px '+cardSerif;
     g.fillText(c.name,366.5,70,500);
     runs.forEach((row,i)=>drawRules(g,row,203,156+i*211,474,103,34));
-    g.textAlign='center';g.textBaseline='middle';g.font='600 20px '+cardFont;
+    g.textAlign='center';g.textBaseline='middle';g.font='600 20px '+serif;
     g.fillText(footerLine(c,formName),366.5,998,595);
     return true;
   }
@@ -278,7 +315,7 @@
     g.textAlign='center';g.textBaseline='middle';g.fillStyle='#28202c';
     c.name.split(/\s*\/\s*/).forEach((title,i)=>{
       const size=Math.min(57,Math.floor(208/Math.max(1,[...title].length)));
-      g.font='900 '+size+'px '+cardFont;
+      g.font='900 '+size+'px '+cardSerif;
       [...title].forEach((char,j)=>g.fillText(char,i?81:67,(i?339:120)+j*size));
     });
     let rangeX=85;
@@ -287,12 +324,12 @@
         const icon=i?openTop:closeTop;
         if(icon)g.drawImage(icon,rangeX,13,50,52);
         rangeX+=51;
-        g.textAlign='left';g.textBaseline='middle';g.font='900 54px '+cardFont;
+        g.textAlign='left';g.textBaseline='middle';g.font='900 54px '+cardSerif;
         g.fillText(state.range,rangeX,41);
         const metrics=g.measureText(state.range);
         rangeX+=Math.max(metrics.width,metrics.actualBoundingBoxRight)+16;
       }
-      g.textAlign='center';g.font='italic 900 70px '+cardFont;
+      g.textAlign='center';g.font='italic 900 70px '+cardSerif;
       state.damage.forEach((value,j)=>g.fillText(value,j?101:54,(i?919:737)+j*38,65));
       const marker=i?opened:closed, top=i?817:665;
       if(marker)g.drawImage(marker,144,top+10,72,72);
@@ -300,8 +337,8 @@
     });
     if(conditions.length)drawRules(g,[],162,752,530,63,34,conditions);
     g.textAlign='center';g.textBaseline='middle';
-    if(flare&&c.cost!==''){g.font='900 64px '+cardFont;g.fillText(String(c.cost),685,37,72);}
-    g.font='600 22px '+cardFont;g.fillText(footerLine(c,formName),390,988,592);
+    if(flare&&c.cost!==''){g.font='900 64px '+cardSerif;g.fillText(String(c.cost),685,37,72);}
+    g.font='600 22px '+serif;g.fillText(footerLine(c,formName),390,988,592);
     return true;
   }
   const missionFrame=c=>{
@@ -320,10 +357,10 @@
     g.fillStyle='#f4efe7';g.fillRect(0,0,W,H);
     if(frame) g.drawImage(frame,0,0,W,H);
     g.fillStyle='#3b2940';g.textAlign='center';g.textBaseline='middle';
-    g.font='900 60px '+cardFont;g.fillText(c.name,W/2,69,W-110);
+    g.font='900 60px '+cardSerif;g.fillText(c.name,W/2,69,W-110);
     g.fillStyle='#352535';
     drawRules(g,runs,97,172,535,190,36);
-    g.textAlign='center';g.textBaseline='middle';g.font='600 24px '+cardFont;
+    g.textAlign='center';g.textBaseline='middle';g.font='600 24px '+serif;
     g.fillText(footerLine(c,formName),W/2,983,W-110);
     return true;
   }
@@ -341,10 +378,10 @@
       g.fillStyle='#211c30a8';g.fillRect(0,0,W,H);
     }
     g.fillStyle='#fff2fb';g.textAlign='center';g.textBaseline='middle';
-    g.font='800 62px '+cardFont;g.fillText(c.name,W/2,76,W-130);
-    g.font='700 24px '+cardFont;g.fillText('命运牌',W/2,173,W-180);
+    g.font='800 62px '+cardSerif;g.fillText(c.name,W/2,76,W-130);
+    g.font='700 24px '+sans;g.fillText('命运牌',W/2,173,W-180);
     drawRules(g,runs.map(run=>({...run,zone:false})),114,224,795,355,43);
-    g.textAlign='center';g.textBaseline='middle';g.font='600 24px '+cardFont;
+    g.textAlign='center';g.textBaseline='middle';g.font='600 24px '+serif;
     g.fillText(footerLine(c,formName),W/2,624,W-170);
     return true;
   }
@@ -365,7 +402,7 @@
     g.fillStyle='#292538';
     if(!art||c.name!==c.englishName){
       g.fillStyle='#f6f1ed';g.fillRect(241,31,542,99);
-      g.fillStyle='#292538';g.textAlign='center';g.textBaseline='middle';g.font='900 55px '+cardFont;
+      g.fillStyle='#292538';g.textAlign='center';g.textBaseline='middle';g.font='900 55px '+cardSerif;
       g.fillText(c.name,512,80,530);
     }
     let sectionY=260;
@@ -373,12 +410,12 @@
     rules.forEach((runs,i)=>{
       if(frame)g.drawImage(frame,284,sectionY,456,sectionHeight);
       const headingHeight=sectionHeight*48/195;
-      g.textAlign='center';g.textBaseline='middle';g.font='700 26px '+cardFont;
+      g.textAlign='center';g.textBaseline='middle';g.font='700 26px '+sans;
       g.fillText(sections[i].title,512,sectionY+headingHeight/2,414);
       drawRules(g,runs.map(run=>({...run,zone:false})),302,sectionY+headingHeight+9,420,sectionHeight-headingHeight-21,26);
       sectionY+=sectionHeight+gap;
     });
-    g.textAlign='center';g.textBaseline='middle';g.font='600 21px '+cardFont;g.fillStyle='#fff4ec';
+    g.textAlign='center';g.textBaseline='middle';g.font='600 21px '+serif;g.fillStyle='#fff4ec';
     g.fillText(footerLine(c,formName),512,700,880);
     return true;
   }
@@ -401,7 +438,7 @@
         extra?part(adagami?'adagami/extend_adgami':'common/extend'):null,
       /对应/.test(c.type)?part(adagami?'sc/reaction_adagami_sc':'sc/reaction_sc'):
         /全力/.test(c.type)?part(adagami?'sc/throughout_adagami_sc':'sc/throughout_sc'):null,
-      ruleRuns(blocks.length?'':faceRules(c.text)),loadRecovery(c),Promise.all(blocks.map(loadRuleArt)),
+      ruleRuns(blocks.length?'':faceRules(c.text)),loadRecovery(c),Promise.all(blocks.map(block=>loadRuleArt(block,adagami))),
       c.extraType==='毒牌'?part('sc/poison_sc'):null,cardFonts
     ]);
     if(stamp.get(canvas)!==token)return false;
@@ -418,14 +455,14 @@
     if(badge)g.drawImage(badge,0,0,W,H);
     g.textAlign='center';g.textBaseline='middle';g.fillStyle='#28202c';
     const title=[...c.name],titleSize=Math.min(64,Math.floor(465/Math.max(1,title.length)));
-    g.font='900 '+titleSize+'px '+cardFont;
+    g.font='900 '+titleSize+'px '+cardSerif;
     g.strokeStyle=g.fillStyle;g.lineWidth=1.1;
     if(c.englishName&&c.name===c.englishName){
       g.save();
       g.translate(56,102);
       g.rotate(Math.PI/2);
       g.textAlign='left';
-      g.font='900 58px '+cardFont;
+      g.font='900 58px '+cardSerif;
       g.fillText(c.name,0,0,465);
       g.restore();
     }else{
@@ -437,7 +474,7 @@
     }
     function number(value,x,y,size,width,style='') {
       if(value==null||value==='') return;
-      g.font=(style==='damage'?'italic ':'')+'900 '+size+'px '+cardFont;
+      g.font=(style==='damage'?'italic ':'')+'900 '+size+'px '+cardSerif;
       g.fillStyle='#322335';
       if(style==='range'){
         g.lineJoin='round';g.strokeStyle='#fffaf2';g.lineWidth=5;
@@ -445,14 +482,17 @@
       }
       g.fillText(String(value),x,y,width);
     }
-    if(special)number(c.cost,685,37,64,72);
+    if(special&&c.cost==='市价'){
+      number('市',685,22,33,63);
+      number('价',685,52,33,63);
+    }else if(special)number(c.cost,685,37,64,72);
     const range=Array.isArray(c.range)?c.range.join('、'):c.range;
     if(range){g.textAlign='left';number(range,106,41,60,288,'range');g.textAlign='center';}
     if(type==='attack'&&c.damage){const [a,l]=String(c.damage).split('/');number(a,61,903,86,72,'damage');number(l,121,952,86,72,'damage');}
     if(type==='enhance')number(c.charge,86,895,80,72);
     g.fillStyle='#30232e';
     drawRules(g,runs,162,722,530,233,34,conditions,effects);
-    g.textAlign='center';g.textBaseline='middle';g.font='600 22px '+cardFont;g.fillStyle='#49384b';
+    g.textAlign='center';g.textBaseline='middle';g.font='600 22px '+serif;g.fillStyle='#49384b';
     g.fillText(footerLine(c,formName),390,988,592);
     return true;
   }
@@ -500,7 +540,7 @@
     g.fillStyle='#201a2bec';g.fillRect(panel,46,panelWidth,H-92);
     g.strokeStyle='#956b86';g.lineWidth=2;g.strokeRect(panel,46,panelWidth,H-92);
     const label=(text,x,y,size,color,maxWidth=W,bold=false)=>{
-      g.font=(bold?'bold ':'')+size+'px '+cardFont;
+      g.font=(bold?'bold ':'')+size+'px '+sans;
       g.textAlign='center';g.textBaseline='middle';g.fillStyle=color;
       g.fillText(text,x,y,maxWidth);
     };
@@ -520,7 +560,7 @@
         g.fillStyle='#65495e';g.fillRect(x-2,top-2,w+4,h+65);
         g.drawImage(face,x,top,w,h);
         g.fillStyle='#f8e9ef';g.fillRect(x,top+h,w,61);
-        g.font='bold 24px '+cardFont;
+        g.font='bold 24px '+sans;
         const size=Math.floor(24*Math.min(1,(w-10)/g.measureText(c.name).width));
         label(c.name,x+w/2,top+h+30,size,'#382339',w-10,true);
       });
@@ -540,7 +580,7 @@
       const g=canvas.getContext('2d');
       g.fillStyle='#191526';g.fillRect(0,0,width,canvas.height);
       if(name) {
-        g.font='bold '+42*scale+'px '+cardFont;g.textBaseline='middle';g.textAlign='center';
+        g.font='bold '+42*scale+'px '+sans;g.textBaseline='middle';g.textAlign='center';
         g.fillStyle='#fff4fa';g.fillText(name,width/2,heading/2,width-90*scale);
       }
       let y=heading;

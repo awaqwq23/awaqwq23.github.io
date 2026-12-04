@@ -179,3 +179,12 @@ header{background:#211d30;color:#fff;border-bottom:2px solid #ac7691}.header-inn
   .review-row {--review-width:clamp(96px,30vw,112px);column-gap:.65rem}
   .review-versions > details > summary {margin-left:calc(var(--review-width) + .65rem)}
 }
+
+.guide-profile{display:block;max-width:100%;height:auto;background:#fff}
+.community-notes figure,.strategy-page figure{margin:1rem 0}
+.supplement-grid small,.community-notes figure small,.strategy-page figure small{display:block;margin:.35rem 0}
+
+.supplement-grid img[src*="assets/character-manuals/"]{background:#fff}
+
+.supplement-grid figure:has(img[src*="/rules-na/"]){grid-column:1/-1}
+.supplement-grid img[src*="/rules-na/"]{width:min(100%,900px);max-height:none}

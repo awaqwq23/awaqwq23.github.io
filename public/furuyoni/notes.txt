@@ -1,15 +1,12 @@
-散樱乱武 · 资料说明
+散樱乱武 · 资料来源
 
-资料来自《散樱乱武 ～绚烂竞演～》v1.0.3 的简中数据库、插画、角色图及牌框，下载版 SakuraDuel 2.1.9 的卡牌图与效果脚本，以及桌游模拟器社区整理的历史资源。
-
-游戏与美术作品属于各自权利人。本站为玩家整理的中文查牌及构筑工具。卡牌效果按所选赛季展示，角色与卡牌插画可跨赛季共用。
-
-萨莉娅的牌名默认取自 Steam 英文卡牌词条。角色牌库和组卡工坊可切换到中文，历史版本按完整卡号匹配。
-
-再演的《重新装填》《反冲灼焰》《麦林加农炮》已和官方再演卡图核对，使用同构图的无字插画。牌名、费用与效果取自对应版本。历史记录仅列已核实的版本变化。
-
-分享码保存赛季、女神形态及各组合的选牌。已保存的卡组存放在当前浏览器，复制分享码即可在另一台设备恢复。
-
-卡面排版以 Steam 版 733 × 1024 标准卡模板为参考。原模板的牌名及数字使用思源宋体 Heavy，正文及再起条件使用思源黑体 Bold。网页卡面优先使用设备本机安装的华康行楷体 W5（DFXingKai SC2 W5）。也可读取设备上的华康楷书体 W5、华康楷体 W5 和 Windows 华康标楷体（DFKai-SB）。设备没有这些字体或字体缺字时由浏览器补字。网站没有随包分发华康字体文件。卡面按牌名 64、距离 60、伤害 86、纳 80、消耗 64、正文 34、再起条件 30 的设计字号排版。长文字按栏宽自动缩小。括号中的补充说明可在详情查看。
-
-选卡下方的原图来自 对应角色的专属组件，保留原图语言。部分组件取自ふるよに再演コモンズ/BakaFire,TOKIAME。https://furuyoni.sekiseiro.com/re/add-contents/commons/
+简中卡牌与说明书：《散樱乱武 ～绚烂竞演～》v1.0.3、SakuraDuel 2.1.9。
+新幕卡表：https://bakafire.main.jp/furuyoni/na/card.html
+新幕角色资料：https://main-bakafire.ssl-lolipop.jp/furuyoni/na/character.html
+新幕综合规则：https://main-bakafire.ssl-lolipop.jp/furuyoni/na/dl/furuyoni_comprehensive_rule.pdf
+再演卡表：https://furuyoni.sekiseiro.com/re/cardlist/
+再演综合规则附则：https://furuyoni.sekiseiro.com/re/rules/comprehensive-rule/append/
+角色组件：BakaFire、TOKIAME、ふるよに再演コモンズ。https://furuyoni.sekiseiro.com/re/add-contents/commons/
+官方卡评：碩星楼。https://furuyoni.sekiseiro.com/re/strategy/
+社区投稿：水稻组卡器及各条投稿的署名作者。https://github.com/bennyhe/FuruyoniRandom
+字样目录：华康行楷体 W5（DFXingKai SC2 W5）。https://www.dynacw.com.cn/fileupload/downfile/202603_DynaCatalogSC_v2.pdf#page=16
