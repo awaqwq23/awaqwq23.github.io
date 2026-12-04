@@ -169,25 +169,33 @@
     const scope=season.id.startsWith('re-')?'re':'na';
     const supplied=(window.FuruyoniCharacterManuals?.byForm[owner.id]||[]).filter(r=>r.scope==='all'||r.scope===scope);
     const manual=Array.isArray(owner.manual)?owner.manual:[owner.manual];
-    const rows=[...manual.filter(Boolean).map(r=>typeof r==='string'?(r.startsWith('https://')?{url:r}:{text:r}):r),...supplied];
+    const translations=window.FuruyoniCharacterManuals?.zh||{};
+    const added=[...(translations[scope+':'+owner.base]||[]),...(translations[scope+':'+owner.id]||[])];
+    const rows=[...manual.filter(Boolean).map(r=>typeof r==='string'?(r.startsWith('https://')?{url:r}:{text:r}):r),...added,...supplied];
     const seen=new Set(pictures.map(p=>p.image));
     const sheet=(src,title)=>`<figure><figcaption>${esc(title)}</figcaption><a href="${esc(src)}" target="_blank" rel="noopener">${image(src,title)}</a></figure>`;
-    const sheets=[],text=[],reference=[];
+    const sheets=[],text=[],chineseSources=[],reference=[];
     for(const row of rows){
-      const key=row.image||row.url||row.text;
+      if(row.kind==='official-profile')continue;
+      const key=row.image||row.text||row.url;
       if(!key||seen.has(key))continue;
       seen.add(key);
       if(row.image){
         const title=row.title||owner.name+'说明书';
-        const caption=row.url?`<small><a href="${esc(row.url)}" target="_blank" rel="noopener">${esc(row.edition||'原图来源')}</a></small>`:'';
-        const group=['official-profile','rules-original'].includes(row.kind)?reference:sheets;
+        const caption=row.url?`<small><a href="${esc(row.url)}" target="_blank" rel="noopener">${esc(row.edition||'原图来源')}</a></small>`:row.image.startsWith('assets/digital/manuals/')?'<small>《散樱乱武 ～绚烂竞演～》简中原图</small>':'';
+        const group=row.kind==='rules-original'?reference:sheets;
         group.push(sheet(row.image,title).replace('</figure>',caption+'</figure>'));
       }
-      else if(row.text)text.push(`<p class="rules">${esc(row.text)}</p><small>${['01','02','03','04'].includes(owner.base)?'《散樱乱武 ～绚烂竞演～》':'SakuraDuel 角色资料'} · 简中原文</small>`);
-      else if(row.url)text.push(`<p><a href="${esc(row.url)}" target="_blank" rel="noopener">${esc(row.title||owner.name+'专属规则')}</a></p>`);
+      else if(row.text){
+        const source=row.edition||(['01','02','03','04'].includes(owner.base)?'《散樱乱武 ～绚烂竞演～》简中原文':'SakuraDuel 角色资料 · 简中原文');
+        text.push(`${row.title?`<h4>${esc(row.title)}</h4>`:''}<p class="rules">${esc(row.text)}</p><small>${row.url?`<a href="${esc(row.url)}" target="_blank" rel="noopener">${esc(source)}</a>`:esc(source)}</small>`);
+      }else if(row.url){
+        const target=row.kind==='rules'?reference:chineseSources;
+        target.push(`<p><a href="${esc(row.url)}" target="_blank" rel="noopener">${esc(row.title||owner.name+'专属规则')}</a></p>`);
+      }
     }
     const grid=items=>items.length?`<div class="supplement-grid">${items.join('')}</div>`:'';
-    const body=`<h3>${esc(owner.name)}说明书</h3>${grid(sheets)}${text.join('')}${pictures.length?`<h3>追加组件</h3>${grid(pictures.map(p=>sheet(p.image,p.title)))}`:''}${grid(reference)}${ruleTexts(owner)}`;
+    const body=`<div class="manual-zh" lang="zh"><h3>${esc(owner.name)}中文说明书</h3>${grid(sheets)}${text.join('')}${ruleTexts(owner)}${chineseSources.join('')}</div>${pictures.length?`<h3>追加组件</h3>${grid(pictures.map(p=>sheet(p.image,p.title)))}`:''}${reference.length?`<details class="manual-original"><summary>日文规则原件</summary>${grid(reference)}</details>`:''}`;
     return collapsible?`<details class="card-supplements"><summary>说明书与追加组件</summary>${body}</details>`:
       `<section class="panel card-supplements" id="card-supplements"><h2>说明书与追加组件</h2>${body}</section>`;
   }
@@ -201,7 +209,7 @@
     const src=note.aliasSource, story=note.profiles?.[owner.id];
     return `<section id="community-notes" class="panel community-notes"><h2>角色备注</h2>
       ${note.alias&&src?`<p>玩家称呼　${esc(note.alias)}　<small><a href="${esc(src.url)}" target="_blank" rel="noopener">${esc(src.author)} · ${esc(src.title)}</a></small></p>`:''}
-      ${story?`<figure><figcaption>${esc(story.title)}</figcaption><a href="${esc(story.image)}" target="_blank" rel="noopener">${image(story.image,story.title,'guide-profile')}</a><small><a href="${esc(story.url)}" target="_blank" rel="noopener">${esc(story.author)} · ${esc(story.edition)}</a></small></figure>`:''}
+      ${story?`<details><summary>人物小传（日文原图）</summary><figure><figcaption>${esc(story.title)}</figcaption><a href="${esc(story.image)}" target="_blank" rel="noopener">${image(story.image,story.title,'guide-profile')}</a><small><a href="${esc(story.url)}" target="_blank" rel="noopener">${esc(story.author)} · ${esc(story.edition)}</a></small></figure></details>`:''}
       <a href="${route('guides',season.id,owner.id)}">角色攻略</a></section>`;
   }
   function guideSources(rows) {
@@ -238,7 +246,7 @@
       const legacyPanel=season.id==='re-s1-2'?(window.FuruyoniGuideDecks?.renderHistory?.(cardButton)||''):'';
       return `<article class="strategy-page"><div class="heading"><h1>攻略</h1>${chooser}</div>
         ${jumps('index',[['roster','选女神'],['examples','看牌表'],['general','通用攻略'],['books','完整文集']])}
-        <section id="guide-roster" class="roster-box"><h2>按女神查攻略</h2><div class="roster">${roster}</div></section>
+        <p><a href="yurina-guide.html">摇波（刀） · 再演官方攻略中译</a></p><section id="guide-roster" class="roster-box"><h2>按女神查攻略</h2><div class="roster">${roster}</div></section>
         <section id="guide-examples" class="panel"><h2>有完整牌表的社区构筑</h2><ul class="guide-examples">
           <li><a href="${route('guides','na-s10-2','10_kururu_a2')}/builds">铳／友 · 双柱牌表</a><small>answer · 新幕 S10-2</small></li>
           <li><a href="${route('guides','re-s1-2','11_thallya_a1')}/builds">书／新／橇 · 3Pick</a><small>あかさき · 再演 S1 原文，S1-2 牌表适配</small></li>
@@ -264,7 +272,7 @@
     return `<article class="strategy-page" data-guide-form="${esc(selected.id)}"><a href="${route('guides')}">‹ 攻略目录</a>
       <div class="heading"><h1>${esc(selected.name)}攻略</h1>${chooser}</div>
       ${jumps(selected.id,[['assessment','女神评测'],['builds','构筑牌表'],['reviews','逐卡简评'],['reading','延伸阅读']])}
-      <section id="guide-assessment" class="panel"><h2>女神评测</h2>${profile?`<figure><figcaption>${esc(profile.title)}</figcaption><a href="${esc(profile.image)}" target="_blank" rel="noopener">${image(profile.image,profile.title,'guide-profile')}</a><small><a href="${esc(profile.url)}" target="_blank" rel="noopener">BakaFire Party · ${esc(profile.edition)}</a></small></figure>`:''}<a href="${route('cards',season.id,selected.id)}">查看角色说明书与牌面</a></section>
+      <section id="guide-assessment" class="panel"><h2>女神评测</h2>${selected.base==='01'?'<p><a href="yurina-guide.html">阅读摇波（刀）再演官方攻略中译</a></p>':''}${profile?`<figure><figcaption>${esc(profile.title)}</figcaption><a href="${esc(profile.image)}" target="_blank" rel="noopener">${image(profile.image,profile.title,'guide-profile')}</a><small><a href="${esc(profile.url)}" target="_blank" rel="noopener">BakaFire Party · ${esc(profile.edition)}</a></small></figure>`:''}<a href="${route('cards',season.id,selected.id)}">查看角色说明书与牌面</a></section>
       <section id="guide-builds" class="panel"><h2>2Pick 与 3Pick 构筑</h2>${window.FuruyoniGuideDecks.render(season,selected,cardButton)}</section>
       <section id="guide-reviews" class="panel"><div class="heading"><h2>逐卡简评</h2>${selected.base==='11'?thallyaToggle():''}</div>${reviewGroups}${history?`<details><summary>历史牌版的原作评价</summary>${history}</details>`:''}${!reviewGroups&&!history?'<p class="meta">本形态暂无已核实的单卡评价。</p>':''}</section>
       <section id="guide-reading" class="panel"><h2>延伸阅读与致谢</h2>${guideSources(src.byBase[selected.base]||[])}</section></article>`;

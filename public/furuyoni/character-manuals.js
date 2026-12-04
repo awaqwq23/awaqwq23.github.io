@@ -2006,5 +2006,211 @@ window.FuruyoniCharacterManuals = {
     "art/manuals/s9-2-pages是旧新幕S9-2混合规则页，含多女神或通用规则，未作为角色专用说明混配。",
     "15_korunu_a1与19_megumi_a1是再演新增形态，未配不存在的新幕专属战略图；规则使用再演对应专章。",
     "补充条目已排除form.manual中同路径的中文说明图；官方战略图已原样保存到本地，url保留原出处。"
-  ]
+  ],
+  "zh": {
+    "na:25": [
+      {
+        "title": "瞄准点与追踪（追加规则§23，第70—71页）",
+        "text": "自己的主要阶段结束时，若本回合进行过攻击，则清除瞄准点；结束阶段可以将瞄准点设为当前间距。「瞄准点重合」要求瞄准点与当前间距都在该攻击的攻击距离内，两者可以是不同数值。「追踪」仅在检查攻击距离时，以瞄准点代替当前间距；没有瞄准点时，检查必定失败。",
+        "url": "https://main-bakafire.ssl-lolipop.jp/furuyoni/na/dl/furuyoni_comprehensive_rule.pdf#page=70",
+        "edition": "新幕S10／S10-2 · 官方综合规则2025-06-02修订 · 简中短译"
+      }
+    ],
+    "na:26": [
+      {
+        "title": "三种共鸣、命运轮转与纠缠（追加规则§24-1、24-6—24-9，第71—74页）",
+        "text": "三姐妹各用自己的F1—F4：依次放在过去、现在、未来、尚未看到的命运。共鸣时，过去形态结算过去位置、现在形态结算现在位置、未来形态结算未来位置的命运效果，再将该牌移至尚未看到的命运。空出的过去由现在补、空出的现在由未来补，原先尚未看到的命运移至未来。除自己的第一回合外，主要阶段开始时若恰有3张手牌，必须进行规则共鸣。对手以通常方式使用具有副类别的牌后，可在该牌结算完时，将你的过去命运移至尚未看到的命运。「将命运引导至纠缠的命运」有效期间，全部命运翻至纠缠面；效果结束时翻回。",
+        "url": "https://main-bakafire.ssl-lolipop.jp/furuyoni/na/dl/furuyoni_comprehensive_rule.pdf#page=73",
+        "edition": "新幕S10／S10-2 · 官方综合规则2025-06-02修订 · 简中短译"
+      }
+    ],
+    "na:12": [
+      {
+        "title": "带电与风雷槽增长（追加规则§10-2—10-4，第49—50页）",
+        "text": "风神槽、雷神槽初始均为0，上限均为20。使用其他女神的牌时，该牌进入带电状态。可在牌移入使用中时解除该牌的带电、选择重组的紧前解除带电，或在主要阶段的标准行动中选择解除带电；通过上述规则解除时，选择一槽增加1。带电只在自己的使用中、弃牌、付与及王牌区有效；因移出这些区域、王牌恢复未使用或跨玩家区域而解除时，规则不提供加槽。",
+        "url": "https://main-bakafire.ssl-lolipop.jp/furuyoni/na/dl/furuyoni_comprehensive_rule.pdf#page=49",
+        "edition": "新幕S10／S10-2 · 官方综合规则2025-06-02修订 · 简中短译"
+      }
+    ],
+    "re:12": [
+      {
+        "title": "再演的即时增长（追加规则§10-2、10-3）",
+        "text": "风神槽、雷神槽初始均为0，上限均为20。使用其他女神的牌时，立即选择一槽增加1；时点是「使用了」时，无须等待该牌结算完毕。再演使用这条即时增长规则。",
+        "url": "https://furuyoni.sekiseiro.com/re/rules/comprehensive-rule/append/#append-sec-10-3",
+        "edition": "再演S1-2 · 官方综合规则追加规则2026-11-11版 · 简中短译"
+      }
+    ],
+    "re:15_korunu_a1": [
+      {
+        "title": "徒神凝努的冻结规则（追加规则§13-1—13-6）",
+        "text": "被冻结时，将1个冻结指示物放入装，指示物与樱花结晶合计占用装的上限。只要自己仍被冻结，基本动作《聚气》就改为移除1个冻结指示物。《冰棱被》展开中，仅在结算对自己的伤害时，将自己装中的冻结指示物视为樱花结晶。",
+        "url": "https://furuyoni.sekiseiro.com/re/rules/comprehensive-rule/append/#append-sec-13",
+        "edition": "再演S1-2新增形态 · 官方冻结规则与N6卡面（15_korunu_a1_n_6） · 简中短译"
+      }
+    ],
+    "re:19_megumi_a1": [
+      {
+        "title": "虚拟树的建立与位置效果（追加规则§17-6、17-8）",
+        "text": "「连接虚拟树与散樱代」首次结算时建立虚拟树。每个位置至多放1枚种子；1连接2-1与2-2，2-1连接3-1与3-2，2-2连接3-2与3-3。开花中效果在该位置有种子时持续有效，散华时效果在种子移离时结算。2-1散华：攻击3—6、3/1；2-2散华：攻击0—3、1/1，再虚→距（1）。3-1开花中：自己回合首次造成命伤时，可装附或聚气1次；3-3开花中：自己回合首次造成装伤时，可离脱或后退1次。3-2散华：公开并使用1张眼前构筑未选的、既非全力也非付与的自己王牌，该牌之后移动区域时改为移除。",
+        "url": "https://furuyoni.sekiseiro.com/re/rules/comprehensive-rule/append/#append-sec-17-6",
+        "edition": "再演S1-2新增形态 · 官方综合规则追加规则2026-11-11版 · 简中短译"
+      }
+    ],
+    "na:13_utsuro_a1": [
+      {
+        "title": "虚路（终章）：终焉复苏说明原图",
+        "image": "assets/character-manuals/zh-hant/13_utsuro_a1-p16-1.webp",
+        "url": "assets/art/manuals/s9-2-pages/16.webp",
+        "edition": "历史中文原页 · 新幕第二扩展《神话再临》中文规则册 · 2018-08-10",
+        "language": "zh-Hant"
+      }
+    ],
+    "na:14_honoka_o": [
+      {
+        "title": "厌徒：专属追加牌说明原图",
+        "image": "assets/character-manuals/zh-hant/14_honoka_o-p15-1.webp",
+        "url": "assets/art/manuals/s9-2-pages/15.webp",
+        "edition": "历史中文原页 · 新幕第二扩展《神话再临》中文规则册 · 历史版",
+        "language": "zh-Hant"
+      }
+    ],
+    "na:15_korunu_o": [
+      {
+        "title": "凝努：冻结说明原图",
+        "image": "assets/character-manuals/zh-hant/15_korunu_o-p17-1.webp",
+        "url": "assets/art/manuals/s9-2-pages/17.webp",
+        "edition": "历史中文原页 · 新幕第三扩展中文规则册 · 历史版",
+        "language": "zh-Hant"
+      }
+    ],
+    "na:16_yatsuha_o": [
+      {
+        "title": "八叶：镜映数量与复制说明原图",
+        "image": "assets/character-manuals/zh-hant/16_yatsuha_o-p17-1.webp",
+        "url": "assets/art/manuals/s9-2-pages/17.webp",
+        "edition": "历史中文原页 · 新幕第三扩展中文规则册 · 历史版",
+        "language": "zh-Hant"
+      }
+    ],
+    "na:17_hatsumi_o": [
+      {
+        "title": "初海：顺风与逆风说明原图",
+        "image": "assets/character-manuals/zh-hant/17_hatsumi_o-p18-1.webp",
+        "url": "assets/art/manuals/s9-2-pages/18.webp",
+        "edition": "历史中文原页 · 新幕第四扩展中文规则册 · 历史版",
+        "language": "zh-Hant"
+      }
+    ],
+    "na:18_mizuki_o": [
+      {
+        "title": "水津城：兵员与征兵说明原图（一）",
+        "image": "assets/character-manuals/zh-hant/18_mizuki_o-p18-1.webp",
+        "url": "assets/art/manuals/s9-2-pages/18.webp",
+        "edition": "历史中文原页 · 新幕第四扩展中文规则册 · 历史版",
+        "language": "zh-Hant"
+      },
+      {
+        "title": "水津城：兵员与所属女神说明原图（二）",
+        "image": "assets/character-manuals/zh-hant/18_mizuki_o-p18-2.webp",
+        "url": "assets/art/manuals/s9-2-pages/18.webp",
+        "edition": "历史中文原页 · 新幕第四扩展中文规则册 · 历史版",
+        "language": "zh-Hant"
+      }
+    ],
+    "na:19_megumi_o": [
+      {
+        "title": "希：种子与生长中文说明原图",
+        "image": "assets/art/manuals/s9-2-pages/19.webp",
+        "url": "assets/art/manuals/s9-2-pages/19.webp",
+        "edition": "历史中文原页 · 新幕第五扩展《异语邂逅》民间中文说明 · 历史版",
+        "language": "zh-Hans"
+      }
+    ],
+    "na:20_kanawe_o": [
+      {
+        "title": "叶慧：故事与构想中文说明原图",
+        "image": "assets/art/manuals/s9-2-pages/20.webp",
+        "url": "assets/art/manuals/s9-2-pages/20.webp",
+        "edition": "历史中文原页 · 新幕第五扩展《异语邂逅》民间中文说明 · 历史版",
+        "language": "zh-Hans"
+      }
+    ],
+    "na:21_kamuwi_o": [
+      {
+        "title": "神威：禁忌槽中文说明原图（一）",
+        "image": "assets/character-manuals/zh-hant/21_kamuwi_o-p21-1.webp",
+        "url": "assets/art/manuals/s9-2-pages/21.webp",
+        "edition": "历史中文原页 · 新幕第六扩展《失乐飞翔》民间中文说明 · 历史版",
+        "language": "zh-Hans"
+      },
+      {
+        "title": "神威：禁忌与誓约框中文说明原图（二）",
+        "image": "assets/character-manuals/zh-hant/21_kamuwi_o-p21-2.webp",
+        "url": "assets/art/manuals/s9-2-pages/21.webp",
+        "edition": "历史中文原页 · 新幕第六扩展《失乐飞翔》民间中文说明 · 历史版",
+        "language": "zh-Hans"
+      }
+    ],
+    "na:22_renri_o": [
+      {
+        "title": "恋离：伪证中文说明原图（一）",
+        "image": "assets/character-manuals/zh-hant/22_renri_o-p21-1.webp",
+        "url": "assets/art/manuals/s9-2-pages/21.webp",
+        "edition": "历史中文原页 · 新幕第六扩展《失乐飞翔》民间中文说明 · 历史版",
+        "language": "zh-Hans"
+      },
+      {
+        "title": "恋离：伪证中文说明原图（二）",
+        "image": "assets/character-manuals/zh-hant/22_renri_o-p21-2.webp",
+        "url": "assets/art/manuals/s9-2-pages/21.webp",
+        "edition": "历史中文原页 · 新幕第六扩展《失乐飞翔》民间中文说明 · 历史版",
+        "language": "zh-Hans"
+      }
+    ],
+    "na:16_yatsuha_aa1": [
+      {
+        "title": "八叶（魂）：回忆与旅途中文说明原图",
+        "image": "assets/art/manuals/s9-2-pages/22.webp",
+        "url": "assets/art/manuals/s9-2-pages/22.webp",
+        "edition": "历史中文原页 · 新幕八叶（自我）民间中文说明 · 历史版",
+        "language": "zh-Hans"
+      }
+    ],
+    "na:23_akina_o": [
+      {
+        "title": "安歧那：市价、投资与回收中文说明原图",
+        "image": "assets/art/manuals/s9-2-pages/23.webp",
+        "url": "assets/art/manuals/s9-2-pages/23.webp",
+        "edition": "历史中文原页 · 新幕安歧那民间中文说明 · 历史版",
+        "language": "zh-Hans"
+      }
+    ],
+    "na:24_shisui_o": [
+      {
+        "title": "志水：裂伤中文说明原图",
+        "image": "assets/art/manuals/s9-2-pages/24.webp",
+        "url": "assets/art/manuals/s9-2-pages/24.webp",
+        "edition": "历史中文原页 · 新幕志水民间中文说明 · 历史版",
+        "language": "zh-Hans"
+      }
+    ],
+    "na:25_misora_o": [
+      {
+        "title": "御空：瞄准与追踪中文说明原图",
+        "image": "assets/art/manuals/s9-2-pages/25.webp",
+        "url": "assets/art/manuals/s9-2-pages/25.webp",
+        "edition": "历史中文原页 · 新幕御空民间中文说明 · 历史版",
+        "language": "zh-Hans"
+      }
+    ],
+    "na:22_renri_a1": [
+      {
+        "title": "恋离（历史家）：遗物与回归中文说明原图",
+        "image": "assets/art/manuals/s9-2-pages/26.webp",
+        "url": "assets/art/manuals/s9-2-pages/26.webp",
+        "edition": "历史中文原页 · 新幕恋离（历史家）民间中文说明 · 历史版",
+        "language": "zh-Hans"
+      }
+    ]
+  }
 };
