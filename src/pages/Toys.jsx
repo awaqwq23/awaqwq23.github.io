@@ -8,6 +8,13 @@ function AS({ children, d = 0 }) {
 
 const toys = [
   {
+    name: '散樱乱武 · 女神牌谱',
+    desc: '查阅各赛季卡牌，组建卡组，自制卡牌与测试效果。',
+    url: '/furuyoni/',
+    bg: 'linear-gradient(135deg, #392b48, #995675)',
+    icon: 'fa-fan',
+  },
+  {
     name: '🎮 小游戏厅',
     desc: '合成大银鲸、ChatGPT 上下文、Claude 风控排查、SEPA 手速测试… 9 款纯浏览器小游戏！',
     to: '/games',
