@@ -10,10 +10,19 @@
     const megumi=edition.forms.find(f=>f.id==='19_megumi_o');
     if(megumi) megumi.name='希（唐卓）';
   }
-  for(const card of [
+  const catalogueCards=[
     ...editions.flatMap(s=>s.forms.flatMap(f=>f.cards)),
     ...Object.values(D?.lines||{}).flatMap(rows=>rows.map(row=>row.c))
-  ]) {
+  ];
+  let chineseThallya=false;
+  try { chineseThallya=localStorage.getItem('furuyoni.thallya-names')==='zh'; } catch {}
+  function setThallyaNames() {
+    for(const card of catalogueCards)
+      if(card.englishName) card.name=(chineseThallya?card.chineseName:card.englishName)||card.name;
+  }
+  const thallyaToggle=()=>`<button type="button" class="card-language" data-act="thallya-language" aria-label="切换萨莉娅牌名语言" title="切换萨莉娅牌名语言">${chineseThallya?'English':'中文牌名'}</button>`;
+  setThallyaNames();
+  for(const card of catalogueCards) {
     if(/^na_20_kanawe_o_p_[1-6](?:_|$)/.test(card.id)) card.type='任务牌';
     if(/^na_26_innealra_o[123]_f_[1-4](?:_|$)/.test(card.id)) card.type='命运牌';
   }
@@ -76,7 +85,7 @@
   function addCard(f,c,picked=false,compact=false) {
     const i=activeCards.push({f,c})-1;
     const caption=esc(c.name);
-    return `<button class="card ${picked?'picked':''} ${compact?'small':''}" data-card="${i}" aria-label="${caption}${picked?'，已选择':''}" ${compact?`aria-pressed="${picked}"`:''}><span class="face ${esc(c.kind)}">${c.fullFace?image(c.image,c.name):`<canvas data-paint="${i}" aria-label="${caption}"></canvas>`}${picked?'<i class="tick">✓</i>':''}</span><span class="caption"><strong>${caption}</strong><small>${esc(c.type || kinds[c.kind])}</small></span></button>`;
+    return `<button class="card ${picked?'picked':''} ${compact?'small':''}" data-card="${i}" aria-label="${caption}${picked?'，已选择':''}" ${compact?`aria-pressed="${picked}"`:''}><span class="face ${esc(c.kind)}${['命运牌','变形牌'].includes(c.type)?' landscape':''}">${c.fullFace?image(c.image,c.name):`<canvas data-paint="${i}" aria-label="${caption}"></canvas>`}${picked?'<i class="tick">✓</i>':''}</span><span class="caption"><strong>${caption}</strong><small>${esc(c.extraType || c.type || kinds[c.kind])}</small></span></button>`;
   }
   function paintGrid() {
     if (observer) observer.disconnect();
@@ -120,30 +129,13 @@
       }
     }
   });
-  function sameLine(a,b) { return (a.lineage || a.id)===(b.lineage || b.id); }
-  function cardHistory(c) {
-    if(D.lines?.[c.lineage])return D.lines[c.lineage].map(v=>({s:{label:v.label},c:v.c}));
-    const list=[]; let prev;
-    for(const s of D.seasons) {
-      const candidate=s.forms.flatMap(f=>f.cards).find(x=>sameLine(x,c));
-      if(!candidate) continue;
-      const signature=[candidate.name,candidate.kind,candidate.type,cardStats(candidate),cardRules(candidate)].join('|');
-      if(signature===prev) continue;
-      prev=signature;
-      list.push({s,c:candidate});
-    }
-    return list;
-  }
   function showCard(item) {
     if(!item) return;
     if(item.change) return compareChange(item,false);
-    const {f,c}=item, hist=page==='diy'?[]:cardHistory(c);
+    const {f,c}=item;
     const edit=page==='diy'?'':btn('用此牌制卡','edit-card','primary');
-    const versions=hist.length?`<h3>版本记录</h3><ol class="timeline">${hist.map((e,j)=>
-      `<li><small>${esc(e.s.label)}</small><b>${esc(e.c.name)}</b><p>${esc([cardStats(e.c),cardRules(e.c)].filter(Boolean).join('\n'))}</p><button data-revision="${j}">用此版制卡</button></li>`
-    ).join('')}</ol>`:'';
     const recovery=CardPainter.recovery(c).map(([label,condition])=>`<dt>${label}</dt><dd class="rules">${esc(condition)}</dd>`).join('');
-    modal(`<div class="card-detail"><div class="enlarged"><canvas id="large-face" data-card-preview></canvas><details><summary>查看立绘</summary>${image(c.art||c.image,c.name)}${c.officialFace?.url?`<a target="_blank" rel="noopener" href="${esc(c.officialFace.url)}">查看该版原始牌面</a>`:''}</details></div><article><span class="eyebrow">${esc(c.author ?? f.name)}　/　${esc(kinds[c.kind])}</span><h2>${esc(c.name || '自定义卡牌')}</h2><p class="meta">${esc([c.type,cardStats(c)].filter(Boolean).join('　'))}</p><p class="rules">${esc(c.text)}</p>${recovery?`<dl class="card-recovery">${recovery}</dl>`:''}${edit}${versions}</article></div>`);
+    modal(`<div class="card-detail"><div class="enlarged"><canvas id="large-face" data-card-preview></canvas><details><summary>查看立绘</summary>${image(c.art||c.image,c.name)}${c.officialFace?.url?`<a target="_blank" rel="noopener" href="${esc(c.officialFace.url)}">查看该版原始牌面</a>`:''}</details></div><article><span class="eyebrow">${esc(c.author ?? f.name)}　/　${esc(kinds[c.kind])}</span><h2>${esc(c.name || '自定义卡牌')}</h2><p class="meta">${esc([c.type,cardStats(c)].filter(Boolean).join('　'))}</p><p class="rules">${esc(c.text)}</p>${recovery?`<dl class="card-recovery">${recovery}</dl>`:''}${edit}</article></div>`);
     CardPainter.draw($('#large-face'),c,c.author ?? f.name);
     registerPreview($('#large-face'),()=>item);
     detailCard=item;
@@ -199,39 +191,38 @@
       ]
     }
   };
-  const storyMap=[
-    ['起点 · 白 2','2、3、6'],['紫 0','4、5'],['绿 2','4、5'],['红 2','7'],
-    ['紫 4','7、8、9*'],['红 3','10'],['红 4','11'],['绿 6','11'],
-    ['黄 4 · 试炼','12*'],['紫 5','12*'],['紫 0','13、14、15'],['红 3 · 试炼','15'],
-    ['红 2','16*'],['紫 0','16*'],['绿 0','16*'],['终幕 · 试炼','获胜']
-  ];
+  function cardSupplements(owner, collapsible=false) {
+    const pictures=owner.supplements||[];
+    if(!pictures.length) return '';
+    const grid=`<div class="supplement-grid">${pictures.map(({title,image:src})=>`<figure><figcaption>${esc(title)}</figcaption><a href="${esc(src)}" target="_blank" rel="noopener">${image(src,title)}</a></figure>`).join('')}</div>`;
+    return collapsible?`<details class="card-supplements"><summary>说明书与附加组件</summary>${grid}</details>`:
+      `<section class="panel card-supplements" id="card-supplements"><h2>说明书与附加组件</h2>${grid}</section>`;
+  }
   function mechanismGuide(){
     const guide=guides[form.base];
     if(!guide) return '';
-    const map=form.base==='20'?`<h3>剧情地图</h3><p>由 1 开始，每次达成构想只走一条连线。目的地带 * 的路线需要注入意志。</p><ol class="story-map">${storyMap.map(([scene,next])=>`<li><b>${scene}</b><span>→ ${next}</span></li>`).join('')}</ol>`:'';
-    return `<section class="panel mechanism-guide" id="mechanism"><h2>${guide.title}</h2><ol>${guide.steps.map(([label,rule])=>`<li><strong>${label}</strong><p>${rule}</p></li>`).join('')}</ol>${map}<p><a href="https://bakafire.main.jp/furuyoni/na/dl/furuyoni_comprehensive_rule.pdf#page=${guide.source}" target="_blank" rel="noopener">官方新幕综合规则</a></p></section>`;
+    return `<section class="panel mechanism-guide" id="mechanism"><h2>${guide.title}</h2><ol>${guide.steps.map(([label,rule])=>`<li><strong>${label}</strong><p>${rule}</p></li>`).join('')}</ol><p><a href="https://bakafire.main.jp/furuyoni/na/dl/furuyoni_comprehensive_rule.pdf#page=${guide.source}" target="_blank" rel="noopener">官方新幕综合规则</a></p></section>`;
   }
   function library() {
     const art = form.portrait || form.cards.find(c=>c.art)?.art || '';
     const groups=goddessGroups(), roster=[...groups.values()].map(([original])=>original), variants=groups.get(form.base);
     return `<section class="hero">${art?`<img class="hero-art" src="${esc(art)}" alt="">`:''}<div class="orbit"></div><div class="hero-content"><p class="eyebrow"><i></i>女神牌谱　/　${esc(season.label)}</p><h1>${esc(form.name)}</h1><p class="hero-trait">${esc(form.trait || '女神卡牌')}</p><div class="actions">${btn('查看说明书','manual','light')}${btn('加入构筑','build-here','ghost')}</div></div></section>
     <section class="roster-box"><div class="heading"><h2>女神一览</h2><span>${roster.length} 位女神</span></div><div class="roster">${roster.map(f=>`<a class="roster-item ${f.base===form.base?'current':''}" href="${route('cards',season.id,f.id)}">${f.thumb||f.portrait?image(f.thumb||f.portrait,''):`<i>${esc(f.name.slice(0,1))}</i>`}<span>${esc(goddessName(f))}</span></a>`).join('')}</div></section>
-    <section><div class="heading"><h2>${esc(form.name)}的卡牌</h2><div class="card-tools"><label class="search">⌕ <input id="query" value="${esc(query)}" placeholder="搜索本赛季牌名或效果" aria-label="搜索本赛季牌名或效果"></label>${zoomControls()}</div></div>
-    <nav class="tabs form-tabs" aria-label="女神形态">${variants.map(f=>`<a href="${route('cards',season.id,f.id)}"${f.id===form.id?' aria-current="page"':''} title="${esc(f.name)}">${image(f.thumb||f.portrait,'','choice-avatar')}<span>${esc(formTitle(f))}</span></a>`).join('')}</nav><div id="cards"></div></section>${mechanismGuide()}`;
+    <section><div class="heading"><h2>${esc(form.name)}的卡牌</h2><div class="card-tools">${form.base==='11'?thallyaToggle():''}<label class="search">⌕ <input id="query" value="${esc(query)}" placeholder="搜索本赛季牌名或效果" aria-label="搜索本赛季牌名或效果"></label>${zoomControls()}</div></div>
+    <nav class="tabs form-tabs" aria-label="女神形态">${variants.map(f=>`<a href="${route('cards',season.id,f.id)}"${f.id===form.id?' aria-current="page"':''} title="${esc(f.name)}">${image(f.thumb||f.portrait,'','choice-avatar')}<span>${esc(formTitle(f))}</span></a>`).join('')}</nav><div id="cards"></div></section>${cardSupplements(form)}${mechanismGuide()}`;
   }
   function renderCards() {
     activeCards=[];
     const groups={normal:[],special:[],extra:[]}, seen=new Set();
     for(const f of query?season.forms:[form]) for(const c of f.cards) {
-      if(seen.has(c.id) || (query && ![c.name,c.originalName,cardRules(c),f.name,c.type].join(' ').includes(query))) continue;
+      if(seen.has(c.id) || (query && ![c.name,c.originalName,c.englishName,c.chineseName,cardRules(c),f.name,c.type].join(' ').includes(query))) continue;
       seen.add(c.id);
       groups[c.kind].push(addCard(f,c));
     }
     $('#cards').innerHTML=Object.entries(groups).filter(([,cards])=>cards.length).map(([kind,cards])=>
       `<section class="card-row${!query&&form.base==='26'&&kind==='extra'?' fortune-row':''}"><h3>${!query&&form.base==='26'&&kind==='extra'?'命运牌':kinds[kind]}</h3><div class="grid">${cards.join('')}</div></section>`
     ).join('') || '<p class="empty">没有找到符合条件的卡牌</p>';
-    const guide=$('#mechanism');
-    if(guide) guide.hidden=Boolean(query);
+    for(const section of app.querySelectorAll('#mechanism, #card-supplements')) section.hidden=Boolean(query);
     paintGrid();
   }
   function manual() {
@@ -353,11 +344,11 @@
     const galleries=deckPool(group).map(({f,cards})=>
       `<section class="deck-goddess"><h3>${esc(f.name)}</h3>${['normal','special'].map(kind=>
         `<section class="deck-kind"><h4>${kinds[kind]}</h4><div class="grid compact">${cards.filter(c=>c.kind===kind).map(c=>addCard(f,c,selected.includes(C.cardKey(f.id,c.id)),true)).join('')}</div></section>`
-      ).join('')}</section>`
+      ).join('')}${cardSupplements(f,true)}</section>`
     ).join('');
     const zoom=zoomControls();
     const imagePreview='<section class="deck-preview-box"><h3>卡组图片预览</h3><div id="deck-preview" aria-live="polite">选牌后显示卡组图片。</div></section>';
-    return `<div class="page-title"><span class="eyebrow">${esc(season.label)}</span><h1>组卡工坊</h1></div><div class="builder-layout"><aside class="panel"><h2>选择女神</h2><div class="tabs">${[2,3].map(n=>`<button data-mode="${n}" class="${d.mode===n?'active':''}">${n===2?'双':'三'}女神</button>`).join('')}</div>${choiceTable(d)}</aside><section class="panel deck-main"><div class="heading"><h2>构筑牌组</h2><div class="deck-toolbar"><span>${d.forms.length} / ${d.mode} 位女神</span>${group.length?zoom:''}</div></div>${group.length?`${duos.length>1?`<div class="tabs wrap">${duos.map((p,i)=>`<button data-pair="${i}" class="${i===pairIndex?'active':''}">${p.map(x=>esc(lookup(x).name)).join(' · ')}</button>`).join('')}</div>`:''}<div class="heading"><b id="deck-counts">${deckCounts(selected)}</b><div class="actions">${btn('清空本组','clear-pair')}<button type="button" data-act="export-deck" class="primary" ${exportable(d)&&!exportBusy?'':'disabled'}>导出卡组图片</button></div></div><p class="hint">点击选牌，按住右键查看大图。</p>${galleries}${imagePreview}`:'<p class="empty">请先选择女神</p>'}</section></div>
+    return `<div class="page-title"><span class="eyebrow">${esc(season.label)}</span><h1>组卡工坊</h1></div><div class="builder-layout"><aside class="panel"><h2>选择女神</h2><div class="tabs">${[2,3].map(n=>`<button data-mode="${n}" class="${d.mode===n?'active':''}">${n===2?'双':'三'}女神</button>`).join('')}</div>${choiceTable(d)}</aside><section class="panel deck-main"><div class="heading"><h2>构筑牌组</h2><div class="deck-toolbar"><span>${d.forms.length} / ${d.mode} 位女神</span>${group.some(id=>lookup(id)?.base==='11')?thallyaToggle():''}${group.length?zoom:''}</div></div>${group.length?`${duos.length>1?`<div class="tabs wrap">${duos.map((p,i)=>`<button data-pair="${i}" class="${i===pairIndex?'active':''}">${p.map(x=>esc(lookup(x).name)).join(' · ')}</button>`).join('')}</div>`:''}<div class="heading"><b id="deck-counts">${deckCounts(selected)}</b><div class="actions">${btn('清空本组','clear-pair')}<button type="button" data-act="export-deck" class="primary" ${exportable(d)&&!exportBusy?'':'disabled'}>导出卡组图片</button></div></div><p class="hint">点击选牌，按住右键查看大图。</p>${galleries}${imagePreview}`:'<p class="empty">请先选择女神</p>'}</section></div>
     <section class="panel share"><div class="heading"><h2>保存与分享</h2></div><div class="actions"><input id="deckname" maxlength="50" placeholder="卡组名称（选填）" aria-label="卡组名称" value="${esc(d.name||'')}">${btn('保存卡组','save','primary')}${btn('生成分享码','share')}</div><div class="actions"><input id="code" placeholder="粘贴分享码" aria-label="分享码" spellcheck="false">${btn('导入卡组','import')}${btn('复制','copy')}</div><div id="saved"></div></section>`;
   }
   function saved() { try{return JSON.parse(localStorage.getItem('furuyoni.saved.v1')||'[]')}catch{return []} }
@@ -501,7 +492,6 @@
       if(e.detail && t===consumedTouch){consumedTouch=null;return;}
       if(t.hasAttribute('data-card-preview')) return showCard(cardAt(t));
       if(t.hasAttribute('data-card')){page==='decks'?toggleCard(+t.dataset.card):showCard(cardAt(t));return;}
-      if('revision' in t.dataset){const {f,c}=detailCard,v=cardHistory(c)[+t.dataset.revision];window.FuruyoniTools.seed('diy',{f,c:v.c});dlg.close();go('diy');return;}
       if('useVersion' in t.dataset){
         const {f,change}=detailCard;
         window.FuruyoniTools.seed('diy',{f,c:change[t.dataset.useVersion].c});
@@ -514,6 +504,15 @@
       if('open' in t.dataset)return importDeck(saved()[+t.dataset.open].code);
       if('remove' in t.dataset){const s=saved();s.splice(+t.dataset.remove,1);localStorage.setItem('furuyoni.saved.v1',JSON.stringify(s));showSaved();return;}
       const a=t.dataset.act;
+      if(a==='thallya-language'){
+        chineseThallya=!chineseThallya;
+        try { localStorage.setItem('furuyoni.thallya-names',chineseThallya?'zh':'en'); } catch {}
+        setThallyaNames();
+        deckFaces.clear();
+        render();
+        app.querySelector('[data-act="thallya-language"]')?.focus({preventScroll:true});
+        return;
+      }
       if(a==='manual')return manual();
       if(a==='edit-card'){
         window.FuruyoniTools.seed('diy',detailCard);

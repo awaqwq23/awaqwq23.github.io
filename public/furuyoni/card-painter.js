@@ -13,46 +13,53 @@
   const root='assets/digital/diy/parts/';
   const cardSize=Object.freeze({width:733,height:1024});
   const fortuneSize=Object.freeze({width:1024,height:733});
-  const cardSizeFor=c=>c.type==='命运牌'?fortuneSize:cardSize;
+  const cardSizeFor=c=>['命运牌','变形牌'].includes(c.type)?fortuneSize:cardSize;
+  const footerLine=(c,owner)=>[c.author??(c.id?'':owner),c.footer??c.printedNumber??c.id].filter(Boolean).join('  ·  ');
   const serif='"Noto Serif SC","Source Han Serif SC","Songti SC",SimSun,serif';
   const sans='"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif';
   const cardSerif='"Noto Serif SC Card",'+serif;
-  const cardSans='"Noto Sans SC Card",'+sans;
+  const cardKai='"Furuyoni Card Kai",KaiTi,STKaiti,serif';
   const cardFonts=Promise.allSettled([
     new FontFace('Noto Serif SC Card','url(assets/fonts/card-serif-black.woff2)',{weight:'900'}),
-    new FontFace('Noto Sans SC Card','url(assets/fonts/card-sans-bold.woff2)',{weight:'700'})
+    new FontFace('Furuyoni Card Kai','url(assets/fonts/card-kai.woff2)',{weight:'700'})
   ].map(font=>font.load().then(loaded=>document.fonts.add(loaded))));
-  const canRecover=c=>(c.kind==='special'||c.kind==='extra'&&c.extraSpecial)&&!['任务牌','命运牌'].includes(c.type);
+  const canRecover=c=>(c.kind==='special'||c.kind==='extra'&&c.extraSpecial)&&!['任务牌','命运牌','变形牌','改装零件'].includes(c.type);
   const recovery=c=>canRecover(c)?[['再起',c.recover],['即再起',c.immediateRecover]].filter(([,condition])=>condition?.trim()):[];
   function faceRules(text='') {
-    return String(text??'').replace(/^[ \t]*[（(][^\r\n]*[）)][ \t]*(?:\r?\n|$)/gm,'')
+    const body=String(text??'').replace(/^[ \t]*[（(][^\r\n]*[）)][ \t]*(?:\r?\n|$)/gm,'')
       .replace(/([。！？])[ \t]*[（(][^（）()\r\n]*[）)](?=[ \t]*$)/gm,'$1')
-      .replace(/^(【[^】\r\n]+】)[ \t]*(?=(?:(?:我方|对方)?[装气命]|间距|虚|距|灰尘|\/\*[^*\r\n]+\*\/)[ \t]*(?:[→↔←]|\/\*[→↔←]\*\/))/gm,'$1\n')
+      .replace(/^(【[^】\r\n]+】)[ \t]*(?=(?:(?:我方|对方)?[装气命]|间距|虚|距|灰尘|场外|迷失|资金流|\/\*[^*\r\n]+\*\/)[ \t]*(?:[→↔←]|\/\*[→↔←]\*\/))/gm,'$1\n')
       .trim();
+    return body.split(/(『[^』]*』|「[^」]*」|《[^》]*》)/g)
+      .map((part,i)=>i%2?part:part.replace(/([。！？])(?=(?:若|如果|否则|另外)[^\r\n])/g,'$1\n')).join('');
   }
   const inlineRoot='assets/digital/diy/inline-icons/';
   const glyphs={
     装:'s_aura',气:'s_flare',命:'s_life',虚:'dust',距:'distance',间距:'distance',
     我方装:'s_aura',我方气:'s_flare',我方命:'s_life',对方装:'o_aura',对方气:'o_flare',对方命:'o_life',
-    SS:'s_flow',资金流:'s_flow','→':'arrow','↔':'t_arrow'
+    SS:'s_flow',资金流:'s_flow',场外:'outside',迷失:'lost','→':'arrow','↔':'t_arrow'
   };
-  const inlineTerms=/\/\*([^*\r\n]+)\*\/|《[^》]*》|「[^」]*」|攻击距离|距离|装附|装饰|安装|装备|虚路|虚空|虚鱼|虚影|虚幻|生命|致命|命运|命名|命令|使命|气魄|气合|气焰|气势|气息|聚气|气场|天气|运气|种子结晶|资金流|间距|SS|[装气命虚距→↔]/g;
+  const inlineTerms=/\/\*([^*\r\n]+)\*\/|《[^》]*》|「[^」]*」|攻击距离|距离|装附|装饰|安装|装备|虚路|虚空|虚鱼|虚影|虚幻|生命|致命|命运|命名|命令|使命|气魄|气合|气焰|气势|气息|聚气|气场|天气|运气|种子结晶|资金流|场外|迷失|间距|SS|[装气命虚距→↔]/g;
   async function ruleRuns(text='') {
     text=String(text??'');
+    text=text.replace(/([→↔←])((?:(?:我方|对方)?[装气命]|间距|场外|迷失|资金流|此牌|虚))（([0-5])）/g,'/*$1$3*/$2');
     const runs=[];
     let offset=0;
     for(const m of text.matchAll(inlineTerms)){
       const term=m[1]?.trim()||m[0];
+      const transfer=/^([→↔←])([0-5])$/.exec(term);
       const owner=!m[1]&&/^[装气命]$/.test(term)&&/(我方|对方|对手)(?:的)?$/.exec(text.slice(offset,m.index));
       const key=owner?(owner[1]==='我方'?'我方':'对方')+term:term;
-      const path=key==='种子结晶'||key==='种子'?root+'common/seed.png':
+      const arrow=transfer && (transfer[1]==='↔'?'t_arrow':'arrow')+(transfer[2]==='0'?'':'_'+transfer[2]);
+      const path=arrow?inlineRoot+arrow+'.png':key==='种子结晶'||key==='种子'?root+'common/seed.png':
         Object.hasOwn(glyphs,key)?inlineRoot+glyphs[key]+'.png':'';
       if(!path) continue;
       const start=owner?m.index-owner[0].length:m.index;
       const end=m.index+m[0].length;
       if(start>offset) runs.push({text:text.slice(offset,start)});
       const icon=load(path);
-      runs.push({text:owner?text.slice(start,end):term,icon,zone:!!glyphs[key]&&!/arrow/.test(glyphs[key])});
+      runs.push({text:owner?text.slice(start,end):term,icon,zone:!!glyphs[key]&&!/arrow/.test(glyphs[key]),
+        petals:Boolean(transfer&&transfer[2]!=='0'),reversed:transfer?.[1]==='←'});
       offset=end;
     }
     if(offset<text.length) runs.push({text:text.slice(offset)});
@@ -62,11 +69,13 @@
     const paragraphs=[[]], measures=new Map();
     for(const part of runs){
       if(part.icon){
-        const ratio=part.icon.width/part.icon.height;
-        const imageWidth=Math.min(width,part.zone?size*4:size*1.04*ratio);
+        const ratio=part.icon.width/(part.petals?99:part.icon.height);
+        const compact=part.text==='场外'||part.text==='迷失';
+        const imageWidth=Math.min(width,compact?size*1.72:part.zone?size*4:size*(part.petals?1.72:1.04)*ratio);
         paragraphs.at(-1).push({...part,width:imageWidth,height:imageWidth/ratio});
       }else{
-        for(const char of part.text){
+        const tokens=part.text.match(/【[^】\r\n]+】|[0-9XY]+(?:[–/－-][0-9XY－]+)+|\d+(?:及(?:以上|以下))?|[\s\S]/gu)||[];
+        for(const char of tokens){
           if(char==='\n'){paragraphs.push([]);continue;}
           if(!measures.has(char)) measures.set(char,g.measureText(char).width);
           paragraphs.at(-1).push({text:char,width:measures.get(char)});
@@ -90,13 +99,13 @@
           if(token.icon||token.text.trim()){
             first??=token;
             last=token;
-            visible+=token.zone?4:1;
+            visible+=token.zone?4:token.icon?1:[...token.text.trim()].length;
           }
           // Prefer balanced lines; preserve explicit single-character paragraphs.
           const singleton=canReflow&&visible===1;
           const badStart=first&&!first.icon&&closing.test(first.text);
           const badEnd=last&&!last.icon&&opening.test(last.text);
-          const ragged=(width-used)/width;
+          const ragged=end===tokens.length-1?0:(width-used)/width;
           const cost=costs[end+1]+1+ragged*ragged*.2+
             (singleton?100:0)+(badStart||badEnd?10000:0);
           if(cost<costs[start]){costs[start]=cost;breaks[start]=end+1;}
@@ -114,50 +123,162 @@
     }
     return lines;
   }
-  function drawRules(g,runs,x,top,width,height,maxSize,conditions=[]){
+  const gears={R:'atk',B:'act',G:'eha',P:'rea',T:'tho',X:'x',Y:'y'};
+  const artPart=name=>load(root+name+'.png');
+  const loadRecovery=c=>Promise.all(recovery(c).map(async ([label,text])=>{
+    const mark=await artPart(label==='再起'?'common/resurgence':'common/resurgence_immedate');
+    return {mark,runs:await ruleRuns((mark?'':label+'：')+faceRules(text))};
+  }));
+  async function loadRuleArt({family,code,text}) {
+    let mark, gearIcons, level, label='';
+    if(family==='Plan'){
+      label=code==='Divine'?'神算':'鬼谋';
+      mark=await artPart('fixed_size_sp/plan_'+(code==='Divine'?1:2));
+    }else if(family==='KiKou'){
+      const recipe=code.match(/^[RBGPTXY]+/)?.[0]||'';
+      label='机巧：'+recipe;
+      [mark,...gearIcons]=await Promise.all([artPart('variant_size/kikou_frame'),
+        ...[...recipe].map(symbol=>artPart('variant_size/g_'+gears[symbol]))]);
+      if(!gearIcons.length||gearIcons.some(icon=>!icon)) mark=null;
+    }else if(family==='KinKi'){
+      const match=code.match(/^(\d+)([SML])$/);
+      if(match){
+        level=match[1];
+        label='禁忌+'+level;
+        mark=await artPart('fixed_size_sp/kinki_'+match[2].toLowerCase());
+      }
+    }
+    return {family,mark,gearIcons,level,runs:await ruleRuns((!mark&&label?label+'\n':'')+faceRules(text))};
+  }
+  function drawRules(g,runs,x,top,width,height,maxSize,conditions=[],effects=[]){
     g.textAlign='left';g.textBaseline='top';
-    const blocks=[{runs,maxSize},...conditions.map(runs=>({runs,maxSize:30,condition:true}))].filter(block=>block.runs.length);
-    const gap=8;
+    const blocks=[{runs,maxSize},...effects.map(block=>({...block,maxSize})),
+      ...conditions.map(block=>({...block,maxSize:30,condition:true}))].filter(block=>block.runs.length || block.mark);
     let scale=1;
     for(;;){
       let total=0;
       for(const block of blocks){
         block.size=block.maxSize*scale;
-        g.font='700 '+block.size+'px '+cardSans;
-        block.lines=wrapRules(g,block.runs,width,block.size);
+        g.font='700 '+block.size+'px '+cardKai;
+        block.heading=block.mark&&block.family==='KiKou'?34*scale:0;
+        block.inset=block.mark&&block.family!=='KiKou'?(block.family==='Transform'?28:65):0;
+        const textWidth=width-block.inset;
+        block.lines=block.runs.length?wrapRules(g,block.runs,textWidth,block.size):[];
         block.heights=block.lines.map(line=>Math.max(block.size*1.13,...line.map(part=>part.height||0)));
         block.height=block.heights.reduce((sum,value)=>sum+value,0);
-        total+=block.height+(block.condition?gap:0);
+        block.boxHeight=block.mark?Math.max((block.condition?62:54)*scale,block.heading+block.height+12*scale):block.height+(block.condition?8:0);
+        total+=block.boxHeight;
       }
       if(total<=height) break;
-      scale*=Math.min(.96,height/total);
+      scale*=.96;
     }
     let y=top;
-    const conditionHeight=blocks.filter(block=>block.condition).reduce((sum,block)=>sum+block.height+gap,0);
+    const conditionHeight=blocks.filter(block=>block.condition).reduce((sum,block)=>sum+block.boxHeight,0);
     let firstCondition=true;
-    for(const {lines,heights,size,condition} of blocks){
-      if(condition){
-        if(firstCondition){
-          y=top+height-conditionHeight;
-          g.fillRect(x,y,width,1.5);
-          firstCondition=false;
-        }
-        y+=gap;
+    for(const {lines,heights,size,condition,family,mark,gearIcons,heading,inset,level,boxHeight,height:contentHeight} of blocks){
+      if(condition&&firstCondition){
+        y=top+height-conditionHeight;
+        firstCondition=false;
       }
-      g.font='700 '+size+'px '+cardSans;
+      const end=y+boxHeight;
+      const ink=g.fillStyle;
+      if(mark){
+        if(condition) g.drawImage(mark,104,873,615,99,x-58,y,width+85,boxHeight);
+        else g.drawImage(mark,x,y,width,boxHeight);
+        if(family==='KiKou'){
+          gearIcons.forEach((icon,i)=>g.drawImage(icon,x+12+i*heading,y+3,heading,heading));
+        }else if(family==='KinKi'){
+          g.fillStyle='#fff4ea';
+          g.font='900 '+Math.max(20,Math.min(46,boxHeight*.62))+'px '+cardSerif;
+          g.fillText(level,x+17,y+4);
+        }
+        y+=heading+(boxHeight-heading-contentHeight)/2;
+      }else if(condition){
+        g.fillRect(x,y,width,1.5);
+        y+=8;
+      }
+      g.font='700 '+size+'px '+cardKai;
       lines.forEach((line,i)=>{
-        let next=x;
+        let next=x+(mark?inset:0);
         for(const part of line){
-          if(part.icon) g.drawImage(part.icon,next,y+(heights[i]-part.height)/2,part.width,part.height);
-          else g.fillText(part.text,next,y+(heights[i]-size*1.13)/2,part.width||width);
+          if(part.icon){
+            const imageY=y+(heights[i]-part.height)/2;
+            if(part.reversed){g.save();g.translate(next*2+part.width,0);g.scale(-1,1);}
+            if(part.petals) g.drawImage(part.icon,0,17,part.icon.width,99,next,imageY,part.width,part.height);
+            else g.drawImage(part.icon,next,imageY,part.width,part.height);
+            if(part.reversed) g.restore();
+          }else g.fillText(part.text,next,y+(heights[i]-size*1.13)/2,part.width||width);
           next+=part.width;
         }
         y+=heights[i];
       });
+      y=end;
+      g.fillStyle=ink;
     }
   }
   const stamp=new WeakMap();
-  const missionFrame=c=>root+'fixed_size_sp/plan_'+(/_w(?:_|$)/.test(c.id)?'2':'1')+'.png';
+  const modificationFrame='assets/digital/cards/cp.webp';
+  async function drawModification(canvas,c,formName,resolution,token) {
+    const blocks=c.artBlocks?.filter(block=>block.family==='CP');
+    const text=blocks?.length?blocks.map(block=>block.text):faceRules(c.text).split(/^[壹贰叁肆][ \t]*$/m).filter(part=>part.trim());
+    const [frame,runs]=await Promise.all([load(modificationFrame),Promise.all(text.slice(0,4).map(t=>ruleRuns(faceRules(t)))),cardFonts]);
+    if(stamp.get(canvas)!==token) return false;
+    canvas.width=resolution;canvas.height=Math.round(1024*resolution/733);
+    const g=canvas.getContext('2d');g.scale(canvas.width/733,canvas.height/1024);
+    g.fillStyle='#222537';g.fillRect(0,0,733,1024);
+    if(frame)g.drawImage(frame,0,0,733,1024);
+    g.fillStyle='#fff5fa';
+    g.textAlign='center';g.textBaseline='middle';g.font='900 41px '+cardSerif;
+    g.fillText(c.name,366.5,70,500);
+    runs.forEach((row,i)=>drawRules(g,row,203,156+i*211,474,103,34));
+    g.textAlign='center';g.textBaseline='middle';g.font='600 20px '+serif;
+    g.fillText(footerLine(c,formName),366.5,998,595);
+    return true;
+  }
+  async function drawUmbrella(canvas,c,formName,resolution,token,type) {
+    const [art,frame,flare,sub,closeTop,openTop,closed,opened,states,conditions]=await Promise.all([
+      load(c.art||c.image),artPart('fixed_size_sp/ub_'+type),c.kind==='special'?artPart('common/flare'):null,
+      /对应/.test(c.type)?artPart('sc/reaction_sc'):/全力/.test(c.type)?artPart('sc/throughout_sc'):null,
+      artPart('fixed_size_sp/ub_icon_close'),artPart('fixed_size_sp/ub_icon_open'),
+      artPart('fixed_size_sp/close'),artPart('fixed_size_sp/open'),
+      Promise.all(c.umbrella.map(state=>ruleRuns(faceRules(state.text)))),loadRecovery(c),cardFonts
+    ]);
+    if(stamp.get(canvas)!==token) return false;
+    canvas.width=resolution;canvas.height=Math.round(1024*resolution/733);
+    const g=canvas.getContext('2d');g.scale(canvas.width/733,canvas.height/1024);
+    g.fillStyle='#ebdfe5';g.fillRect(0,0,733,1024);
+    for(const layer of [art,frame,flare,sub]) if(layer)g.drawImage(layer,0,0,733,1024);
+    g.textAlign='center';g.textBaseline='middle';g.fillStyle='#28202c';
+    c.name.split(/\s*\/\s*/).forEach((title,i)=>{
+      const size=Math.min(57,Math.floor(208/Math.max(1,[...title].length)));
+      g.font='900 '+size+'px '+cardSerif;
+      [...title].forEach((char,j)=>g.fillText(char,i?81:67,(i?339:120)+j*size));
+    });
+    c.umbrella.forEach((state,i)=>{
+      if(state.range){
+        const icon=i?openTop:closeTop;
+        if(icon)g.drawImage(icon,i?237:85,13,50,52);
+        g.textAlign='left';g.font='900 54px '+cardSerif;
+        g.fillText(state.range,i?291:136,41,120);
+      }
+      g.textAlign='center';g.font='italic 900 70px '+cardSerif;
+      state.damage.forEach((value,j)=>g.fillText(value,j?101:54,(i?919:737)+j*38,65));
+      const marker=i?opened:closed, top=i?817:665;
+      if(marker)g.drawImage(marker,144,top+10,72,72);
+      drawRules(g,states[i],224,top+9,480,i?138:(conditions.length?78:140),34);
+    });
+    if(conditions.length)drawRules(g,[],162,752,530,63,34,conditions);
+    g.textAlign='center';g.textBaseline='middle';
+    if(flare&&c.cost!==''){g.font='900 64px '+cardSerif;g.fillText(String(c.cost),685,37,72);}
+    g.font='600 22px '+serif;g.fillText(footerLine(c,formName),390,988,592);
+    return true;
+  }
+  const missionFrame=c=>{
+    const variant=/_p_([1-6])(_w)?(?:_|$)/.exec(c.id);
+    const willed=Boolean(variant?.[2]);
+    const once=(willed?['1','2','3','6']:['2','5']).includes(variant?.[1]);
+    return 'assets/digital/cards/plot_'+(once?1:2)+(willed?'_w':'')+'.webp';
+  };
   async function drawMission(canvas,c,formName,resolution,token) {
     const [frame,runs]=await Promise.all([load(missionFrame(c)),ruleRuns(faceRules(c.text)),cardFonts]);
     if(stamp.get(canvas)!==token) return false;
@@ -165,17 +286,14 @@
     canvas.width=resolution;canvas.height=Math.round(H*resolution/W);
     const g=canvas.getContext('2d');
     g.scale(canvas.width/W,canvas.height/H);
-    g.fillStyle='#efe6dc';g.fillRect(0,0,W,H);
-    g.strokeStyle='#ab916f';g.lineWidth=3;g.strokeRect(24,24,W-48,H-48);
+    g.fillStyle='#f4efe7';g.fillRect(0,0,W,H);
+    if(frame) g.drawImage(frame,0,0,W,H);
     g.fillStyle='#3b2940';g.textAlign='center';g.textBaseline='middle';
-    g.font='700 34px '+sans;g.fillText('任务牌',W/2,125);
-    g.font='800 76px '+serif;g.fillText(c.name,W/2,248,W-110);
-    if(frame) g.drawImage(frame,54,348,W-108,(W-108)*frame.height/frame.width);
-    g.fillStyle='#fff8f0';g.fillRect(54,500,W-108,330);
+    g.font='900 60px '+cardSerif;g.fillText(c.name,W/2,69,W-110);
     g.fillStyle='#352535';
-    drawRules(g,runs,84,530,565,280,43);
+    drawRules(g,runs,97,172,535,190,36);
     g.textAlign='center';g.textBaseline='middle';g.font='600 24px '+serif;
-    g.fillText([formName,c.footer??c.id].filter(Boolean).join('  ·  '),W/2,908,W-110);
+    g.fillText(footerLine(c,formName),W/2,983,W-110);
     return true;
   }
   async function drawFortune(canvas,c,formName,resolution,token) {
@@ -196,20 +314,52 @@
     g.font='700 24px '+sans;g.fillText('命运牌',W/2,173,W-180);
     drawRules(g,runs,114,224,795,355,43);
     g.textAlign='center';g.textBaseline='middle';g.font='600 24px '+serif;
-    g.fillText([formName,c.footer??c.id].filter(Boolean).join('  ·  '),W/2,624,W-170);
+    g.fillText(footerLine(c,formName),W/2,624,W-170);
+    return true;
+  }
+  async function drawTransform(canvas,c,formName,resolution,token) {
+    const sections=faceRules(c.text).split(/(?=^【[^】]+】)/m).filter(text=>text.trim());
+    const [art,frame,rules]=await Promise.all([
+      load(c.art||c.image),artPart('variant_size/transform_frame'),Promise.all(sections.map(ruleRuns)),cardFonts
+    ]);
+    if(stamp.get(canvas)!==token) return false;
+    if(resolution===733) resolution=1024;
+    canvas.width=resolution;canvas.height=Math.round(733*resolution/1024);
+    const g=canvas.getContext('2d');g.scale(canvas.width/1024,canvas.height/733);
+    g.fillStyle='#eee7eb';g.fillRect(0,0,1024,733);
+    if(art)g.drawImage(art,0,0,1024,733);
+    g.fillStyle='#292538';
+    if(!art||c.name!==c.englishName){
+      g.fillStyle='#f6f1ed';g.fillRect(241,31,542,99);
+      g.fillStyle='#292538';g.textAlign='center';g.textBaseline='middle';g.font='900 55px '+cardSerif;
+      g.fillText(c.name,512,80,530);
+    }
+    drawRules(g,[],51,230,922,427,36,[],rules.map(runs=>({family:'Transform',mark:frame,runs})));
+    g.textAlign='center';g.textBaseline='middle';g.font='600 21px '+serif;g.fillStyle='#fff4ec';
+    g.fillText(footerLine(c,formName),512,700,880);
     return true;
   }
   async function draw(canvas,c,formName='',resolution=733,requireImages=false) {
     const token={};stamp.set(canvas,token);
     if(c.type==='任务牌') return drawMission(canvas,c,formName,resolution,token);
     if(c.type==='命运牌') return drawFortune(canvas,c,formName,resolution,token);
+    if(c.type==='改装零件') return drawModification(canvas,c,formName,resolution,token);
+    if(c.type==='变形牌') return drawTransform(canvas,c,formName,resolution,token);
     const type=/攻击/.test(c.type)?'attack':/付与|附与|强化|付予/.test(c.type)?'enhance':'action';
-    const special=c.kind==='special', extra=c.kind==='extra';
+    if(c.umbrella?.length===2) return drawUmbrella(canvas,c,formName,resolution,token,type);
+    const special=c.kind==='special'||c.kind==='extra'&&c.specialFace, extra=c.kind==='extra'&&!special;
     const part=name=>load(root+name+'.png');
-    const [art,frame,corner,sub,runs,conditions]=await Promise.all([
-      load(c.art || c.image),part('common/'+type),special?part('common/flare'):extra?part('common/extend'):null,
-      /对应/.test(c.type)?part('sc/reaction_sc'):/全力/.test(c.type)?part('sc/throughout_sc'):null,
-      ruleRuns(faceRules(c.text)),Promise.all(recovery(c).map(([label,text])=>ruleRuns(label+'：'+faceRules(text)))),cardFonts
+    const blocks=c.artBlocks||[];
+    const adagami=c.extraType==='神座牌';
+    const mainFrame=adagami?{attack:'adagami/attack_adagami',action:'adagami/action_adgami',enhance:'adagami/enhance_adagami'}[type]:
+      /^不定/.test(c.type)?'common/variable':'common/'+type;
+    const [art,frame,corner,sub,runs,conditions,effects,badge]=await Promise.all([
+      load(c.art || c.image),part(mainFrame),special?part(adagami?'adagami/flare_adagami':'common/flare'):
+        extra?part(adagami?'adagami/extend_adgami':'common/extend'):null,
+      /对应/.test(c.type)?part(adagami?'sc/reaction_adagami_sc':'sc/reaction_sc'):
+        /全力/.test(c.type)?part(adagami?'sc/throughout_adagami_sc':'sc/throughout_sc'):null,
+      ruleRuns(blocks.length?'':faceRules(c.text)),loadRecovery(c),Promise.all(blocks.map(loadRuleArt)),
+      c.extraType==='毒牌'?part('sc/poison_sc'):null,cardFonts
     ]);
     if(stamp.get(canvas)!==token)return false;
     if(requireImages&&(!art||!frame||(special||extra)&&!corner||/对应|全力/.test(c.type)&&!sub))
@@ -222,15 +372,26 @@
     if(frame)g.drawImage(frame,0,0,W,H);
     if(corner)g.drawImage(corner,0,0,W,H);
     if(sub)g.drawImage(sub,0,0,W,H);
+    if(badge)g.drawImage(badge,0,0,W,H);
     g.textAlign='center';g.textBaseline='middle';g.fillStyle='#28202c';
     const title=[...c.name],titleSize=Math.min(64,Math.floor(465/Math.max(1,title.length)));
     g.font='900 '+titleSize+'px '+cardSerif;
     g.strokeStyle=g.fillStyle;g.lineWidth=1.1;
-    title.forEach((ch,i)=>{
-      const y=105+i*titleSize;
-      g.strokeText(ch,56,y);
-      g.fillText(ch,56,y);
-    });
+    if(c.englishName&&c.name===c.englishName){
+      g.save();
+      g.translate(56,102);
+      g.rotate(Math.PI/2);
+      g.textAlign='left';
+      g.font='900 58px '+cardSerif;
+      g.fillText(c.name,0,0,465);
+      g.restore();
+    }else{
+      title.forEach((ch,i)=>{
+        const y=105+i*titleSize;
+        g.strokeText(ch,56,y);
+        g.fillText(ch,56,y);
+      });
+    }
     function number(value,x,y,size,width,style='') {
       if(value==null||value==='') return;
       g.font=(style==='damage'?'italic ':'')+'900 '+size+'px '+cardSerif;
@@ -247,9 +408,9 @@
     if(type==='attack'&&c.damage){const [a,l]=String(c.damage).split('/');number(a,61,903,86,72,'damage');number(l,121,952,86,72,'damage');}
     if(type==='enhance')number(c.charge,86,895,80,72);
     g.fillStyle='#30232e';
-    drawRules(g,runs,162,722,530,233,34,conditions);
+    drawRules(g,runs,162,722,530,233,34,conditions,effects);
     g.textAlign='center';g.textBaseline='middle';g.font='600 22px '+serif;g.fillStyle='#49384b';
-    g.fillText([formName,c.footer??c.id].filter(Boolean).join('  ·  '),390,988,592);
+    g.fillText(footerLine(c,formName),390,988,592);
     return true;
   }
   async function paintDeck(forms,cards,title,seasonLabel,scale) {
@@ -356,5 +517,5 @@
     for(const frame of ['common/attack','common/action','common/enhance','common/flare','sc/reaction_sc','sc/throughout_sc'])
       load(root+frame+'.png');
   }
-  globalThis.CardPainter={draw,deckCanvas,deckImage,cardSizeFor,preloadFrames,missionFrame,canRecover,recovery};
+  globalThis.CardPainter={draw,deckCanvas,deckImage,cardSizeFor,preloadFrames,missionFrame,modificationFrame,canRecover,recovery};
 })();
