@@ -124,3 +124,7 @@ header{background:#211d30;color:#fff;border-bottom:2px solid #ac7691}.header-inn
 @media (max-width: 360px) {
   #nav {justify-content:space-between;gap:5px;font-size:.82rem}
 }
+
+.community-notes {margin-top: 20px}
+.community-notes p {max-width: 68ch; margin: .55rem 0; line-height: 1.7}
+.community-notes .note-sources {font-size: .85rem; margin-top: .85rem}

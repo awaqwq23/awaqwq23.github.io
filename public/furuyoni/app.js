@@ -331,6 +331,20 @@
     if(!guide) return '';
     return `<section class="${detail?'':'panel '}mechanism-guide"${detail?'':' id="mechanism"'}><h${detail?'3':'2'}>${esc(guide.title)}</h${detail?'3':'2'}><ol>${guide.steps.map(([label,rule])=>`<li><strong>${esc(label)}</strong><p>${esc(rule)}</p></li>`).join('')}</ol><p><a href="${esc(guide.url)}" target="_blank" rel="noopener">官方综合规则（${guide.url.includes('/re/')?'再演':'新幕'}）</a>${guide.translation?` · <a href="https://witchsand.github.io/furuyoni-rules/rules/additional/${guide.translation}/" target="_blank" rel="noopener">新幕简中民间翻译</a>`:''}${guide.faq?' · <a href="https://furuyoni.sekiseiro.com/re/rules/faq/" target="_blank" rel="noopener">官方 FAQ</a>':''}</p></section>`;
   }
+  function communityNotes(owner) {
+    const note=window.FURUYONI_NOTES?.[owner.base];
+    if(!note) return '';
+    const variant=note.variants?.[owner.id];
+    const storyPage=owner.base==='26'?'text_story_origin'+owner.id.slice(-1):'text_story';
+    const story='https://main-bakafire.ssl-lolipop.jp/furuyoni/na/images/chara/'+owner.base+'/'+storyPage+'.png';
+    const sources=[[story,'官方人物小传']];
+    if(note.video) sources.push(['https://www.bilibili.com/video/'+note.video+'/','新幕玩家攻略 · '+note.videoYear]);
+    if(note.extraSource) sources.push([note.extraSource,note.sourceLabel||'玩家攻略 · 新幕']);
+    return `<section id="community-notes" class="panel community-notes"><h2>角色备注</h2>
+      <p class="meta">玩家简称　${esc(note.alias)}</p>
+      <p>${esc(note.play)}</p>${variant?`<p><strong>${esc(formTitle(owner))}</strong>　${esc(variant)}</p>`:''}
+      <p>${esc(note.lore)}</p><p class="note-sources">${sources.map(([url,label])=>`<a href="${esc(url)}" target="_blank" rel="noopener">${esc(label)}</a>`).join(' · ')}</p></section>`;
+  }
   function mechanismGuide(){
     const scoped=scopedGuide(form);
     if(scoped) return renderGuide(scoped);
@@ -344,7 +358,7 @@
     return `<section class="hero">${art?`<img class="hero-art" src="${esc(art)}" alt="">`:''}<div class="orbit"></div><div class="hero-content"><p class="eyebrow"><i></i>女神牌谱　/　${esc(season.label)}</p><h1>${esc(form.name)}</h1><p class="hero-trait">${esc(form.trait || '女神卡牌')}</p><div class="actions">${btn('角色教程','character-guide','light')}${btn('查看说明书','manual','ghost')}${btn('加入构筑','build-here','ghost')}</div></div></section>
     <section class="roster-box"><div class="heading"><h2>女神一览</h2><span>${roster.length} 位女神</span></div><div class="roster">${roster.map(f=>`<a class="roster-item ${f.base===form.base?'current':''}" href="${route('cards',season.id,f.id)}">${f.thumb||f.portrait?image(f.thumb||f.portrait,''):`<i>${esc(f.name.slice(0,1))}</i>`}<span>${esc(goddessName(f))}</span></a>`).join('')}</div></section>
     <section><div class="heading"><h2>${esc(form.name)}的卡牌</h2><div class="card-tools">${form.base==='11'?thallyaToggle():''}<label class="search">⌕ <input id="query" value="${esc(query)}" placeholder="搜索本赛季牌名或效果" aria-label="搜索本赛季牌名或效果"></label>${zoomControls()}</div></div>
-    <nav class="tabs form-tabs" aria-label="女神形态">${variants.map(f=>`<a href="${route('cards',season.id,f.id)}"${f.id===form.id?' aria-current="page"':''} title="${esc(f.name)}">${image(f.thumb||f.portrait,'','choice-avatar')}<span>${esc(formTitle(f))}</span></a>`).join('')}</nav><p class="touch-card-hint">点按牌面可查看大图和完整牌文。</p><div id="cards"></div></section>${cardSupplements(form)}${characterGuide(form)}${mechanismGuide()}`;
+    <nav class="tabs form-tabs" aria-label="女神形态">${variants.map(f=>`<a href="${route('cards',season.id,f.id)}"${f.id===form.id?' aria-current="page"':''} title="${esc(f.name)}">${image(f.thumb||f.portrait,'','choice-avatar')}<span>${esc(formTitle(f))}</span></a>`).join('')}</nav><p class="touch-card-hint">点按牌面可查看大图和完整牌文。</p><div id="cards"></div></section>${cardSupplements(form)}${characterGuide(form)}${mechanismGuide()}${communityNotes(form)}`;
   }
   function renderCards() {
     activeCards=[];
@@ -357,7 +371,7 @@
     $('#cards').innerHTML=Object.entries(groups).filter(([,cards])=>cards.length).map(([kind,cards])=>
       `<section class="card-row${!query&&form.base==='26'&&kind==='extra'?' fortune-row':''}"><h3>${!query&&form.base==='26'&&kind==='extra'?'命运牌':kinds[kind]}</h3><div class="grid">${cards.join('')}</div></section>`
     ).join('') || '<p class="empty">没有找到符合条件的卡牌</p>';
-    for(const section of app.querySelectorAll('#mechanism, #character-guide, #card-supplements')) section.hidden=Boolean(query);
+    for(const section of app.querySelectorAll('#mechanism, #character-guide, #card-supplements, #community-notes')) section.hidden=Boolean(query);
     paintGrid();
   }
   function manual() {
