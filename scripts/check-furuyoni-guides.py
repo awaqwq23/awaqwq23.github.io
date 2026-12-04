@@ -51,7 +51,7 @@ with sync_playwright() as playwright:
     assert retired.evaluate("row => row.closest('details').open")
     assert retired.locator(".source-review").count() == 2
     retired.locator(".guide-card-name").click()
-    assert page.locator("#viewer #large-face").evaluate("img => img.complete && img.naturalWidth === 340")
+    assert page.locator("#viewer #large-face").evaluate("async img => { await img.decode(); return img.naturalWidth === 340 }")
     page.locator("#viewer .close").click()
     page.goto(url + "#/re-s1-2/guides/04_tokoyo_a2/card-na_04_tokoyo_a2_n_2")
     unchanged = page.locator("#guide-card-re_04_tokoyo_a2_n_3")
