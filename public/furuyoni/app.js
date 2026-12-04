@@ -134,7 +134,7 @@
     if(item.change) return compareChange(item,false);
     const {f,c}=item;
     const recovery=CardPainter.recovery(c).map(([label,condition])=>`<dt>${label}</dt><dd class="rules">${esc(condition)}</dd>`).join('');
-    modal(`<div class="card-detail"><div class="enlarged"><canvas id="large-face" data-card-preview></canvas><details><summary>查看立绘</summary>${image(c.art||c.image,c.name)}${c.officialFace?.url?`<a target="_blank" rel="noopener" href="${esc(c.officialFace.url)}">查看该版原始牌面</a>`:''}</details></div><article><span class="eyebrow">${esc(c.author ?? f.name)}　/　${esc(kinds[c.kind])}</span><h2>${esc(c.name || '自定义卡牌')}</h2><p class="meta">${esc([c.type,cardStats(c)].filter(Boolean).join('　'))}</p><p class="rules">${esc(c.text)}</p>${recovery?`<dl class="card-recovery">${recovery}</dl>`:''}${renderGuide(scopedGuide(f,c),true)}</article></div>`);
+    modal(`<div class="card-detail"><div class="enlarged"><canvas id="large-face" data-card-preview></canvas><details><summary>查看立绘</summary>${image(c.art||c.image,c.name)}${c.officialFace?.url?`<a target="_blank" rel="noopener" href="${esc(c.officialFace.url)}">查看该版原始牌面</a>`:''}</details></div><article><span class="eyebrow">${esc(c.author ?? f.name)}　/　${esc(kinds[c.kind])}</span><h2>${esc(c.name || '自定义卡牌')}</h2><p class="meta">${esc([c.type,cardStats(c)].filter(Boolean).join('　'))}</p><p class="rules">${esc(c.text)}</p>${c.editionNote?`<p class="hint">${esc(c.editionNote)}</p>`:''}${recovery?`<dl class="card-recovery">${recovery}</dl>`:''}${renderGuide(scopedGuide(f,c),true)}</article></div>`);
     CardPainter.draw($('#large-face'),c,c.author ?? f.name);
     registerPreview($('#large-face'),()=>item);
     detailCard=item;

@@ -350,9 +350,12 @@
     return true;
   }
   async function drawTransform(canvas,c,formName,resolution,token) {
-    const sections=faceRules(c.text).split(/(?=^【[^】]+】)/m).filter(text=>text.trim());
+    const sections=faceRules(c.text).split(/(?=^【[^】]+】)/m).filter(text=>text.trim()).map(text=>{
+      const match=/^【([^】]+)】\s*([\s\S]*)$/.exec(text);
+      return {title:match?.[1]||'',body:match?.[2]||text};
+    });
     const [art,frame,rules]=await Promise.all([
-      load(c.art||c.image),artPart('variant_size/transform_frame'),Promise.all(sections.map(ruleRuns)),cardFonts
+      load(c.art||c.image),artPart('variant_size/transform_frame'),Promise.all(sections.map(section=>ruleRuns(section.body.replace(/([^\n])(?=(?:(?:我方|对方)?[装气命]|虚|间距|距)[→↔←])/g,'$1\n')))),cardFonts
     ]);
     if(stamp.get(canvas)!==token) return false;
     if(resolution===733) resolution=1024;
@@ -366,13 +369,15 @@
       g.fillStyle='#292538';g.textAlign='center';g.textBaseline='middle';g.font='900 55px '+cardSerif;
       g.fillText(c.name,512,80,530);
     }
-    let sectionY=230;
-    const sectionHeight=427/Math.max(1,rules.length);
-    rules.forEach(runs=>{
-      if(frame)g.drawImage(frame,51,sectionY,922,sectionHeight);
-      const textTop=sectionHeight*48/195+12;
-      drawRules(g,runs,79,sectionY+textTop,866,sectionHeight-textTop-14,36);
-      sectionY+=sectionHeight;
+    let sectionY=260;
+    const gap=8, sectionHeight=(396-gap*Math.max(0,rules.length-1))/Math.max(1,rules.length);
+    rules.forEach((runs,i)=>{
+      if(frame)g.drawImage(frame,284,sectionY,456,sectionHeight);
+      const headingHeight=sectionHeight*48/195;
+      g.textAlign='center';g.textBaseline='middle';g.font='700 26px '+cardKai;
+      g.fillText(sections[i].title,512,sectionY+headingHeight/2,414);
+      drawRules(g,runs.map(run=>({...run,zone:false})),302,sectionY+headingHeight+9,420,sectionHeight-headingHeight-21,26);
+      sectionY+=sectionHeight+gap;
     });
     g.textAlign='center';g.textBaseline='middle';g.font='600 21px '+serif;g.fillStyle='#fff4ec';
     g.fillText(footerLine(c,formName),512,700,880);
