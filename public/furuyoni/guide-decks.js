@@ -42,7 +42,7 @@
       <details><summary>逐张查看牌表</summary>${(r.branches||[r]).map(branch).join('')}</details></details>`;
 
   }
-  function render(seasonValue,formValue,cardButton){const season=getSeason(seasonValue),data=forForm(seasonValue,formValue);if(!data)return '';const entries=[...data.historical,...data.submissions,...data.historicalSubmissions];return '<div class="guide-decks"><h3>署名投稿与作者牌表</h3>'+(entries.length?entries.map((r,i)=>{const html=renderRecord(r,season,cardButton);return i===0?html.replace('<details class="guide-community">','<details class="guide-community" open>'):html;}).join(''):'<p>当前收录中尚无该形态的署名牌表。</p>')+'</div>';}
+  function render(seasonValue,formValue,cardButton,heading='署名投稿与作者牌表'){const season=getSeason(seasonValue),data=forForm(seasonValue,formValue);if(!data)return '';const entries=[...data.historical,...data.submissions,...data.historicalSubmissions];return '<div class="guide-decks" id="guide-builds-'+esc(idOf(formValue))+'"><h3>'+esc(heading)+'</h3>'+(entries.length?entries.map((r,i)=>{const html=renderRecord(r,season,cardButton);return i===0?html.replace('<details class="guide-community">','<details class="guide-community" open>'):html;}).join(''):'<p>当前收录中尚无该形态的署名牌表。</p>')+'</div>';}
   function renderHistory(cardButton){return '<div class="guide-decks guide-history"><h3>历史原始牌表</h3>'+[...ARTICLES,...RECORDS.filter(r=>r.sourceOnly)].map(r=>renderRecord(r,getSeason('re-s1-2'),cardButton)).join('')+'</div>';}
 
   // Same-season source slot selections are encoded without changing the submitted cards.

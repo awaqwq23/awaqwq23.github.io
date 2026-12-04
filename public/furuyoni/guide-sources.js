@@ -110,6 +110,12 @@ window.FuruyoniGuideSources = {
       "edition": "新幕 · 2019–2024，更新至S9-2 · 中文"
     },
     {
+      "title": "个人向散樱乱武攻略 · 刀、薙、铳与通用技巧",
+      "author": "Mr_ManGoo",
+      "url": "https://www.xiaoheihe.cn/app/user/profile/59411654",
+      "edition": "再演 · 小黑盒 · 中文"
+    },
+    {
       "title": "散樱乱武扫盲系列：入门篇＋25位女神",
       "author": "chino_100001",
       "url": "https://space.bilibili.com/1293919574/lists/1189213?type=season",

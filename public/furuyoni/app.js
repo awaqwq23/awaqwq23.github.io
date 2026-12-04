@@ -144,11 +144,19 @@
     if(!item) return;
     if(item.change) return compareChange(item,false);
     const {f,c}=item;
-    const reviews=reviewEntries(c);
-    const cardGuide=reviews.length?`<section class="detail-reviews"><h3>单卡攻略</h3>${reviews.map(reviewText).join('')}<a href="${route('guides',season.archive?'re-s1-2':season.id,f.id)}/card-${encodeURIComponent(c.id)}">查看角色攻略和构筑</a></section>`:'';
+    const {entries,other}=cardReviews(c);
+    const cardGuide=c.lineage?`<section class="detail-reviews"><h3>单卡攻略</h3>${entries.map(reviewText).join('')||'<p class="meta">此牌版暂无署名教学。</p>'}${other.map(v=>`<details class="detail-version"><summary>${esc(v.label)}牌面 · ${esc(v.c.name)}（${v.entries.length} 条）</summary><div class="detail-version-body"><canvas role="img" aria-label="${esc(v.c.name)}历史牌面" data-version-id="${esc(v.c.id)}"></canvas><div>${v.entries.map(reviewText).join('')}</div></div></details>`).join('')}<a href="${route('guides',season.archive?'re-s1-2':season.id,f.id)}/card-${encodeURIComponent(c.id)}">查看角色攻略和构筑</a></section>`:'';
     const recovery=CardPainter.recovery(c).map(([label,condition])=>`<dt>${label}</dt><dd class="rules">${esc(condition)}</dd>`).join('');
-    modal(`<div class="card-detail"><div class="enlarged"><canvas id="large-face" data-card-preview></canvas><details><summary>查看立绘</summary>${image(c.art||c.image,c.name)}${c.officialFace?.url?`<a target="_blank" rel="noopener" href="${esc(c.officialFace.url)}">查看该版原始牌面</a>`:''}</details></div><article><span class="eyebrow">${esc(c.author ?? f.name)}　/　${esc(kinds[c.kind])}</span><h2>${esc(c.name || '自定义卡牌')}</h2><p class="meta">${esc([c.type,cardStats(c)].filter(Boolean).join('　'))}</p><p class="rules">${esc(c.text)}</p>${recovery?`<dl class="card-recovery">${recovery}</dl>`:''}${ruleTexts(f,c)}${cardGuide}</article></div>`);
-    CardPainter.draw($('#large-face'),c,c.author ?? f.name);
+    modal(`<div class="card-detail"><div class="enlarged">${c.fullFace?`<img id="large-face" data-card-preview src="${esc(c.image)}" alt="${esc(c.name)}原始牌面">${commonsCredit(c)}`:`<canvas id="large-face" data-card-preview></canvas><details><summary>查看立绘</summary>${image(c.art||c.image,c.name)}${c.officialFace?.url?`<a target="_blank" rel="noopener" href="${esc(c.officialFace.url)}">查看该版原始牌面</a>`:''}</details>`}</div><article><span class="eyebrow">${esc(c.author ?? f.name)}　/　${esc(kinds[c.kind])}</span><h2>${esc(c.name || '自定义卡牌')}</h2><p class="meta">${esc([c.type,cardStats(c)].filter(Boolean).join('　'))}</p><p class="rules">${esc(c.text)}</p>${recovery?`<dl class="card-recovery">${recovery}</dl>`:''}${ruleTexts(f,c)}${cardGuide}</article></div>`);
+    if(!c.fullFace) CardPainter.draw($('#large-face'),c,c.author ?? f.name);
+    for(const details of dlg.querySelectorAll('.detail-version')){
+      details.addEventListener('toggle',()=>{
+        if(!details.open)return;
+        const canvas=details.querySelector('canvas');
+        const version=other.find(v=>v.c.id===canvas.dataset.versionId);
+        CardPainter.draw(canvas,version.c,f.name,420);
+      },{once:true});
+    }
     registerPreview($('#large-face'),()=>item);
     detailCard=item;
   }
@@ -236,12 +244,44 @@
     const list=entries=>`<ul class="guide-sources">${entries.map(r=>`<li><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a><small>${esc(r.author)} · ${esc(r.edition)}</small>${r.excerpt?`<p>${esc(r.excerpt)}</p>`:''}</li>`).join('')}</ul>`;
     return (current.length?list(current):'')+(archive.length?`<details class="guide-archive"${current.length?'':' open'}><summary>其他赛季和历史参考（${archive.length}）</summary>${list(archive)}</details>`:'');
   }
+  const commonsCredit=c=>c.commons?'<small><a href="https://main-bakafire.ssl-lolipop.jp/furuyoni/na/rule.html" target="_blank" rel="noopener">ふるよにコモンズ/BakaFire,TOKIAME</a></small>':'';
   function reviewEntries(card) {
-    return [...(window.FuruyoniCardReviews?.[card.id]||[]),...(window.FuruyoniCommunityReviews?.[card.id]||[])];
+    return [...(window.FuruyoniCardReviews?.[card.id]||[]),...(window.FuruyoniCommunityReviews?.[card.id]||[]),...(window.FuruyoniTeachingReviews?.[card.id]||[])];
+  }
+  // Two cards moved to a different slot between series. The Oboro slot now
+  // used by 分身术 also still exists as the separate card 斩击乱舞.
+  const reviewLine=c=>({
+    re_05_oboro_o_n_3:'05_oboro_o_n_6',
+    na_04_tokoyo_a1_s_3:'04_tokoyo_a1_s_2'
+  }[c.id]||c.lineage);
+  const reviewVersions=new Map();
+  function addReviewVersion(c,label){
+    const key=reviewLine(c);
+    if(!reviewVersions.has(key))reviewVersions.set(key,new Map());
+    const versions=reviewVersions.get(key);
+    if(!versions.has(c.id))versions.set(c.id,{c,label});
+  }
+  for(const line of Object.values(D.lines))for(const v of line)addReviewVersion(v.c,v.label);
+  for(const s of D.seasons)for(const f of s.forms)for(const c of f.cards)addReviewVersion(c,s.label);
+  function cardReviews(card) {
+    const entries=reviewEntries(card),other=[],aliases=[];
+    const versions=reviewVersions.get(reviewLine(card));
+    if(!versions)return {entries,other,aliases};
+    // Compare rule-bearing fields within one card's history. Reprints can move slots.
+    const fields=['name','kind','type','extraType','range','damage','cost','charge','text','recover','immediateRecover','umbrella','artBlocks','extraSpecial','laceration'];
+    const face=versions.get(card.id)?.c||card;
+    for(const version of versions.values()){
+      if(version.c.id===card.id)continue;
+      const items=reviewEntries(version.c);
+      if(fields.every(k=>JSON.stringify(face[k]??null)===JSON.stringify(version.c[k]??null))){
+        entries.push(...items);
+        aliases.push(version.c.id);
+      }else if(items.length)other.push({...version,entries:items});
+    }
+    return {entries,other,aliases};
   }
   function reviewText(entry) {
-    const otherSeries=entry.edition.startsWith('再演')!==season.id.startsWith('re-')&&!season.archive;
-    return `<div class="source-review"><small>${otherSeries?'跨系列参考 · ':''}${esc(entry.edition)}</small>
+    return `<div class="source-review"><small>${esc(entry.edition)}</small>
       <p class="rules">${esc(entry.text)}</p>${entry.rating?`<p>原文易用度　${'★'.repeat(entry.rating)}${'☆'.repeat(5-entry.rating)}</p>`:''}
       <small>感谢 ${esc(entry.author)} · <a href="${esc(entry.url)}" target="_blank" rel="noopener">${esc(entry.title)}</a></small></div>`;
   }
@@ -249,17 +289,18 @@
     const src=window.FuruyoniGuideSources;
     if(!src) return '<p class="panel">攻略来源未加载，请刷新重试。</p>';
     activeCards=[];
-    function reviewRow(owner,c,entries,label='') {
+    function reviewRow(owner,c,entries,label,history='',aliases=[]) {
       const i=activeCards.push({f:owner,c})-1;
       const text=entries.map(reviewText).join('');
-      return `<div class="review-row" id="guide-card-${esc(c.id)}"><dt><button type="button" class="review-face" data-card="${i}" aria-label="放大${esc(c.name)}牌面">${cardFace(c,i)}</button><button type="button" class="guide-card-name" data-card="${i}">${esc(c.name)}</button></dt><dd>${label?`<small class="meta">${esc(label)}</small>`:''}${text}</dd></div>`;
+      return `<div class="review-row" id="guide-card-${esc(c.id)}"><dt>${aliases.map(id=>`<span id="guide-card-${esc(id)}" hidden></span>`).join('')}<button type="button" class="review-face" data-card="${i}" aria-label="放大${esc(c.name)}牌面">${cardFace(c,i)}</button><button type="button" class="guide-card-name" data-card="${i}">${esc(c.name)}</button></dt><dd><small class="meta">${esc(label)}</small>${c.commons?`<p class="rules">${esc(c.text)}</p>${commonsCredit(c)}`:''}${text||'<p class="meta">此牌版暂无署名教学。</p>'}</dd>${history?`<dd class="review-versions">${history}</dd>`:''}</div>`;
     }
     const cardButton=(owner,card)=>{
       const i=activeCards.push({f:owner,c:card})-1;
       return `<button type="button" class="guide-card-name" data-card="${i}" title="查看牌面">${esc(card.name)}</button>`;
     };
-    const chooser=`<label class="guide-picker">选择女神与形态 <select id="guide-form"><option value="">攻略目录</option>${[...goddessGroups().values()].map(forms=>`<optgroup label="${esc(goddessName(forms[0]))}">${options(forms,selected?.id)}</optgroup>`).join('')}</select></label>`;
-    const jumps=(id,items)=>`<nav class="guide-jumps" aria-label="攻略页内目录">${items.map(([key,title])=>`<a href="${route('guides',season.id,id)}/${key}">${title}</a>`).join('')}</nav>`;
+    const groups=goddessGroups();
+    const chooser=`<label class="guide-picker">选择女神 <select id="guide-form"><option value="">攻略目录</option>${[...groups.values()].map(([f])=>`<option value="${esc(f.id)}"${f.base===selected?.base?' selected':''}>${esc(goddessName(f))}</option>`).join('')}</select></label>`;
+    const jumps=(id,items)=>`<nav class="guide-jumps" aria-label="攻略页内目录">${items.map(([key,title])=>`<a href="${route('guides',season.id,id)}/${key}">${esc(title)}</a>`).join('')}</nav>`;
     if(!selected) {
       const roster=[...goddessGroups().values()].map(([f])=>`<a class="roster-item" href="${route('guides',season.id,f.id)}">${image(f.thumb||f.portrait,'')}<span>${esc(goddessName(f))}</span></a>`).join('');
       const legacyPanel=season.id==='re-s1-2'?(window.FuruyoniGuideDecks?.renderHistory?.(cardButton)||''):'';
@@ -274,31 +315,46 @@
         <section id="guide-books" class="panel"><h2>完整文集与系列</h2>${guideSources(src.collections)}</section>
         <section class="panel"><h2>来源与致谢</h2><p>感谢碩星楼、各攻略作者和牌表投稿者。</p></section></article>`;
     }
-    const pairGuides=(window.FuruyoniPairGuides||[]).filter(row=>row.forms.includes(selected.id)).map(row=>{
+    const forms=groups.get(selected.base);
+    const formLabel=f=>formCode(f)+' · '+formTitle(f);
+    const otherForms=new Map();
+    for(const s of editions)for(const f of s.forms){
+      if(f.base===selected.base&&!forms.some(here=>here.id===f.id)&&!otherForms.has(f.id))
+        otherForms.set(f.id,`<a href="${route('guides',s.id,f.id)}/form-${esc(f.id)}">${esc(formLabel(f))}（${esc(s.label)}）</a>`);
+    }
+    const pairGuides=(window.FuruyoniPairGuides||[]).filter(row=>forms.some(f=>row.forms.includes(f.id))).map(row=>{
       const names=row.forms.map(id=>editions.flatMap(s=>s.forms).find(f=>f.id===id)?.name||id).join('／');
       return `<details><summary>${esc(names)} · ${esc(row.edition)}</summary><p>${esc(row.text)}</p>
         <small>感谢 ${esc(row.author)} · ${esc(row.date)} · <a href="${esc(row.url)}" target="_blank" rel="noopener">《ふるよにデッキ辞書》日文原文与历史牌表</a></small></details>`;
     }).join('');
-    const profile=(window.FuruyoniCharacterManuals?.byForm[selected.id]||[]).find(v=>v.kind==='official-profile');
-    const seen=new Set();
-    const group=(cards,label)=>{
-      const rows=[];
-      for(const {c,version} of cards){
-        const entries=reviewEntries(c);
-        if(!entries.length||seen.has(c.id))continue;
-        seen.add(c.id);
-        rows.push(reviewRow(selected,c,entries,version));
-      }
-      return rows.length?`<h3>${esc(label)}</h3><dl class="guide-cards">${rows.join('')}</dl>`:'';
-    };
-    const reviewGroups=Object.entries(kinds).map(([kind,label])=>group(selected.cards.filter(c=>c.kind===kind).map(c=>({c,version:''})),label)).join('');
-    const history=group(selected.cards.flatMap(c=>(D.lines[c.lineage]||[]).map(v=>({c:v.c,version:v.label}))),'相关历史牌版');
+    const profiles=forms.map(f=>{
+      const profile=(window.FuruyoniCharacterManuals?.byForm[f.id]||[]).find(v=>v.kind==='official-profile');
+      const translation=window.FuruyoniBattleZh?.[f.id];
+      return `<section><h3>${esc(formLabel(f))}</h3>${profile?`<figure><figcaption>${esc(profile.title)}</figcaption><a href="${esc(profile.image)}" target="_blank" rel="noopener">${image(profile.image,profile.title,'guide-profile')}</a><small><a href="${esc(profile.url)}" target="_blank" rel="noopener">BakaFire Party · ${esc(profile.edition)}</a></small>${translation?`<p class="rules image-translation" lang="zh-Hans">${esc(translation)}</p><small>本站简体中文翻译 · 原文见上图</small>`:''}</figure>`:''}<a href="${route('cards',season.id,f.id)}">查看${esc(formTitle(f))}的说明书与牌面</a></section>`;
+    }).join('');
+    const holders=new Map();
+    for(const f of forms)for(const c of f.cards){
+      if(!holders.has(c.id))holders.set(c.id,[]);
+      holders.get(c.id).push(f);
+    }
+    const reviewGroups=forms.map(f=>{
+      const rows=f.cards.filter(c=>holders.get(c.id)[0]===f).map(c=>{
+        const {entries,other,aliases}=cardReviews(c);
+        const available=holders.get(c.id).map(formCode).join(' / ');
+        const history=other.map(v=>`<details><summary>${esc(v.label)}牌面 · ${esc(v.c.name)}（${v.entries.length} 条）</summary><dl class="guide-cards">${reviewRow(f,v.c,v.entries,v.label)}</dl></details>`).join('');
+        return reviewRow(f,c,entries,available+' · '+kinds[c.kind],history,aliases);
+      }).join('');
+      const retired=(window.FuruyoniRetiredGuideCards?.[f.id]||[]).map(c=>
+        `<details class="guide-archive"><summary>${esc(c.name)} · ${esc(c.edition)}</summary><dl class="guide-cards">${reviewRow(f,c,reviewEntries(c),c.edition)}</dl></details>`
+      ).join('');
+      return rows||retired?`<section id="guide-form-${esc(f.id)}"><h3>${esc(formLabel(f))}</h3><dl class="guide-cards">${rows}</dl>${retired}</section>`:'';
+    }).join('');
     return `<article class="strategy-page" data-guide-form="${esc(selected.id)}"><a href="${route('guides')}">‹ 攻略目录</a>
-      <div class="heading"><h1>${esc(selected.name)}攻略</h1>${chooser}</div>
-      ${jumps(selected.id,[['assessment','女神评测'],['builds','构筑牌表'],['reviews','逐卡简评'],['reading','延伸阅读']])}
-      <section id="guide-assessment" class="panel"><h2>女神评测</h2>${selected.base==='01'?'<p><a href="yurina-guide.html">阅读摇波（刀）再演官方攻略中译</a></p>':''}${profile?`<figure><figcaption>${esc(profile.title)}</figcaption><a href="${esc(profile.image)}" target="_blank" rel="noopener">${image(profile.image,profile.title,'guide-profile')}</a><small><a href="${esc(profile.url)}" target="_blank" rel="noopener">BakaFire Party · ${esc(profile.edition)}</a></small>${window.FuruyoniBattleZh?.[selected.id]?`<p class="rules image-translation" lang="zh-Hans">${esc(window.FuruyoniBattleZh[selected.id])}</p><small>本站简体中文翻译 · 原文见上图</small>`:''}</figure>`:''}<a href="${route('cards',season.id,selected.id)}">查看角色说明书与牌面</a></section>
-      <section id="guide-builds" class="panel"><h2>2Pick 与 3Pick 构筑</h2>${window.FuruyoniGuideDecks.render(season,selected,cardButton)}</section>
-      <section id="guide-reviews" class="panel"><div class="heading"><h2>逐卡简评</h2>${selected.base==='11'?thallyaToggle():''}</div>${reviewGroups}${history?`<details><summary>历史牌版的原作评价</summary>${history}</details>`:''}${!reviewGroups&&!history?'<p class="meta">本形态暂无已核实的单卡评价。</p>':''}</section>
+      <div class="heading"><h1>${esc(goddessName(forms[0]))}攻略</h1>${chooser}</div>
+      ${jumps(selected.id,[['assessment','女神评测'],['builds','构筑牌表'],['reviews','逐卡教学'],['reading','延伸阅读']])}
+      <section id="guide-assessment" class="panel"><h2>女神评测</h2>${selected.base==='01'?'<p><a href="yurina-guide.html">阅读摇波（刀）再演官方攻略中译</a></p>':''}${profiles}</section>
+      <section id="guide-builds" class="panel"><h2>2Pick 与 3Pick 构筑</h2>${forms.map(f=>window.FuruyoniGuideDecks.render(season,f,cardButton,formLabel(f))).join('')}</section>
+      <section id="guide-reviews" class="panel"><div class="heading"><h2>逐卡教学</h2>${selected.base==='11'?thallyaToggle():''}</div>${forms.length>1?jumps(selected.id,forms.filter(f=>f.cards.some(c=>holders.get(c.id)[0]===f)).map(f=>['form-'+f.id,formLabel(f)])):''}${otherForms.size?`<p>其他赛季形态　${[...otherForms.values()].join('　')}</p>`:''}${reviewGroups}</section>
       <section id="guide-reading" class="panel"><h2>延伸阅读与致谢</h2>${pairGuides?`<h3>历史双柱攻略 · 简中节译</h3>${pairGuides}`:''}${guideSources(src.byBase[selected.base]||[])}</section></article>`;
   }
   function library() {
@@ -580,7 +636,7 @@
   app.addEventListener('change',e=>{
     if(e.target.id==='season') {
       const next=(page==='decks'?deckEditions:editions).find(s=>s.id===e.target.value);
-      const guideForm=page==='guides'&&$('#guide-form')?.value&&next.forms.find(f=>f.id===form.id);
+      const guideForm=page==='guides'&&$('#guide-form')?.value&&next.forms.find(f=>f.base===form.base);
       go(page,next.id,guideForm?.id||'');
     }
     if(e.target.id==='guide-form')go('guides',season.id,e.target.value);
@@ -689,12 +745,20 @@
   if(!D?.seasons?.length){app.textContent='牌库数据加载失败';return;}
   function scrollToGuideSection() {
     if(page!=='guides') return false;
-    const section=document.getElementById('guide-'+location.hash.split('/')[4]);
-    if(!section||!section.matches('.strategy-page > section,.strategy-page .review-row')) return false;
+    const [, , ,formId,part]=location.hash.split('/');
+    const group=goddessGroups().get(form.base);
+    const key=group?.[0].id!==formId && part==='builds' && lookup(formId) ? 'builds-'+formId : part;
+    const target=document.getElementById('guide-'+key);
+    const section=target?.closest('.strategy-page section[id],.strategy-page .review-row,.strategy-page .guide-decks[id]');
+    if(!section) return false;
     for(let parent=section.parentElement;parent;parent=parent.parentElement) if(parent.tagName==='DETAILS') parent.open=true;
     section.scrollIntoView();
     return true;
   }
+  dlg.addEventListener('click',e=>{
+    const link=e.target.closest('.detail-reviews a[href^="#"]');
+    if(link?.hash===location.hash){dlg.close();scrollToGuideSection();}
+  });
   window.addEventListener('hashchange',()=>{
     const guideRoute=app.querySelector('[data-guide-form]')?.dataset.guideForm;
     if(guideRoute && location.hash.startsWith(route('guides',season.id,guideRoute)+'/') && scrollToGuideSection()){if(dlg.open)dlg.close();return;}
