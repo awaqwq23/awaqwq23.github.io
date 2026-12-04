@@ -36,7 +36,7 @@
   const btn = (label, action, cls='soft') => `<button class="${cls}" data-act="${action}">${esc(label)}</button>`;
   const options = (items,current,prop='name') => items.map(x=>`<option value="${esc(x.id)}"${x.id===current?' selected':''}>${esc(x[prop])}</option>`).join('');
   function toast(msg) { $('#status').textContent=msg; clearTimeout(timer); timer=setTimeout(()=>$('#status').textContent='',4200); }
-  function modal(html) { $('#detail').innerHTML=html; if(!dlg.open) dlg.showModal(); }
+  function modal(html,title='卡牌与规则详情') { $('#detail').innerHTML=html; dlg.setAttribute('aria-label',title); if(!dlg.open) dlg.showModal(); }
   dlg.querySelector('.close').onclick=()=>dlg.close();
   dlg.onclick=e=>{ if(e.target===dlg) dlg.close(); };
   const preview=document.createElement('dialog');
@@ -133,9 +133,8 @@
     if(!item) return;
     if(item.change) return compareChange(item,false);
     const {f,c}=item;
-    const edit=page==='diy'?'':btn('用此牌制卡','edit-card','primary');
     const recovery=CardPainter.recovery(c).map(([label,condition])=>`<dt>${label}</dt><dd class="rules">${esc(condition)}</dd>`).join('');
-    modal(`<div class="card-detail"><div class="enlarged"><canvas id="large-face" data-card-preview></canvas><details><summary>查看立绘</summary>${image(c.art||c.image,c.name)}${c.officialFace?.url?`<a target="_blank" rel="noopener" href="${esc(c.officialFace.url)}">查看该版原始牌面</a>`:''}</details></div><article><span class="eyebrow">${esc(c.author ?? f.name)}　/　${esc(kinds[c.kind])}</span><h2>${esc(c.name || '自定义卡牌')}</h2><p class="meta">${esc([c.type,cardStats(c)].filter(Boolean).join('　'))}</p><p class="rules">${esc(c.text)}</p>${recovery?`<dl class="card-recovery">${recovery}</dl>`:''}${edit}</article></div>`);
+    modal(`<div class="card-detail"><div class="enlarged"><canvas id="large-face" data-card-preview></canvas><details><summary>查看立绘</summary>${image(c.art||c.image,c.name)}${c.officialFace?.url?`<a target="_blank" rel="noopener" href="${esc(c.officialFace.url)}">查看该版原始牌面</a>`:''}</details></div><article><span class="eyebrow">${esc(c.author ?? f.name)}　/　${esc(kinds[c.kind])}</span><h2>${esc(c.name || '自定义卡牌')}</h2><p class="meta">${esc([c.type,cardStats(c)].filter(Boolean).join('　'))}</p><p class="rules">${esc(c.text)}</p>${recovery?`<dl class="card-recovery">${recovery}</dl>`:''}${renderGuide(scopedGuide(f,c),true)}</article></div>`);
     CardPainter.draw($('#large-face'),c,c.author ?? f.name);
     registerPreview($('#large-face'),()=>item);
     detailCard=item;
@@ -198,7 +197,143 @@
     return collapsible?`<details class="card-supplements"><summary>说明书与附加组件</summary>${grid}</details>`:
       `<section class="panel card-supplements" id="card-supplements"><h2>说明书与附加组件</h2>${grid}</section>`;
   }
+  const introductions={
+    '01':['围绕距离 3–4 的攻击组卡，记住自己的命。决死牌在命为 3 以下时获得牌上写明的强化。','先用基本动作进入攻击距离，再用「斩」等攻击削装；命降至决死线后，重新计算强化牌的伤害，再安排王牌收尾。','决死检查的是自己当前的命。为获得强化而主动降命，也会减少自己能够承受的攻击次数。'],
+    '02':['保留合适的对应牌。八相的条件是自己的装为 1 以下，攻击和防御都可能受它影响。','先看自己当前装，再决定使用带八相的攻击；对手反击时，确认对应牌的距离、消费和八相条件，逐次结算。','装少能触发八相，也会更容易吃命伤；付与上的结晶是否当作装，要逐张查看效果。'],
+    '03':['记录本回合已经用过几张牌，准备先打的辅助牌与后打的连火攻击。','用前两张牌调整资源或攻击，再把有连火强化的牌放在第 3 张及以后使用。每次使用后重新确认距离。','基本动作不计为使用卡牌；连火从本回合第 3 张牌本身就开始适用。'],
+    '04':['为境地保留 2 点集中力，用手牌支付移动的成本，优先准备能反复使用的攻击与对应。','集中力为 2 时，在「梳流」的距离内攻击，按攻击后的境地效果回收；对手攻击时再判断对应能否成立。','花掉集中力会立刻改变境地条件；畏缩时下一次获得集中力先解除畏缩。'],
+    '05':['把带设置的牌留作盖牌，估算下一次重组前能用它打到对手的距离。','开始阶段准备重组时，先选择至多一张可用的设置牌从盖牌使用，结算完后继续重组；主要阶段再用新手牌攻击。','设置发生在重组之前，重组费用也在其后处理。通常的设置机会每次只选一张牌。'],
+    '06':['开局为闭伞，把同一张牌的闭伞与开伞两套距离分别看清楚。','闭伞时在较远位置使用对应一侧牌文，按卡牌或结束阶段的规则切换伞；下回合靠近后再使用开伞一侧。','伞状态会同时改变所参照的牌面信息。卡牌结算中开闭伞，也要依当前效果的规定处理。'],
+    '07':['开局计略为神算，秘密记录自己的计略，并先看神算、鬼谋各自需要的局面。','用写有实行计略的牌，先公开并结算已准备的计略，再秘密准备下一个；按对手手牌和牌库数量安排下次效果。','实行的是此前准备的计略；等当前计略结算完毕后才准备下一个。'],
+    '08':['在回合开始时记下当前距；远心要求当前距较该数值变化至少 2，且本阶段尚未攻击。','先用基本动作或移动效果把距离改变至少 2，再把远心攻击作为本阶段的首个攻击，最后按牌文收尾。','先打其他攻击会失去远心的使用条件；距离比较的是回合开始与当前数值。'],
+    '09':['准备毒袋中的毒牌，先读清每种毒会占用对手哪种资源。','用「毒针」等牌把毒送到对方牌库，再利用对方处理毒时消耗的手牌、装或气组织下一轮攻击。','毒牌受专门规则管理，带有毒牌限制；结算后按毒牌与区域规则送回毒袋。'],
+    '10':['机巧分别数弃牌、展开中的付与和已使用王牌里的攻击、行动、付与、对应、全力图标。','先用其他牌把所需图标留在有效区域，再使用机巧牌；逐个齿轮框检查条件，完成的框才结算文字。','手牌、盖牌和未使用王牌不提供机巧；同一张牌的主类别与副类别可以分别满足相应图标。'],
+    '11':['准备 5 枚造花结晶与本形态的变形组件，分清机器、已燃烧和间距中的造花。','攻击后骑动时，选骑动前进或后退：把机器中一枚造花放入间距，前进时绑定一枚间距结晶令距离 -1，后退时作为独立结晶令距离 +1。自己的下个开始阶段，这些造花转为已燃烧。','骑动的造花来自机器，前进需要可绑定的间距结晶，后退需遵守间距容量。燃烧先支付未燃烧造花，之后通过卡牌回复供下轮使用。'],
+    '12':['风神槽与雷神槽初始为 0，使用另一位女神的牌后选择一槽增加。','先用搭档牌积累风雷，再查看「风雷击」所需的两槽数值；把雷螺攻击放在资源到位之后。','雷螺自己的牌通常不会触发另一位女神的使用条件；计算风雷击时读取两槽中较小值。'],
+    '13':['每轮都数公共虚里的结晶。灰尘牌通常在虚达到 12 时获得各自的强化。','先用移晶牌把对方装、气或命送至虚，再按当前灰尘条件使用攻击或付与；对方花气也会改变虚。','虚是双方共用区域，结晶会继续流动。灰尘强化与残响装置的 13 虚触发分别检查。'],
+    '14':['把本形态会交换到的追加牌摆好，先确认每张牌开花后的名称与放置位置。','使用带开花的牌，结算到交换效果时按牌文决定交换；把后继牌放到指定区域，为下次抽到它安排距离。','开花按指定牌交换。交换后的牌进入牌库底、未使用王牌区等位置，由该效果决定。'],
+    '15':['准备冻结指示物。冻结占据对方装的空位，使后续装附受限。','先用「雪刃」等牌冻结，再攻击对方较难补满的装；被冻结的玩家做《聚气》时，改为移除一枚自己的冻结标记。','冻结指示物通常与真正的装结晶分开计算；仅有明确写出的卡牌效果会改变伤害时的处理。'],
+    '16':['镜映数比较双方装、气、命三个对应项目，有几项数值相同就为几，最多 3。','先用移晶牌把一项或多项调成相同，再用受镜映强化的攻击；每次移晶与受伤后重新计算。','不同区域之间数值碰巧相同不计镜映，例如自己的装等于对方气。'],
+    '17':['根据上一回合对手是否攻击自己判断顺逆风；对手攻击后，自己的下个回合为逆风，其余为顺风。','顺风时先用强化的「水雷球」「水流」施压；逆风时利用对应牌和移动效果维持距离，等待下次顺风。','风向看对手有没有进行攻击，攻击被打消或没有造成伤害也要按规则判断。'],
+    '18':['兵舍准备枪兵 2 张、盾兵和骑兵各 1 张，初始均未征兵；追加牌准备「斗神」。','用「头阵」攻击，在攻击后征兵，选一张未征兵兵员变为已征兵；之后满足兵员的使用条件时，从兵舍使用它。','兵员使用后通常回兵舍并恢复未征兵。兵员独立于手牌管理，使用时仍要满足距离、对应等条件。'],
+    '19':['土壤准备 5 枚未萌芽种子。使用任意一位女神的付与牌后，令一枚未萌芽种子萌芽；使用后续付与时，可按纳与生育值选已萌芽种子放上去。','把种子用于能够萌芽、成长的付与，利用付与维持的时间发动攻击；使用「打掷」前先确认付与上是否有种子。','种子与普通樱花结晶分开管理；付与上的结晶移动时先选普通结晶，最后才选种子。种子回到土壤后恢复未萌芽。'],
+    '20':['准备剧情地图与任务牌，假面从开幕出发；先规划下一节点需要普通面还是注入意志面。','用准备构想的牌选任务，然后围绕该任务条件行动；回合结束达成后推进任务，完成时沿相应路线走向终幕。','任务推进检查与剧情前进分开处理；路线类型必须匹配所达成构想的一面。'],
+    '21':['禁忌初始为 0。开始阶段命为 10 以上加 0、6–9 加 1、5 以下加 2；禁忌达到 16 会败北。','使用「红刃」等带誓约框的牌时，决定要开启哪些框，先增加对应禁忌，再获得框内强化；把自然增长也算进接下来几回合。','誓约框按次选择，整张牌使用不代表每个框都自动开启；禁忌到 16 的败北会立即检查。'],
+    '22':['先熟悉本形态原本带伪证的牌名，并为本回合记录已宣言过的名字。','将一张通常牌背面朝上宣言为可伪证的牌，按宣言牌进行使用检查和费用支付，再让对手选择是否反证；无人反证则按宣言效果结算并通常送入盖牌。','同回合每个可伪证名称只宣言一次。反证翻开是真牌时对手承受焦躁，假牌则使用失败；伪证仍需满足宣言牌的使用流程。'],
+    '23':['市价初始为 2，准备资金流；先看投资券牌结算后能否留在可投资的区域。','用投资券进攻，在重组前或自主阶段开始时投资，把相应结晶放进资金流；再考虑自主阶段的回收，控制市价与双方资本。','投资、回收各有时机与晶体来源；资金流上限为 5，效果成功移动结晶后才按规则改变市价。'],
+    '24':['准备自己的裂伤标记，并分清它们放在谁的装、气、命中；标记先挂着，按指定时点转为伤害。','用裂伤攻击放置标记，结合对手当前装量选择后续攻击；到自己开始阶段开始时，按选择的顺序让各处自己的裂伤标记转为伤害。','花括号中的裂伤数值先放标记，按裂伤规则结算；来源、归属与被放置的区域都要保留。'],
+    '25':['准备照准板。结束阶段可以把照准设为当前距；主要阶段结束时，若本回合攻击过，先把照准变为“无”。','先让照准与当前距都落在所用攻击的距离范围内，触发“瞄准点重合”；用「狙蹴」攻击后调整照准，为后续攻击铺路。','“瞄准点重合”检查照准与当前距都在攻击范围内；牌文另写“当前距与瞄准点相等”时，才要求两个数值相等。带追尾的攻击改用照准检查距离。'],
+    '26':['在构筑时选过去、现在或未来形态，按 F1–F4 排好过去、现在、未来、尚未看到四个位置。','除自己首回合外，主要阶段开始时恰有 3 张手牌会共鸣；也可用「挥枪」攻击后共鸣，结算自己形态对应位置的命运，再推进轮转。','规则共鸣与卡牌效果共鸣要区分；共鸣后先结算命运、再移动，手牌之后变成 3 张不会补发开始时的共鸣。']
+  };
+  const variantIntroductions={
+    '01_yurina_a1':'古：用「乱打」把决死转为更高命伤，兼顾「响炮」破弃时的攻击；先确认自己能否活到决死爆发。',
+    '01_yurina_a2':'心：围绕「阿吽」观察对方装的首次变化，再选择基本动作或追加攻击；「神座渡」按支付消费时的气计算后续效果。',
+    '02_saine_a1':'琵琶：查看细音与搭档王牌是否已经使用，用「伴奏」和二重奏支援另一位女神；「合奏」是细音与常世的共同牌。',
+    '02_saine_a2':'拒：观察对手低装时「反逆斩」的伤害交换；「遗响壁」提供牌上结晶参与伤害结算的保护。',
+    '03_himika_a1':'炎：利用「杀意」在手牌为 0 时削装，为近距爆发铺路。「炎天・红绯弥香」攻击后自己败北，使用前算清是否能先结束游戏。',
+    '04_tokoyo_a1':'笛：利用「奏流」与已使用王牌协同；二重奏生效后，用搭档的对应牌触发回收。',
+    '04_tokoyo_a2':'恐怖：压制对方集中力来强化「畏掠」；展开围绕高装运转的计划时，分别检查普通装上限与牌文临时上限。',
+    '05_oboro_a1':'战略：利用双方盖牌总量回收「手里剑」，但「突袭」又会被对方盖牌数量减弱，安排好盖牌的时机。',
+    '05_oboro_a2':'电子：先组装核心与改装零件；重组前可用数码设置，把重组替换成由零件生成的攻击。这次不支付通常重组的生命费用，后续开始阶段继续按规则进行。',
+    '06_yukihi_a1':'社交：用付与结晶总量强化「援助 / 威吓」，再让「纬丝 / 经纱」衔接搭档的攻击；注意当前伞侧及本回合是否已用其他牌。',
+    '07_shinra_a1':'经：「使徒」在展开、破弃时各实行计略；「全知圣典」选出的多次计略按已经准备的同一侧依序实行，最后才准备下一个。',
+    '08_hagane_a1':'铁砧：用「大炼成・原质」把搭档攻击放到铁砧，再取得复制它的「炼成攻击」；强化层数由铁砧结晶决定。',
+    '09_chikage_a1':'绊：读取对手手牌张数，用「奋迅」和「机关纸伞」创造攻击机会，再决定毒与手牌压力的先后。',
+    '10_kururu_a1':'探：先备齐「最终探索」的攻击机巧，猜中两次触发世纪的大发现；完整取得王牌与壮绝旅程的流程见下方。',
+    '10_kururu_a2':'友情：齿轮框除完成机巧外，还可能要求使用其他女神的牌来组装；用搭档留在有效区域的牌触发追加攻击与深层连接。',
+    '11_thallya_a1':'新型：「Quick Change」封印变形牌只提供其常时与追加基本动作，跳过变形时效果；真正变形用「BlackBox NEO」等牌按条件完成。',
+    '12_raira_a1':'岚：消耗风神或雷神槽使用岚之力；先看本次准备花几格、选哪一槽，再按岚之力组件执行对应效果。',
+    '13_utsuro_a1':'尘：以残响装置复苏终焉之影，把普通牌库换成三张终焉牌；新幕与再演获得夙愿的先后不同，见下方当前版本流程。',
+    '14_honoka_a1':'勾玉：「樱之双剑」与「影之两手」来回交换；王牌开花会检查当时虚的数量，再决定走哪条后继路线。',
+    '15_korunu_a1':'徒神：会冻结自己的装。「冰棱被」展开时冻结自己，展开中又改变己方冻结标记的伤害处理；使用「砺锋祭礼」前核对双方冻结与对方命。',
+    '16_yatsuha_a1':'花：用「八叶镜的徒樱」逐步把八叶牌交换为完全态；每次选择牌所在区域与发动时机都依当前版本牌文。',
+    '16_yatsuha_aa1':'魂：由「素未相识的世界」取得渐染色彩的世界，旅途归来后从回忆拿回完全态牌；旅途完整步骤见下方。',
+    '17_hatsumi_a1':'信赖：潜水时秘密选择潜水前进或后退，等对手用牌或自己下回合开始时揭示；由此改变当前回合的距离，配合海域控制。',
+    '19_megumi_a1':'虚拟树：准备虚拟树组件；「彼方之掌」接入虚拟树后，把种子放到树的起点，逐步利用种子所在区域与效果攻击触发自己的牌。',
+    '22_renri_a1':'遗物：准备三张遗物。「神授」在重组前与遗物交换；带伪证设置的名称可在重组前用盖牌伪证，带回归的牌在对手反证失败时按规则回到遗物。',
+    '26_innealra_o1':'过去：每次共鸣结算过去位置的牌。命运可能限制本回合攻击或基本动作，共鸣前先检查它是否会中断原计划。',
+    '26_innealra_o2':'现在：每次共鸣结算现在位置的牌，用它调整双方装和距离；先安排共鸣，再利用本回合已经共鸣的攻击强化。',
+    '26_innealra_o3':'未来：每次共鸣结算未来位置的牌，并管理独立的迷失结晶；同一命运对规则共鸣与效果共鸣可能有不同处理。'
+  };
+  function characterGuide(owner) {
+    const intro=introductions[owner.base]?.slice();
+    if(!intro) return '';
+    const re=season.id.startsWith('re-');
+    if(owner.id==='01_yurina_a1') intro[1]='先用基本动作进入「乱打」的攻击距离，确认决死是否生效后再攻击；用「响炮」的破弃攻击和搭档牌组织后续。';
+    if(owner.id==='04_tokoyo_a1') intro[1]='先确认集中力与已使用王牌，再在「奏流」的距离内攻击，按当前牌文决定回到牌库顶或底；用搭档对应牌衔接二重奏。';
+    if(owner.id==='12_raira_a1') {
+      intro[1]='先用搭档牌积累风雷，再用「暴风」攻击；攻击后按牌文使用岚之力，选择风或雷并支付 1–3 格，结算对应一项。六项效果见下方。';
+      intro[2]='岚之力需要由卡牌效果触发；选风或雷的一槽支付，按实际降低量结算那一档，无法把两槽拼起来支付。';
+    }
+    if(owner.base==='12') {
+      intro[0]=re?'再演：风神槽、雷神槽初始为 0，上限各为 20。使用另一位女神的卡牌时，立即选择风或雷增加 1，再继续该牌的结算。':'新幕：风神槽、雷神槽初始为 0，上限各为 20。使用其他女神的牌时，该牌带电；按规则主动解除带电，才选择一槽增加 1。可在该牌进入使用中时解除自身带电，也可在重组前或主要阶段的标准行动中解除带电。';
+      const timing=re?'例如先使用一张搭档牌，立即让雷神槽 +1；该牌内若有读取风雷的效果，读取增加后的数值。':'例如搭档牌进入使用中时，选择解除该牌的带电，让雷神槽 +1；也可先保留带电，在重组前或标准行动中再解除。';
+      intro[1]=timing+(owner.id==='12_raira_a1'?'之后用「暴风」攻击，在攻击后选择风或雷的一槽支付 1–3 格，结算岚之力。六项效果见下方。':'之后再用「风雷击」，按此时两槽中较小的数值计算效果。');
+      if(!re) intro[2]+=' 带电牌仅在自己的使用中、弃牌、付与及王牌区保持带电；移到其他区域、换到对方区域或王牌变未使用会解除状态，这些自动解除本身不加槽。';
+    }
+    if(owner.id==='19_megumi_a1') {
+      intro[1]='使用「虚拟击」等付与，让种子参与付与；接入虚拟树后，种子从付与回土壤时可沿树的连接播种。自己的主要阶段开始时，树上最低处一枚种子回土壤，并触发该位置的散华效果。';
+      intro[2]='树上每格至多一枚种子。放入树的是土壤中未萌芽的种子；「空闪」另检查土壤种子是否全已萌芽。各分支效果见下方。';
+    }
+    const official=re?'https://furuyoni.sekiseiro.com/re/rules/comprehensive-rule/append/':'https://bakafire.main.jp/furuyoni/na/dl/furuyoni_comprehensive_rule.pdf';
+    const example=owner.cards.find(c=>c.kind==='normal' && c.text && c.id.includes('_'+owner.id+'_')) || owner.cards.find(c=>c.kind==='normal' && c.text);
+    const variant=variantIntroductions[owner.id];
+    return `<section class="panel mechanism-guide" id="character-guide"><h2>${esc(owner.name)} · 上手教程</h2><p class="meta">${esc(season.label)} · ${esc(owner.trait)} · 回合安排示例</p><ol>${intro.map((text,i)=>`<li><strong>${['准备与核心机制','一回合怎么安排','容易误解的地方'][i]}</strong><p>${esc(text)}</p></li>`).join('')}${variant?`<li><strong>本形态的重点</strong><p>${esc(variant)}</p></li>`:''}</ol>${example?`<details><summary>对照本赛季示例牌：${esc(example.name)}</summary><p class="meta">${esc([example.type,cardStats(example)].filter(Boolean).join(' · '))}</p><p class="rules">${esc(example.text)}</p></details>`:''}<p><a href="${official}" target="_blank" rel="noopener">${re?'再演':'新幕'}官方综合规则</a> · <a href="${re?'https://furuyoni.sekiseiro.com/re/rules/faq/':'https://bakafire.main.jp/furuyoni/na/rule.html'}" target="_blank" rel="noopener">官方规则与问答</a>${owner.base==='12'&&re?' · <a href="https://furuyoni.sekiseiro.com/re/rules/renewal/" target="_blank" rel="noopener">官方：风雷增长时机变更</a>':''}</p></section>`;
+  }
+  function scopedGuide(owner,card) {
+    const id=card?.lineage || card?.id?.replace(/^(na|re)_/,'') || '';
+    const re=card ? card.id.startsWith('re_') : season.id.startsWith('re-');
+    const source=re?'https://furuyoni.sekiseiro.com/re/rules/comprehensive-rule/append/':'https://bakafire.main.jp/furuyoni/na/dl/furuyoni_comprehensive_rule.pdf';
+    if(owner.id==='12_raira_a1' && !card) return {title:'雷螺（岚）· 六种岚之力',url:source+(re?'':'#page=50'),translation:'10',steps:[
+      ['何时使用','仅在卡牌写出“使用岚之力”的时机执行，例如「暴风」攻击后。选择风神槽或雷神槽，再把该槽降低 1–3，按槽与实际降低量选定效果。'],
+      ['风神 1 / 2 / 3','降低 1：距↔虚（1）。降低 2：抽 1 张牌，再盖伏 1 张手牌。降低 3：自己获得 1 集中力，对手失去 1 集中力。'],
+      ['雷神 1 / 2 / 3','降低 1：本回合下一次自己的攻击 +1/+0。降低 2：进行距离 0–4、伤害 1/1 的攻击。降低 3：本回合下一次自己对装伤害不为“-”的攻击 +0/+1。'],
+      ['按效果安排顺序','风神 1 可调距后继续连打，风神 2 换手牌；雷神 1、3 留给下一次符合条件的攻击。由卡牌触发的岚之力也视为那张卡牌的效果。']
+    ]};
+    if(owner.id==='19_megumi_a1' && !card) return {title:'希（虚拟树）· 播种、开花与散华',url:source,steps:[
+      ['接入虚拟树','「彼方之掌」创造虚拟树，并从土壤放一枚种子到 1。付与上的种子回到土壤时，每回去一枚，可从土壤选一枚未萌芽种子，放到已有树种连接的空位；没有可放连接位时，尝试放到空的 1。破绽处理使种子回土壤时不触发这次播种。'],
+      ['树的连接','1 连接 2-1、2-2；2-1 连接 3-1、3-2；2-2 连接 3-2、3-3。每格至多一枚，按连接放置新种子。'],
+      ['主要阶段开始先散华','选树上最低层的一枚种子，作为未萌芽种子送回土壤。种子离开有散华时效果的位置时，立即结算该效果：2-1 攻击距离 3–6、3/1；2-2 攻击距离 0–3、1/1，再虚→距（1）。'],
+      ['顶层的效果','3-1 开花中：自己回合首次对对方命造成伤害时，可做一次装附或聚气。3-3 开花中：自己回合首次对对方装造成伤害时，可做一次离脱或后退。3-2 散华时：公开并使用自己构筑未选的一张非全力、非付与王牌；其离开使用中时改为移除。'],
+      ['排一回合','先检查最低层种子回收是否产生攻击，再用「虚拟击」等效果攻击衔接「一幕之叶」；让付与的种子返回土壤时沿连接补种，为下回合最低层回收准备散华。']
+    ]};
+    if(owner.id==='10_kururu_a1' && (!card || /^10_kururu_a1_s_3(?:_|$)/.test(id))) return {
+      title:'枢（探）· 世纪的大发现与壮绝旅程',url:source+(re?'':'#page=45'),translation:'08',faq:true,
+      steps:[
+        ['先完成最终探索','机巧满足后，每次猜中盖牌名称，在「最终探索」上放 1 个场外结晶；累积到 2 个就进行世纪的大发现。'],
+        ['拿走未选的王牌','查看对方王牌，再选自己或对方一名玩家。把该玩家眼前构筑时未选、留在游戏外的全部王牌，以未使用状态加入自己的王牌区，所有者也变为自己。'],
+        ['获得壮绝旅程','从自己的追加牌中获得未使用的「壮绝旅程」（日文：ぐらんがりばー，亦称大冒险）。移除产生大发现的牌；该牌本回合无法再使用。壮绝旅程本身仍须先使用，成为已使用后才令自己的王牌消费为 0。'],
+        ['记住重用时机','只有在「最终探索」已使用时发生的重组或全力牌使用，才累积结束阶段的免费使用机会，每次各给一次。大发现只取得游戏外的构筑剩余王牌；追加牌与被效果移除的牌均不在其中。']
+      ]
+    };
+    if(owner.id==='13_utsuro_a1' && (!card || /^13_utsuro_a1_s_1(?:_|$)/.test(id))) {
+      const trigger=card || owner.cards.find(c=>c.lineage==='13_utsuro_a1_s_1');
+      const oldEnchant=trigger?.type==='付与', oldAction=trigger?.type==='行动';
+      return {title:'虚路（尘）· 终焉之影复苏',url:source+(re?'':'#page=51'),translation:'11',faq:true,steps:[
+        ['何时复苏',oldEnchant?'此为新幕 S4 付与版：虚达到 13 且自己命为 6 以下时，牌上的结晶才会移动；仅在开始阶段破弃时复苏。':oldAction?'此为新幕初收录行动版：处于已使用状态后，双方任一结束阶段虚达到 13 时复苏。':'此为'+(re?'再演 S1-2':'新幕 S8-2 起')+'攻击版：使用后带有终端；处于已使用状态后，双方任一结束阶段虚达到 13 时复苏。'],
+        ['移除原来的普通牌','将自己牌库、弃牌、盖牌、付与及手牌中的全部非王牌移出游戏，附带的结晶送至虚。付与牌的破弃效果跳过，王牌保留。'],
+        ['换成终焉牌库',re?'将「背离万象歼灭之影」「灭逝吾身归往静寂」「终焉，降临」放入弃牌，同时以已使用状态获得「夙愿」，再重组牌库。夙愿在这次重组前已生效。':'将「背离万象歼灭之影」「灭逝吾身归往静寂」「终焉，降临」放入弃牌，再进行重组。此时尚未获得「夙愿」，这次重组照常处理生命支付。'],
+        ['继续结算残响牌文',re?'复苏完成后抽 1 张牌；命为 6 以上时将命的结晶送到虚，降至 5，然后移除残响装置。':(oldEnchant||oldAction)?'复苏后移除残响装置，从追加牌以已使用状态获得「夙愿」，抽 1 张牌。此历史版本没有把命降至 5 的后续处理。':'复苏后移除残响装置，从追加牌以已使用状态获得「夙愿」，抽 1 张牌；命为 6 以上时将命的结晶送到虚，降至 5。夙愿防止伤害，仍需照常处理牌文要求的结晶移动。']
+      ]};
+    }
+    if(owner.id==='16_yatsuha_aa1' && (!card || /^16_yatsuha_aa1_n_7(?:_|$)/.test(id))) return {
+      title:'八叶（魂）· 渐染色彩的世界与散樱代的旅途',url:source+(re?'':'#page=54'),translation:'14',steps:[
+        ['取得并使用旅途牌','「素未相识的世界」破弃后，取得未使用的「渐染色彩的世界」。使用后任选一个起点，从虚移 1 枚结晶到回忆区对应位置。整局只出发一次。'],
+        ['双方回合都前进','「渐染色彩的世界」已使用后，每个回合的开始阶段开始时，先结算所在地，再顺时针移动一格：1→2→3→4→1。'],
+        ['四处停留的效果','1：获得 1 集中力。2：选双方任意一张付与，将 1 枚结晶在该牌与虚之间移动。3：把自己一张弃牌或盖牌放到牌库底。4：抽 1 张牌。'],
+        ['第二次回到起点时归途','第二次将要结算起点时改为归途：手牌至多保留 1 张，把牌库、弃牌、盖牌、付与及其余手牌中属于自己的通常牌放入回忆，跳过付与的破弃效果；回忆区结晶送至虚，获得未使用的「她眼中的散樱代」。'],
+        ['从回忆拿回完全态','回忆中的牌效果暂停；属于自己的牌从回忆回手时，可以公开，若为八叶的牌则变为完全态。「她眼中的散樱代」使用后，抽牌可改为从回忆拿牌，重组伤害可改为公开并移除一张回忆牌。']
+      ]
+    };
+    return null;
+  }
+  function renderGuide(guide,detail=false) {
+    if(!guide) return '';
+    return `<section class="${detail?'':'panel '}mechanism-guide"${detail?'':' id="mechanism"'}><h${detail?'3':'2'}>${esc(guide.title)}</h${detail?'3':'2'}><ol>${guide.steps.map(([label,rule])=>`<li><strong>${esc(label)}</strong><p>${esc(rule)}</p></li>`).join('')}</ol><p><a href="${esc(guide.url)}" target="_blank" rel="noopener">官方综合规则（${guide.url.includes('/re/')?'再演':'新幕'}）</a>${guide.translation?` · <a href="https://witchsand.github.io/furuyoni-rules/rules/additional/${guide.translation}/" target="_blank" rel="noopener">新幕简中民间翻译</a>`:''}${guide.faq?' · <a href="https://furuyoni.sekiseiro.com/re/rules/faq/" target="_blank" rel="noopener">官方 FAQ</a>':''}</p></section>`;
+  }
   function mechanismGuide(){
+    const scoped=scopedGuide(form);
+    if(scoped) return renderGuide(scoped);
     const guide=guides[form.base];
     if(!guide) return '';
     return `<section class="panel mechanism-guide" id="mechanism"><h2>${guide.title}</h2><ol>${guide.steps.map(([label,rule])=>`<li><strong>${label}</strong><p>${rule}</p></li>`).join('')}</ol><p><a href="https://bakafire.main.jp/furuyoni/na/dl/furuyoni_comprehensive_rule.pdf#page=${guide.source}" target="_blank" rel="noopener">官方新幕综合规则</a></p></section>`;
@@ -206,10 +341,10 @@
   function library() {
     const art = form.portrait || form.cards.find(c=>c.art)?.art || '';
     const groups=goddessGroups(), roster=[...groups.values()].map(([original])=>original), variants=groups.get(form.base);
-    return `<section class="hero">${art?`<img class="hero-art" src="${esc(art)}" alt="">`:''}<div class="orbit"></div><div class="hero-content"><p class="eyebrow"><i></i>女神牌谱　/　${esc(season.label)}</p><h1>${esc(form.name)}</h1><p class="hero-trait">${esc(form.trait || '女神卡牌')}</p><div class="actions">${btn('查看说明书','manual','light')}${btn('加入构筑','build-here','ghost')}</div></div></section>
+    return `<section class="hero">${art?`<img class="hero-art" src="${esc(art)}" alt="">`:''}<div class="orbit"></div><div class="hero-content"><p class="eyebrow"><i></i>女神牌谱　/　${esc(season.label)}</p><h1>${esc(form.name)}</h1><p class="hero-trait">${esc(form.trait || '女神卡牌')}</p><div class="actions">${btn('角色教程','character-guide','light')}${btn('查看说明书','manual','ghost')}${btn('加入构筑','build-here','ghost')}</div></div></section>
     <section class="roster-box"><div class="heading"><h2>女神一览</h2><span>${roster.length} 位女神</span></div><div class="roster">${roster.map(f=>`<a class="roster-item ${f.base===form.base?'current':''}" href="${route('cards',season.id,f.id)}">${f.thumb||f.portrait?image(f.thumb||f.portrait,''):`<i>${esc(f.name.slice(0,1))}</i>`}<span>${esc(goddessName(f))}</span></a>`).join('')}</div></section>
     <section><div class="heading"><h2>${esc(form.name)}的卡牌</h2><div class="card-tools">${form.base==='11'?thallyaToggle():''}<label class="search">⌕ <input id="query" value="${esc(query)}" placeholder="搜索本赛季牌名或效果" aria-label="搜索本赛季牌名或效果"></label>${zoomControls()}</div></div>
-    <nav class="tabs form-tabs" aria-label="女神形态">${variants.map(f=>`<a href="${route('cards',season.id,f.id)}"${f.id===form.id?' aria-current="page"':''} title="${esc(f.name)}">${image(f.thumb||f.portrait,'','choice-avatar')}<span>${esc(formTitle(f))}</span></a>`).join('')}</nav><div id="cards"></div></section>${cardSupplements(form)}${mechanismGuide()}`;
+    <nav class="tabs form-tabs" aria-label="女神形态">${variants.map(f=>`<a href="${route('cards',season.id,f.id)}"${f.id===form.id?' aria-current="page"':''} title="${esc(f.name)}">${image(f.thumb||f.portrait,'','choice-avatar')}<span>${esc(formTitle(f))}</span></a>`).join('')}</nav><p class="touch-card-hint">点按牌面可查看大图和完整牌文。</p><div id="cards"></div></section>${cardSupplements(form)}${characterGuide(form)}${mechanismGuide()}`;
   }
   function renderCards() {
     activeCards=[];
@@ -222,21 +357,12 @@
     $('#cards').innerHTML=Object.entries(groups).filter(([,cards])=>cards.length).map(([kind,cards])=>
       `<section class="card-row${!query&&form.base==='26'&&kind==='extra'?' fortune-row':''}"><h3>${!query&&form.base==='26'&&kind==='extra'?'命运牌':kinds[kind]}</h3><div class="grid">${cards.join('')}</div></section>`
     ).join('') || '<p class="empty">没有找到符合条件的卡牌</p>';
-    for(const section of app.querySelectorAll('#mechanism, #card-supplements')) section.hidden=Boolean(query);
+    for(const section of app.querySelectorAll('#mechanism, #character-guide, #card-supplements')) section.hidden=Boolean(query);
     paintGrid();
   }
   function manual() {
     const m=form.manual;
     let rows=Array.isArray(m)?m:[m];
-    if(['01','02','03','04'].includes(form.base)){
-      const rec=season.id.startsWith('re-');
-      rows=[
-        ...rows.filter(row=>row?.text||row?.image),
-        {url:rec?'https://furuyoni.sekiseiro.com/re/rules/dl/saien_rulebook.pdf':'https://bakafire.main.jp/furuyoni/na/dl/furuyoni_rulebook.pdf',title:'基本套装规则书（官方 PDF）'},
-        {url:rec?'https://furuyoni.sekiseiro.com/re/rules/comprehensive-rule/':'https://bakafire.main.jp/furuyoni/na/dl/furuyoni_comprehensive_rule.pdf',title:'综合规则（官方）'}
-      ];
-      if(rec) rows.push({url:'https://furuyoni.sekiseiro.com/re/megami/',title:'再演女神介绍（官方）'});
-    }
     modal(`<article class="manual"><span class="eyebrow">女神说明书　/　${esc(season.label)}</span><h2>${esc(form.name)}</h2><p class="rules">${esc(form.trait)}</p>${rows.filter(Boolean).map(v=>typeof v==='string'?(v.startsWith('https://')?`<p><a href="${esc(v)}" target="_blank" rel="noopener">阅读完整规则</a></p>`:`<p class="rules">${esc(v)}</p>`):`${v.title&&!v.url?`<h3>${esc(v.title)}</h3>`:''}${v.text?`<p class="rules">${esc(v.text)}</p>`:''}${image(v.image,'说明书')}${v.url?`<p><a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.title||'阅读完整规则')}</a></p>`:''}`).join('')}</article>`);
   }
   function pairsOf(d) { return C.pairs(d.forms); }
@@ -348,7 +474,7 @@
     ).join('');
     const zoom=zoomControls();
     const imagePreview='<section class="deck-preview-box"><h3>卡组图片预览</h3><div id="deck-preview" aria-live="polite">选牌后显示卡组图片。</div></section>';
-    return `<div class="page-title"><span class="eyebrow">${esc(season.label)}</span><h1>组卡工坊</h1></div><div class="builder-layout"><aside class="panel"><h2>选择女神</h2><div class="tabs">${[2,3].map(n=>`<button data-mode="${n}" class="${d.mode===n?'active':''}">${n===2?'双':'三'}女神</button>`).join('')}</div>${choiceTable(d)}</aside><section class="panel deck-main"><div class="heading"><h2>构筑牌组</h2><div class="deck-toolbar"><span>${d.forms.length} / ${d.mode} 位女神</span>${group.some(id=>lookup(id)?.base==='11')?thallyaToggle():''}${group.length?zoom:''}</div></div>${group.length?`${duos.length>1?`<div class="tabs wrap">${duos.map((p,i)=>`<button data-pair="${i}" class="${i===pairIndex?'active':''}">${p.map(x=>esc(lookup(x).name)).join(' · ')}</button>`).join('')}</div>`:''}<div class="heading"><b id="deck-counts">${deckCounts(selected)}</b><div class="actions">${btn('清空本组','clear-pair')}<button type="button" data-act="export-deck" class="primary" ${exportable(d)&&!exportBusy?'':'disabled'}>导出卡组图片</button></div></div><p class="hint">点击选牌，按住右键查看大图。</p>${galleries}${imagePreview}`:'<p class="empty">请先选择女神</p>'}</section></div>
+    return `<div class="page-title"><span class="eyebrow">${esc(season.label)}</span><h1>组卡工坊</h1></div><div class="builder-layout"><aside class="panel"><h2>选择女神</h2><div class="tabs">${[2,3].map(n=>`<button data-mode="${n}" class="${d.mode===n?'active':''}">${n===2?'双':'三'}女神</button>`).join('')}</div>${choiceTable(d)}</aside><section class="panel deck-main"><div class="heading"><h2>构筑牌组</h2><div class="deck-toolbar"><span>${d.forms.length} / ${d.mode} 位女神</span>${group.some(id=>lookup(id)?.base==='11')?thallyaToggle():''}${group.length?zoom:''}</div></div>${group.length?`${duos.length>1?`<div class="tabs wrap">${duos.map((p,i)=>`<button data-pair="${i}" class="${i===pairIndex?'active':''}">${p.map(x=>esc(lookup(x).name)).join(' · ')}</button>`).join('')}</div>`:''}<div class="heading"><b id="deck-counts">${deckCounts(selected)}</b><div class="actions">${btn('清空本组','clear-pair')}<button type="button" data-act="export-deck" class="primary" ${exportable(d)&&!exportBusy?'':'disabled'}>导出卡组图片</button></div></div><p class="hint">点按选牌。触屏长按、鼠标按住右键可查看大图。</p>${galleries}${imagePreview}`:'<p class="empty">请先选择女神</p>'}</section></div>
     <section class="panel share"><div class="heading"><h2>保存与分享</h2></div><div class="actions"><input id="deckname" maxlength="50" placeholder="卡组名称（选填）" aria-label="卡组名称" value="${esc(d.name||'')}">${btn('保存卡组','save','primary')}${btn('生成分享码','share')}</div><div class="actions"><input id="code" placeholder="粘贴分享码" aria-label="分享码" spellcheck="false">${btn('导入卡组','import')}${btn('复制','copy')}</div><div id="saved"></div></section>`;
   }
   function saved() { try{return JSON.parse(localStorage.getItem('furuyoni.saved.v1')||'[]')}catch{return []} }
@@ -513,6 +639,13 @@
         app.querySelector('[data-act="thallya-language"]')?.focus({preventScroll:true});
         return;
       }
+      if(a==='character-guide') {
+        const guide=characterGuide(form).replace(' id="character-guide"','');
+        const mechanism=mechanismGuide().replace(' id="mechanism"','');
+        modal(`<article class="manual">${guide}${mechanism}${btn('返回牌库','close-tutorial','primary')}</article>`,form.name+' · 角色教程');
+        return;
+      }
+      if(a==='close-tutorial')return dlg.close();
       if(a==='manual')return manual();
       if(a==='edit-card'){
         window.FuruyoniTools.seed('diy',detailCard);

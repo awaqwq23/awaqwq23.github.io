@@ -115,3 +115,12 @@ header{background:#211d30;color:#fff;border-bottom:2px solid #ac7691}.header-inn
   .deck-page .builder-layout {grid-template-columns: minmax(0,1fr)}
   .deck-main .grid.compact {gap: 8px 4px}
 }
+
+.touch-card-hint {display:none}
+@media (max-width: 480px) {
+  main:not(.card-size-fixed) #cards .grid, main:not(.card-size-fixed) .deck-main .grid.compact {grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px}
+  .touch-card-hint {display:block;color:var(--quiet);font-size:.85rem;margin:0 0 .7rem}
+}
+@media (max-width: 360px) {
+  #nav {justify-content:space-between;gap:5px;font-size:.82rem}
+}

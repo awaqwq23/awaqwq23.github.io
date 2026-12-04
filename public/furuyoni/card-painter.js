@@ -17,9 +17,14 @@
   const footerLine=(c,owner)=>[c.author??(c.id?'':owner),c.footer??c.printedNumber??c.id].filter(Boolean).join('  ·  ');
   const serif='"Noto Serif SC","Source Han Serif SC","Songti SC",SimSun,serif';
   const sans='"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif';
-  const cardSerif='"Noto Serif SC Card",'+serif;
-  const cardKai='"Furuyoni Card Kai",KaiTi,STKaiti,serif';
+  const xingKai='"DF XingKai W5"';
+  const cardSerif=xingKai+',"Noto Serif SC Card",'+serif;
+  const cardKai=xingKai+',"Furuyoni Card Kai",KaiTi,STKaiti,serif';
   const cardFonts=Promise.allSettled([
+    new FontFace('DF XingKai W5',[
+      'DFXingKai SC2 W5','DFXingKaiSC2-W5','DFXingKai Std W5','DFXingKaiStd-W5',
+      'DFXingKai W5','DFXingKai-W5','DFXingKaiW5-GB','华康行楷体W5','華康行楷體W5'
+    ].map(name=>'local("'+name+'")').join(','),{weight:'100 900'}),
     new FontFace('Noto Serif SC Card','url(assets/fonts/card-serif-black.woff2)',{weight:'900'}),
     new FontFace('Furuyoni Card Kai','url(assets/fonts/card-kai.woff2)',{weight:'700'})
   ].map(font=>font.load().then(loaded=>document.fonts.add(loaded))));
@@ -150,6 +155,13 @@
     }
     return {family,mark,gearIcons,level,runs:await ruleRuns((!mark&&label?label+'\n':'')+faceRules(text))};
   }
+  // Keep both ends of the printed strip in proportion. Only its blank middle changes width.
+  function recoveryStrip(g,mark,x,y,width,height){
+    const ratio=height/99, left=120*ratio, right=24*ratio;
+    g.drawImage(mark,104,873,120,99,x,y,left,height);
+    g.drawImage(mark,224,873,471,99,x+left,y,width-left-right,height);
+    g.drawImage(mark,695,873,24,99,x+width-right,y,right,height);
+  }
   function drawRules(g,runs,x,top,width,height,maxSize,conditions=[],effects=[]){
     g.textAlign='left';g.textBaseline='top';
     const blocks=[{runs,maxSize},...effects.map(block=>({...block,maxSize})),
@@ -161,12 +173,22 @@
         block.size=block.maxSize*scale;
         g.font='700 '+block.size+'px '+cardKai;
         block.heading=block.mark&&block.family==='KiKou'?34*scale:0;
-        block.inset=block.mark&&block.family!=='KiKou'?(block.family==='Transform'?28:65):0;
-        const textWidth=width-block.inset;
-        block.lines=block.runs.length?wrapRules(g,block.runs,textWidth,block.size):[];
-        block.heights=block.lines.map(line=>Math.max(block.size*1.13,...line.map(part=>part.height||0)));
-        block.height=block.heights.reduce((sum,value)=>sum+value,0);
-        block.boxHeight=block.mark?Math.max((block.condition?62:54)*scale,block.heading+block.height+12*scale):block.height+(block.condition?8:0);
+        block.inset=block.mark&&block.family!=='KiKou'?(block.family==='Transform'?28:block.family==='KinKi'?54*width/563:65):0;
+        const strip=block.condition&&block.mark;
+        let stripHeight=99*scale;
+        for(;;){
+          if(strip) block.inset=Math.max(0,120*stripHeight/99-58+10);
+          const textWidth=Math.max(1,width-block.inset);
+          block.lines=block.runs.length?wrapRules(g,block.runs,textWidth,block.size):[];
+          block.heights=block.lines.map(line=>Math.max(block.size*1.13,...line.map(part=>part.height||0)));
+          block.height=block.heights.reduce((sum,value)=>sum+value,0);
+          block.boxHeight=block.mark?Math.max((strip?99:54)*scale,block.heading+block.height+12*scale):block.height+(block.condition?8:0);
+          if(!strip||block.boxHeight<=stripHeight||block.boxHeight>150) break;
+          stripHeight=block.boxHeight;
+        }
+        if(strip&&block.boxHeight>150) total=Infinity;
+        if(block.mark&&block.family==='KinKi')
+          block.boxHeight=Math.max(block.mark.height*width/563*scale,block.height+56*width/563*scale);
         total+=block.boxHeight;
       }
       if(total<=height) break;
@@ -183,14 +205,18 @@
       const end=y+boxHeight;
       const ink=g.fillStyle;
       if(mark){
-        if(condition) g.drawImage(mark,104,873,615,99,x-58,y,width+85,boxHeight);
+        if(condition) recoveryStrip(g,mark,x-58,y,width+85,boxHeight);
+        else if(family==='KinKi') g.drawImage(mark,x-10*width/563,y,582*width/563,boxHeight);
         else g.drawImage(mark,x,y,width,boxHeight);
         if(family==='KiKou'){
           gearIcons.forEach((icon,i)=>g.drawImage(icon,x+12+i*heading,y+3,heading,heading));
         }else if(family==='KinKi'){
           g.fillStyle='#fff4ea';
-          g.font='900 '+Math.max(20,Math.min(46,boxHeight*.62))+'px '+cardSerif;
-          g.fillText(level,x+17,y+4);
+          g.save();g.textAlign='center';g.textBaseline='middle';
+          g.font='900 '+30*width/563+'px '+cardSerif;
+          g.fillText('+'+level,x+28*width/563,y+boxHeight/2,42*width/563);
+          g.restore();
+          g.fillStyle='#fff4ea';
         }
         y+=heading+(boxHeight-heading-contentHeight)/2;
       }else if(condition){
@@ -207,7 +233,9 @@
             if(part.petals) g.drawImage(part.icon,0,17,part.icon.width,99,next,imageY,part.width,part.height);
             else g.drawImage(part.icon,next,imageY,part.width,part.height);
             if(part.reversed) g.restore();
-          }else g.fillText(part.text,next,y+(heights[i]-size*1.13)/2,part.width||width);
+          }else {
+            g.fillText(part.text,next,y+(heights[i]-size*1.13)/2,part.width||width);
+          }
           next+=part.width;
         }
         y+=heights[i];
@@ -254,12 +282,16 @@
       g.font='900 '+size+'px '+cardSerif;
       [...title].forEach((char,j)=>g.fillText(char,i?81:67,(i?339:120)+j*size));
     });
+    let rangeX=85;
     c.umbrella.forEach((state,i)=>{
       if(state.range){
         const icon=i?openTop:closeTop;
-        if(icon)g.drawImage(icon,i?237:85,13,50,52);
-        g.textAlign='left';g.font='900 54px '+cardSerif;
-        g.fillText(state.range,i?291:136,41,120);
+        if(icon)g.drawImage(icon,rangeX,13,50,52);
+        rangeX+=51;
+        g.textAlign='left';g.textBaseline='middle';g.font='900 54px '+cardSerif;
+        g.fillText(state.range,rangeX,41);
+        const metrics=g.measureText(state.range);
+        rangeX+=Math.max(metrics.width,metrics.actualBoundingBoxRight)+16;
       }
       g.textAlign='center';g.font='italic 900 70px '+cardSerif;
       state.damage.forEach((value,j)=>g.fillText(value,j?101:54,(i?919:737)+j*38,65));
@@ -310,9 +342,9 @@
       g.fillStyle='#211c30a8';g.fillRect(0,0,W,H);
     }
     g.fillStyle='#fff2fb';g.textAlign='center';g.textBaseline='middle';
-    g.font='800 62px '+serif;g.fillText(c.name,W/2,76,W-130);
+    g.font='800 62px '+cardSerif;g.fillText(c.name,W/2,76,W-130);
     g.font='700 24px '+sans;g.fillText('命运牌',W/2,173,W-180);
-    drawRules(g,runs,114,224,795,355,43);
+    drawRules(g,runs.map(run=>({...run,zone:false})),114,224,795,355,43);
     g.textAlign='center';g.textBaseline='middle';g.font='600 24px '+serif;
     g.fillText(footerLine(c,formName),W/2,624,W-170);
     return true;
@@ -334,7 +366,14 @@
       g.fillStyle='#292538';g.textAlign='center';g.textBaseline='middle';g.font='900 55px '+cardSerif;
       g.fillText(c.name,512,80,530);
     }
-    drawRules(g,[],51,230,922,427,36,[],rules.map(runs=>({family:'Transform',mark:frame,runs})));
+    let sectionY=230;
+    const sectionHeight=427/Math.max(1,rules.length);
+    rules.forEach(runs=>{
+      if(frame)g.drawImage(frame,51,sectionY,922,sectionHeight);
+      const textTop=sectionHeight*48/195+12;
+      drawRules(g,runs,79,sectionY+textTop,866,sectionHeight-textTop-14,36);
+      sectionY+=sectionHeight;
+    });
     g.textAlign='center';g.textBaseline='middle';g.font='600 21px '+serif;g.fillStyle='#fff4ec';
     g.fillText(footerLine(c,formName),512,700,880);
     return true;
