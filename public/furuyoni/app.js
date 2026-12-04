@@ -109,12 +109,13 @@
   let observer;
   const captionObserver=new ResizeObserver(entries=>{
     for(const {target} of entries) {
-      const name=target.querySelector('strong');
-      name.style.fontSize='';
-      const width=name.clientWidth;
-      if(width && name.scrollWidth>width) {
-        const size=parseFloat(getComputedStyle(name).fontSize);
-        name.style.fontSize=`${Math.floor(size*(width-1)/name.scrollWidth*10)/10}px`;
+      for(const label of target.children) {
+        label.style.fontSize='';
+        const width=label.clientWidth, textWidth=label.scrollWidth;
+        if(width && textWidth>width) {
+          const size=parseFloat(getComputedStyle(label).fontSize);
+          label.style.fontSize=`${Math.floor(size*(width-1)/textWidth*10)/10}px`;
+        }
       }
     }
   });
@@ -213,8 +214,8 @@
     const groups=goddessGroups(), roster=[...groups.values()].map(([original])=>original), variants=groups.get(form.base);
     return `<section class="hero">${art?`<img class="hero-art" src="${esc(art)}" alt="">`:''}<div class="orbit"></div><div class="hero-content"><p class="eyebrow"><i></i>女神牌谱　/　${esc(season.label)}</p><h1>${esc(form.name)}</h1><p class="hero-trait">${esc(form.trait || '女神卡牌')}</p><div class="actions">${btn('查看说明书','manual','light')}${btn('加入构筑','build-here','ghost')}</div></div></section>
     <section class="roster-box"><div class="heading"><h2>女神一览</h2><span>${roster.length} 位女神</span></div><div class="roster">${roster.map(f=>`<a class="roster-item ${f.base===form.base?'current':''}" href="${route('cards',season.id,f.id)}">${f.thumb||f.portrait?image(f.thumb||f.portrait,''):`<i>${esc(f.name.slice(0,1))}</i>`}<span>${esc(goddessName(f))}</span></a>`).join('')}</div></section>
-    <section><div class="heading"><h2>${esc(form.name)}的卡牌</h2><label class="search">⌕ <input id="query" value="${esc(query)}" placeholder="搜索本赛季牌名或效果" aria-label="搜索本赛季牌名或效果"></label></div>
-    <nav class="tabs form-tabs" aria-label="女神形态">${variants.map(f=>`<a href="${route('cards',season.id,f.id)}"${f.id===form.id?' aria-current="page"':''} title="${esc(f.name)}">${esc(formCode(f))} 将</a>`).join('')}</nav><div id="cards"></div></section>${mechanismGuide()}`;
+    <section><div class="heading"><h2>${esc(form.name)}的卡牌</h2><div class="card-tools"><label class="search">⌕ <input id="query" value="${esc(query)}" placeholder="搜索本赛季牌名或效果" aria-label="搜索本赛季牌名或效果"></label>${zoomControls()}</div></div>
+    <nav class="tabs form-tabs" aria-label="女神形态">${variants.map(f=>`<a href="${route('cards',season.id,f.id)}"${f.id===form.id?' aria-current="page"':''} title="${esc(f.name)}">${image(f.thumb||f.portrait,'','choice-avatar')}<span>${esc(formTitle(f))}</span></a>`).join('')}</nav><div id="cards"></div></section>${mechanismGuide()}`;
   }
   function renderCards() {
     activeCards=[];
@@ -275,20 +276,22 @@
     const count=kind=>activeCards.filter(({f,c})=>c.kind===kind&&selected.includes(C.cardKey(f.id,c.id))).length;
     return `通常牌 ${count('normal')}/7　王牌 ${count('special')}/3`;
   }
-  function applyDeckZoom() {
-    app.classList.toggle('deck-fixed',Boolean(cardZoom));
-    if(cardZoom) app.style.setProperty('--deck-card-width',`${cardZoom.base*cardZoom.percent/100}px`);
-    else app.style.removeProperty('--deck-card-width');
-    const input=$('#deck-zoom');
+  function zoomControls() {
+    return `<div class="card-zoom"><button type="button" data-zoom="-10" aria-label="缩小卡牌">−</button><label><input type="number" id="card-zoom" min="50" max="200" step="5" value="${cardZoom?.percent??100}" aria-label="卡牌比例">%</label><button type="button" data-zoom="10" aria-label="放大卡牌">+</button></div>`;
+  }
+  function applyCardZoom() {
+    app.classList.toggle('card-size-fixed',Boolean(cardZoom));
+    if(cardZoom) app.style.setProperty('--card-width',`${cardZoom.base*cardZoom.percent/100}px`);
+    else app.style.removeProperty('--card-width');
+    const input=$('#card-zoom');
     if(input) input.value=cardZoom?.percent??100;
   }
-  function setDeckZoom(value) {
-    const grid=$('.deck-main .grid');
-    if(!grid||!String(value).trim()||!Number.isFinite(Number(value))) return applyDeckZoom();
+  function setCardZoom(value) {
+    const base=cardZoom?.base??app.querySelector('.grid .card')?.getBoundingClientRect().width;
+    if(!base||!String(value).trim()||!Number.isFinite(Number(value))) return applyCardZoom();
     const percent=Math.min(200,Math.max(50,Math.round(Number(value))));
-    const gap=parseFloat(getComputedStyle(grid).columnGap);
-    cardZoom={base:cardZoom?.base??(grid.clientWidth-gap*6)/7,percent};
-    applyDeckZoom();
+    cardZoom={base,percent};
+    applyCardZoom();
   }
   function refreshDeckPreview() {
     clearTimeout(previewTimer);
@@ -350,7 +353,7 @@
         `<section class="deck-kind"><h4>${kinds[kind]}</h4><div class="grid compact">${cards.filter(c=>c.kind===kind).map(c=>addCard(f,c,selected.includes(C.cardKey(f.id,c.id)),true)).join('')}</div></section>`
       ).join('')}</section>`
     ).join('');
-    const zoom=`<div class="deck-zoom"><button type="button" data-zoom="-10" aria-label="缩小卡牌">−</button><label><input type="number" id="deck-zoom" min="50" max="200" step="5" value="${cardZoom?.percent??100}" aria-label="卡牌比例">%</label><button type="button" data-zoom="10" aria-label="放大卡牌">+</button></div>`;
+    const zoom=zoomControls();
     const imagePreview='<section class="deck-preview-box"><h3>卡组图片预览</h3><div id="deck-preview" aria-live="polite">选牌后显示卡组图片。</div></section>';
     return `<div class="page-title"><span class="eyebrow">${esc(season.label)}</span><h1>组卡工坊</h1></div><div class="builder-layout"><aside class="panel"><h2>选择女神</h2><div class="tabs">${[2,3].map(n=>`<button data-mode="${n}" class="${d.mode===n?'active':''}">${n===2?'双':'三'}女神</button>`).join('')}</div>${choiceTable(d)}</aside><section class="panel deck-main"><div class="heading"><h2>构筑牌组</h2><div class="deck-toolbar"><span>${d.forms.length} / ${d.mode} 位女神</span>${group.length?zoom:''}</div></div>${group.length?`${duos.length>1?`<div class="tabs wrap">${duos.map((p,i)=>`<button data-pair="${i}" class="${i===pairIndex?'active':''}">${p.map(x=>esc(lookup(x).name)).join(' · ')}</button>`).join('')}</div>`:''}<div class="heading"><b id="deck-counts">${deckCounts(selected)}</b><div class="actions">${btn('清空本组','clear-pair')}<button type="button" data-act="export-deck" class="primary" ${exportable(d)&&!exportBusy?'':'disabled'}>导出卡组图片</button></div></div><p class="hint">点击选牌，按住右键查看大图。</p>${galleries}${imagePreview}`:'<p class="empty">请先选择女神</p>'}</section></div>
     <section class="panel share"><div class="heading"><h2>保存与分享</h2></div><div class="actions"><input id="deckname" maxlength="50" placeholder="卡组名称（选填）" aria-label="卡组名称" value="${esc(d.name||'')}">${btn('保存卡组','save','primary')}${btn('生成分享码','share')}</div><div class="actions"><input id="code" placeholder="粘贴分享码" aria-label="分享码" spellcheck="false">${btn('导入卡组','import')}${btn('复制','copy')}</div><div id="saved"></div></section>`;
@@ -437,7 +440,7 @@
     if(season!==next||form!==nextForm){query='';pairIndex=0;}
     const lastPage=page;
     season=next;form=nextForm;page=Object.hasOwn(pages,parts[1])?parts[1]:'cards';
-    if(lastPage!=='decks'||page!=='decks') cardZoom=null;
+    if(lastPage!==page) cardZoom=null;
     if(page==='decks'&&lastPage!=='decks') CardPainter.preloadFrames?.();
     if(preview.open) preview.close();
     if(dlg.open) dlg.close();
@@ -446,7 +449,7 @@
     captionObserver.disconnect();
     app.classList.toggle('deck-page',page==='decks');
     app.innerHTML=banner()+(page==='cards'?library():page==='decks'?decks():page==='history'?history():'<div id="tool"></div>');
-    applyDeckZoom();
+    applyCardZoom();
     if(page==='cards') renderCards();
     if(page==='decks'){$('.choice-list').scrollTop=choiceScroll;showSaved();paintDeckGrid();}
     refreshDeckPreview();
@@ -460,10 +463,10 @@
   app.addEventListener('change',e=>{
     if(e.target.id==='season')go(page,e.target.value);
     if(e.target.id==='records'){historyFilter.value=e.target.value;render();}
-    if(e.target.id==='deck-zoom') setDeckZoom(e.target.value);
+    if(e.target.id==='card-zoom') setCardZoom(e.target.value);
   });
   app.addEventListener('keydown',e=>{
-    if(e.target.id==='deck-zoom'&&e.key==='Enter'){e.preventDefault();setDeckZoom(e.target.value);}
+    if(e.target.id==='card-zoom'&&e.key==='Enter'){e.preventDefault();setCardZoom(e.target.value);}
   });
   let held, consumedTouch;
   const cancelHold=()=>{clearTimeout(held?.timer);held=null;};
@@ -503,7 +506,7 @@
         dlg.close();go('diy');return;
       }
       if('form' in t.dataset){changeForm(t.dataset.form);return;}
-      if('zoom' in t.dataset){setDeckZoom((cardZoom?.percent??100)+Number(t.dataset.zoom));return;}
+      if('zoom' in t.dataset){setCardZoom((cardZoom?.percent??100)+Number(t.dataset.zoom));return;}
       if('pair' in t.dataset){pairIndex=+t.dataset.pair;render();return;}
       if('mode' in t.dataset){const d=getDraft();if(+t.dataset.mode<d.forms.length)return toast('请先取消第三位女神');d.mode=+t.dataset.mode;pairIndex=0;render();return;}
       if('open' in t.dataset)return importDeck(saved()[+t.dataset.open].code);

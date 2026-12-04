@@ -30,67 +30,98 @@
     let offset=0;
     for(const m of text.matchAll(inlineTerms)){
       const term=m[1]?.trim()||m[0];
-      const owner=!m[1]&&/[装气命]/.test(term)&&term.length===1&&/(?:对方|对手)(?:的)?$/.test(text.slice(0,m.index));
-      const key=owner?'对方'+term:term;
+      const owner=!m[1]&&/^[装气命]$/.test(term)&&/(我方|对方|对手)(?:的)?$/.exec(text.slice(offset,m.index));
+      const key=owner?(owner[1]==='我方'?'我方':'对方')+term:term;
       const path=key==='种子结晶'||key==='种子'?root+'common/seed.png':
         Object.hasOwn(glyphs,key)?inlineRoot+glyphs[key]+'.png':'';
       if(!path) continue;
-      if(m.index>offset) runs.push({text:text.slice(offset,m.index)});
+      const start=owner?m.index-owner[0].length:m.index;
+      const end=m.index+m[0].length;
+      if(start>offset) runs.push({text:text.slice(offset,start)});
       const icon=load(path);
-      runs.push({text:term,icon});
-      offset=m.index+m[0].length;
+      runs.push({text:owner?text.slice(start,end):term,icon,zone:!!glyphs[key]&&!/arrow/.test(glyphs[key])});
+      offset=end;
     }
     if(offset<text.length) runs.push({text:text.slice(offset)});
-    return Promise.all(runs.map(async part=>({text:part.text,icon:await part.icon})));
+    return Promise.all(runs.map(async part=>({...part,icon:await part.icon})));
   }
   function wrapRules(g,runs,width,size){
-    const lines=[[]], measures=new Map();
-    let line=lines[0], used=0;
-    function nextLine(){line=[];lines.push(line);used=0;}
-    function add(part,span){
-      if(used&&used+span>width) nextLine();
-      const last=line.at(-1);
-      if(!part.icon&&last&&!last.icon){last.text+=part.text;last.width+=span;}
-      else line.push({...part,width:span});
-      used+=span;
-    }
+    const paragraphs=[[]], measures=new Map();
     for(const part of runs){
       if(part.icon){
-        const ratio=part.icon.width/part.icon.height,height=Math.min(size*1.04,width/ratio);
-        add({...part,height},height*ratio+1);
+        const ratio=part.icon.width/part.icon.height;
+        const imageWidth=Math.min(width,part.zone?size*4:size*1.04*ratio);
+        paragraphs.at(-1).push({...part,width:imageWidth,height:imageWidth/ratio});
       }else{
         for(const char of part.text){
-          if(char==='\n'){nextLine();continue;}
+          if(char==='\n'){paragraphs.push([]);continue;}
           if(!measures.has(char)) measures.set(char,g.measureText(char).width);
-          add({text:char},measures.get(char));
+          paragraphs.at(-1).push({text:char,width:measures.get(char)});
         }
+      }
+    }
+    const closing=/^[，。、；：！？）》」』】〕〉”’,.!?;:%％]/;
+    const opening=/[（《「『【〔〈“‘(]$/;
+    const lines=[];
+    for(const tokens of paragraphs){
+      if(!tokens.length){lines.push([]);continue;}
+      const canReflow=tokens.filter(token=>token.icon||token.text.trim()).length>1;
+      const costs=Array(tokens.length+1).fill(Infinity), breaks=[];
+      costs[tokens.length]=0;
+      for(let start=tokens.length-1;start>=0;start--){
+        let used=0, visible=0, first, last;
+        for(let end=start;end<tokens.length;end++){
+          const token=tokens[end];
+          used+=token.width;
+          if(used>width&&end>start) break;
+          if(token.icon||token.text.trim()){
+            first??=token;
+            last=token;
+            visible+=token.zone?4:1;
+          }
+          // Prefer balanced lines; preserve explicit single-character paragraphs.
+          const singleton=canReflow&&visible===1;
+          const badStart=first&&!first.icon&&closing.test(first.text);
+          const badEnd=last&&!last.icon&&opening.test(last.text);
+          const ragged=(width-used)/width;
+          const cost=costs[end+1]+1+ragged*ragged*.2+
+            (singleton?100:0)+(badStart||badEnd?10000:0);
+          if(cost<costs[start]){costs[start]=cost;breaks[start]=end+1;}
+        }
+      }
+      for(let start=0;start<tokens.length;){
+        const end=breaks[start],line=[];
+        for(const token of tokens.slice(start,end)){
+          const last=line.at(-1);
+          if(!token.icon&&last&&!last.icon){last.text+=token.text;last.width+=token.width;}
+          else line.push({...token});
+        }
+        lines.push(line);start=end;
       }
     }
     return lines;
   }
   function drawRules(g,runs,x,top,width,height,maxSize){
     g.textAlign='left';g.textBaseline='top';
-    let size=maxSize,lines,leading;
-    for(;;size--){
+    let size=maxSize,lines,heights,total;
+    for(;;){
       g.font='700 '+size+'px '+sans;
-      lines=wrapRules(g,runs,width,size);leading=size*1.13;
-      if(lines.length*leading<=height) break;
-      if(size===8){
-        size=Math.min(8,height/lines.length/1.13);
-        g.font='700 '+size+'px '+sans;
-        lines=wrapRules(g,runs,width,size);
-        leading=Math.min(size*1.13,height/lines.length);
-        break;
-      }
+      lines=wrapRules(g,runs,width,size);
+      heights=lines.map(line=>Math.max(size*1.13,...line.map(part=>part.height||0)));
+      total=heights.reduce((sum,value)=>sum+value,0);
+      if(total<=height) break;
+      // Scale text and images together, then reflow inside the same rules box.
+      size=size>8?size-1:size*Math.min(.95,height/total);
     }
+    let y=top;
     lines.forEach((line,i)=>{
       let next=x;
-      const y=top+i*leading;
       for(const part of line){
-        if(part.icon) g.drawImage(part.icon,next,y+Math.max(0,(leading-part.height)/2),part.width-1,part.height);
-        else g.fillText(part.text,next,y,part.width||width);
+        if(part.icon) g.drawImage(part.icon,next,y+(heights[i]-part.height)/2,part.width,part.height);
+        else g.fillText(part.text,next,y+(heights[i]-size*1.13)/2,part.width||width);
         next+=part.width;
       }
+      y+=heights[i];
     });
   }
   const stamp=new WeakMap();
