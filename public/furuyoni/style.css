@@ -96,6 +96,11 @@ header{background:#211d30;color:#fff;border-bottom:2px solid #ac7691}.header-inn
 .fortune-row .grid {grid-template-columns: repeat(auto-fill,minmax(min(185px,45%),1fr))}
 .fortune-row .face {aspect-ratio: 1024/733}
 .mechanism-guide {margin-top: 28px}
+.card-recovery {border-top: 1px solid var(--line); padding-top: .65rem}
+.card-recovery dt {color: var(--wine); font-weight: 700}
+.card-recovery dd {margin: .15rem 0 .55rem}
+.recovery-fields label + label {margin-top: 12px}
+.recovery-fields textarea {min-height: 3.3rem}
 .mechanism-guide h3 {margin: 1.2rem 0 .4rem}
 .mechanism-guide li p {margin: .35rem 0 .9rem}
 .story-map {display: grid; grid-template-columns: repeat(auto-fit,minmax(122px,1fr)); gap: 8px 24px; padding-left: 1.6rem}

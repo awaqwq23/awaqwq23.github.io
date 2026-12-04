@@ -16,7 +16,20 @@
   const cardSizeFor=c=>c.type==='命运牌'?fortuneSize:cardSize;
   const serif='"Noto Serif SC","Source Han Serif SC","Songti SC",SimSun,serif';
   const sans='"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif';
-  const figures='"Arial Black",Arial,"Microsoft YaHei",sans-serif';
+  const cardSerif='"Noto Serif SC Card",'+serif;
+  const cardSans='"Noto Sans SC Card",'+sans;
+  const cardFonts=Promise.allSettled([
+    new FontFace('Noto Serif SC Card','url(assets/fonts/card-serif-black.woff2)',{weight:'900'}),
+    new FontFace('Noto Sans SC Card','url(assets/fonts/card-sans-bold.woff2)',{weight:'700'})
+  ].map(font=>font.load().then(loaded=>document.fonts.add(loaded))));
+  const canRecover=c=>(c.kind==='special'||c.kind==='extra'&&c.extraSpecial)&&!['任务牌','命运牌'].includes(c.type);
+  const recovery=c=>canRecover(c)?[['再起',c.recover],['即再起',c.immediateRecover]].filter(([,condition])=>condition?.trim()):[];
+  function faceRules(text='') {
+    return String(text??'').replace(/^[ \t]*[（(][^\r\n]*[）)][ \t]*(?:\r?\n|$)/gm,'')
+      .replace(/([。！？])[ \t]*[（(][^（）()\r\n]*[）)](?=[ \t]*$)/gm,'$1')
+      .replace(/^(【[^】\r\n]+】)[ \t]*(?=(?:(?:我方|对方)?[装气命]|间距|虚|距|灰尘|\/\*[^*\r\n]+\*\/)[ \t]*(?:[→↔←]|\/\*[→↔←]\*\/))/gm,'$1\n')
+      .trim();
+  }
   const inlineRoot='assets/digital/diy/inline-icons/';
   const glyphs={
     装:'s_aura',气:'s_flare',命:'s_life',虚:'dust',距:'distance',间距:'distance',
@@ -101,33 +114,52 @@
     }
     return lines;
   }
-  function drawRules(g,runs,x,top,width,height,maxSize){
+  function drawRules(g,runs,x,top,width,height,maxSize,conditions=[]){
     g.textAlign='left';g.textBaseline='top';
-    let size=maxSize,lines,heights,total;
+    const blocks=[{runs,maxSize},...conditions.map(runs=>({runs,maxSize:30,condition:true}))].filter(block=>block.runs.length);
+    const gap=8;
+    let scale=1;
     for(;;){
-      g.font='700 '+size+'px '+sans;
-      lines=wrapRules(g,runs,width,size);
-      heights=lines.map(line=>Math.max(size*1.13,...line.map(part=>part.height||0)));
-      total=heights.reduce((sum,value)=>sum+value,0);
+      let total=0;
+      for(const block of blocks){
+        block.size=block.maxSize*scale;
+        g.font='700 '+block.size+'px '+cardSans;
+        block.lines=wrapRules(g,block.runs,width,block.size);
+        block.heights=block.lines.map(line=>Math.max(block.size*1.13,...line.map(part=>part.height||0)));
+        block.height=block.heights.reduce((sum,value)=>sum+value,0);
+        total+=block.height+(block.condition?gap:0);
+      }
       if(total<=height) break;
-      // Scale text and images together, then reflow inside the same rules box.
-      size=size>8?size-1:size*Math.min(.95,height/total);
+      scale*=Math.min(.96,height/total);
     }
     let y=top;
-    lines.forEach((line,i)=>{
-      let next=x;
-      for(const part of line){
-        if(part.icon) g.drawImage(part.icon,next,y+(heights[i]-part.height)/2,part.width,part.height);
-        else g.fillText(part.text,next,y+(heights[i]-size*1.13)/2,part.width||width);
-        next+=part.width;
+    const conditionHeight=blocks.filter(block=>block.condition).reduce((sum,block)=>sum+block.height+gap,0);
+    let firstCondition=true;
+    for(const {lines,heights,size,condition} of blocks){
+      if(condition){
+        if(firstCondition){
+          y=top+height-conditionHeight;
+          g.fillRect(x,y,width,1.5);
+          firstCondition=false;
+        }
+        y+=gap;
       }
-      y+=heights[i];
-    });
+      g.font='700 '+size+'px '+cardSans;
+      lines.forEach((line,i)=>{
+        let next=x;
+        for(const part of line){
+          if(part.icon) g.drawImage(part.icon,next,y+(heights[i]-part.height)/2,part.width,part.height);
+          else g.fillText(part.text,next,y+(heights[i]-size*1.13)/2,part.width||width);
+          next+=part.width;
+        }
+        y+=heights[i];
+      });
+    }
   }
   const stamp=new WeakMap();
   const missionFrame=c=>root+'fixed_size_sp/plan_'+(/_w(?:_|$)/.test(c.id)?'2':'1')+'.png';
   async function drawMission(canvas,c,formName,resolution,token) {
-    const [frame,runs]=await Promise.all([load(missionFrame(c)),ruleRuns(c.text)]);
+    const [frame,runs]=await Promise.all([load(missionFrame(c)),ruleRuns(faceRules(c.text)),cardFonts]);
     if(stamp.get(canvas)!==token) return false;
     const {width:W,height:H}=cardSize;
     canvas.width=resolution;canvas.height=Math.round(H*resolution/W);
@@ -147,7 +179,7 @@
     return true;
   }
   async function drawFortune(canvas,c,formName,resolution,token) {
-    const [art,runs]=await Promise.all([load(c.art||c.image),ruleRuns(c.text)]);
+    const [art,runs]=await Promise.all([load(c.art||c.image),ruleRuns(faceRules(c.text)),cardFonts]);
     if(stamp.get(canvas)!==token) return false;
     const {width:W,height:H}=fortuneSize;
     if(resolution===733) resolution=W;
@@ -174,9 +206,10 @@
     const type=/攻击/.test(c.type)?'attack':/付与|附与|强化|付予/.test(c.type)?'enhance':'action';
     const special=c.kind==='special', extra=c.kind==='extra';
     const part=name=>load(root+name+'.png');
-    const [art,frame,corner,sub,runs]=await Promise.all([
+    const [art,frame,corner,sub,runs,conditions]=await Promise.all([
       load(c.art || c.image),part('common/'+type),special?part('common/flare'):extra?part('common/extend'):null,
-      /对应/.test(c.type)?part('sc/reaction_sc'):/全力/.test(c.type)?part('sc/throughout_sc'):null,ruleRuns(c.text)
+      /对应/.test(c.type)?part('sc/reaction_sc'):/全力/.test(c.type)?part('sc/throughout_sc'):null,
+      ruleRuns(faceRules(c.text)),Promise.all(recovery(c).map(([label,text])=>ruleRuns(label+'：'+faceRules(text)))),cardFonts
     ]);
     if(stamp.get(canvas)!==token)return false;
     if(requireImages&&(!art||!frame||(special||extra)&&!corner||/对应|全力/.test(c.type)&&!sub))
@@ -190,25 +223,31 @@
     if(corner)g.drawImage(corner,0,0,W,H);
     if(sub)g.drawImage(sub,0,0,W,H);
     g.textAlign='center';g.textBaseline='middle';g.fillStyle='#28202c';
-    const title=[...c.name],titleSize=Math.min(70,Math.floor(465/Math.max(1,title.length)));
-    g.font='800 '+titleSize+'px '+serif;
+    const title=[...c.name],titleSize=Math.min(64,Math.floor(465/Math.max(1,title.length)));
+    g.font='900 '+titleSize+'px '+cardSerif;
     g.strokeStyle=g.fillStyle;g.lineWidth=1.1;
     title.forEach((ch,i)=>{
       const y=105+i*titleSize;
       g.strokeText(ch,56,y);
       g.fillText(ch,56,y);
     });
-    function number(value,x,y,size) {
-      g.font='800 '+size+'px '+figures;g.lineJoin='round';g.strokeStyle='#fffaf2';g.lineWidth=6;g.fillStyle='#322335';
-      g.strokeText(String(value),x,y);g.fillText(String(value),x,y);
+    function number(value,x,y,size,width,style='') {
+      if(value==null||value==='') return;
+      g.font=(style==='damage'?'italic ':'')+'900 '+size+'px '+cardSerif;
+      g.fillStyle='#322335';
+      if(style==='range'){
+        g.lineJoin='round';g.strokeStyle='#fffaf2';g.lineWidth=5;
+        g.strokeText(String(value),x,y,width);
+      }
+      g.fillText(String(value),x,y,width);
     }
-    if(special)number(c.cost??'',685,37,54);
+    if(special)number(c.cost,685,37,64,72);
     const range=Array.isArray(c.range)?c.range.join('、'):c.range;
-    if(range){g.textAlign='left';number(range,106,41,40);g.textAlign='center';}
-    if(type==='attack'&&c.damage){const [a,l]=String(c.damage).split('/');number(a,61,903,53);number(l??'',121,952,53);}
-    if(type==='enhance'&&c.charge!=null)number(c.charge,86,895,53);
+    if(range){g.textAlign='left';number(range,106,41,60,288,'range');g.textAlign='center';}
+    if(type==='attack'&&c.damage){const [a,l]=String(c.damage).split('/');number(a,61,903,86,72,'damage');number(l,121,952,86,72,'damage');}
+    if(type==='enhance')number(c.charge,86,895,80,72);
     g.fillStyle='#30232e';
-    drawRules(g,runs,162,722,530,233,38);
+    drawRules(g,runs,162,722,530,233,34,conditions);
     g.textAlign='center';g.textBaseline='middle';g.font='600 22px '+serif;g.fillStyle='#49384b';
     g.fillText([formName,c.footer??c.id].filter(Boolean).join('  ·  '),390,988,592);
     return true;
@@ -317,5 +356,5 @@
     for(const frame of ['common/attack','common/action','common/enhance','common/flare','sc/reaction_sc','sc/throughout_sc'])
       load(root+frame+'.png');
   }
-  globalThis.CardPainter={draw,deckCanvas,deckImage,cardSizeFor,preloadFrames,missionFrame};
+  globalThis.CardPainter={draw,deckCanvas,deckImage,cardSizeFor,preloadFrames,missionFrame,canRecover,recovery};
 })();

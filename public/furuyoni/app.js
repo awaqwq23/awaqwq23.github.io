@@ -72,6 +72,7 @@
   function cardStats(c) {
     return [c.range && '距离 '+c.range, c.damage && '伤害 '+c.damage, c.cost!=='' && c.cost!=null && '消耗 '+c.cost, c.charge!=='' && c.charge!=null && '纳 '+c.charge].filter(Boolean).join('　');
   }
+  const cardRules = c => [c.text,...CardPainter.recovery(c).map(([label,condition])=>label+'：'+condition)].filter(Boolean).join('\n');
   function addCard(f,c,picked=false,compact=false) {
     const i=activeCards.push({f,c})-1;
     const caption=esc(c.name);
@@ -126,7 +127,7 @@
     for(const s of D.seasons) {
       const candidate=s.forms.flatMap(f=>f.cards).find(x=>sameLine(x,c));
       if(!candidate) continue;
-      const signature=[candidate.name,candidate.kind,candidate.type,cardStats(candidate),candidate.text].join('|');
+      const signature=[candidate.name,candidate.kind,candidate.type,cardStats(candidate),cardRules(candidate)].join('|');
       if(signature===prev) continue;
       prev=signature;
       list.push({s,c:candidate});
@@ -139,9 +140,10 @@
     const {f,c}=item, hist=page==='diy'?[]:cardHistory(c);
     const edit=page==='diy'?'':btn('用此牌制卡','edit-card','primary');
     const versions=hist.length?`<h3>版本记录</h3><ol class="timeline">${hist.map((e,j)=>
-      `<li><small>${esc(e.s.label)}</small><b>${esc(e.c.name)}</b><p>${esc([cardStats(e.c),e.c.text].filter(Boolean).join('\n'))}</p><button data-revision="${j}">用此版制卡</button></li>`
+      `<li><small>${esc(e.s.label)}</small><b>${esc(e.c.name)}</b><p>${esc([cardStats(e.c),cardRules(e.c)].filter(Boolean).join('\n'))}</p><button data-revision="${j}">用此版制卡</button></li>`
     ).join('')}</ol>`:'';
-    modal(`<div class="card-detail"><div class="enlarged"><canvas id="large-face" data-card-preview></canvas><details><summary>查看立绘</summary>${image(c.art||c.image,c.name)}${c.officialFace?.url?`<a target="_blank" rel="noopener" href="${esc(c.officialFace.url)}">查看该版原始牌面</a>`:''}</details></div><article><span class="eyebrow">${esc(c.author ?? f.name)}　/　${esc(kinds[c.kind])}</span><h2>${esc(c.name || '自定义卡牌')}</h2><p class="meta">${esc([c.type,cardStats(c)].filter(Boolean).join('　'))}</p><p class="rules">${esc(c.text)}</p>${edit}${versions}</article></div>`);
+    const recovery=CardPainter.recovery(c).map(([label,condition])=>`<dt>${label}</dt><dd class="rules">${esc(condition)}</dd>`).join('');
+    modal(`<div class="card-detail"><div class="enlarged"><canvas id="large-face" data-card-preview></canvas><details><summary>查看立绘</summary>${image(c.art||c.image,c.name)}${c.officialFace?.url?`<a target="_blank" rel="noopener" href="${esc(c.officialFace.url)}">查看该版原始牌面</a>`:''}</details></div><article><span class="eyebrow">${esc(c.author ?? f.name)}　/　${esc(kinds[c.kind])}</span><h2>${esc(c.name || '自定义卡牌')}</h2><p class="meta">${esc([c.type,cardStats(c)].filter(Boolean).join('　'))}</p><p class="rules">${esc(c.text)}</p>${recovery?`<dl class="card-recovery">${recovery}</dl>`:''}${edit}${versions}</article></div>`);
     CardPainter.draw($('#large-face'),c,c.author ?? f.name);
     registerPreview($('#large-face'),()=>item);
     detailCard=item;
@@ -221,7 +223,7 @@
     activeCards=[];
     const groups={normal:[],special:[],extra:[]}, seen=new Set();
     for(const f of query?season.forms:[form]) for(const c of f.cards) {
-      if(seen.has(c.id) || (query && ![c.name,c.originalName,c.text,f.name,c.type].join(' ').includes(query))) continue;
+      if(seen.has(c.id) || (query && ![c.name,c.originalName,cardRules(c),f.name,c.type].join(' ').includes(query))) continue;
       seen.add(c.id);
       groups[c.kind].push(addCard(f,c));
     }
