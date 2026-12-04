@@ -1432,17 +1432,19 @@ window.FuruyoniCharacterManuals = {
     ],
     "re:19_megumi_a1": [
       {
-        "title": "虚拟树（简体中文）",
-        "image": "assets/character-manuals/zh-rules/virtual-tree.png",
-        "url": "https://furuyoni.sekiseiro.com/re/rules/comprehensive-rule/append/#append-sec-17-6",
-        "author": "BakaFire Party / Sekiseiro（规则）；本站翻译重绘",
-        "edition": "再演综合规则 §17-6—17-9",
+        "title": "虚拟树的位置效果（Steam 版简体中文）",
+        "image": "assets/character-manuals/zh-rules/virtual-tree-steam-zh.png",
+        "url": "https://store.steampowered.com/app/3446770/",
+        "author": "《散樱乱武 ～绚烂竞演～》制作组（面板美术、简体中文文本）",
+        "edition": "Steam 版游戏原页 · 按游戏界面布局合成",
         "language": "zh-Hans",
-        "replacesSupplement": "虚拟树"
+        "replacesSupplement": "虚拟树",
+        "translationTitle": "展开阅读各位置的简中效果",
+        "translation": "2-1　【散华时】进行『攻击距离3-6，伤害3/1』的攻击。\n2-2　【散华时】进行『攻击距离0-3，伤害1/1』的攻击，虚→距（1）。\n3-1　【开花中】我方的回合内，首次对对方命造成了伤害时，执行至多1次基本动作《装附》或《聚气》。\n3-2　【散华时】公开1张眼前构筑中未选择的，非《全力》且非《付与》的我方的王牌，并使用之。若所使用的该牌将要发生区域移动，则代替为将其移除。\n3-3　【开花中】我方的回合内，首次对对方装造成了伤害时，执行至多1次基本动作《脱离》或《后退》。"
       },
       {
-        "title": "虚拟树的建立与位置效果（追加规则§17-6、17-8）",
-        "text": "「连接虚拟树与散樱代」首次结算时建立虚拟树。每个位置至多放1枚种子；1连接2-1与2-2，2-1连接3-1与3-2，2-2连接3-2与3-3。开花中效果在该位置有种子时持续有效，散华时效果在种子移离时结算。2-1散华：攻击3—6、3/1；2-2散华：攻击0—3、1/1，再虚→距（1）。3-1开花中：自己回合首次造成命伤时，可装附或聚气1次；3-3开花中：自己回合首次造成装伤时，可离脱或后退1次。3-2散华：公开并使用1张眼前构筑未选的、既非全力也非付与的自己王牌，该牌之后移动区域时改为移除。",
+        "title": "虚拟树的建立与连接（追加规则 §17-6、§17-8）",
+        "text": "寄宿希「虚拟树」的玩家首次结算「将虚拟树接入散樱代」时，建立自己的虚拟树。每处最多放 1 个种子结晶。位置 1 本身没有效果，连接 2-1 和 2-2。2-1 连接 3-1 和 3-2，2-2 连接 3-2 和 3-3。种子留在位置上时，【开花中】持续生效。种子离开该位置时，结算【散华时】。",
         "url": "https://furuyoni.sekiseiro.com/re/rules/comprehensive-rule/append/#append-sec-17-6",
         "edition": "再演S1-2新增形态 · 官方综合规则追加规则2026-11-11版 · 简中短译"
       }
