@@ -3,7 +3,7 @@
   const D = window.FURUYONI, C = window.SakuraDecks;
   const $ = s => document.querySelector(s), app = $('#app'), dlg = $('#viewer');
   const esc = v => String(v ?? '').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
-  const pages = {cards:'女神牌库', decks:'组卡工坊', history:'赛季沿革', diy:'自定义卡牌'};
+  const pages = {cards:'女神牌库', decks:'组卡工坊', guides:'攻略', history:'赛季沿革', diy:'自定义卡牌'};
   const kinds = {normal:'通常牌',special:'王牌',extra:'追加牌'};
   const editions=[...(D?.seasons||[])].reverse(), updates=[...(D?.updates||[])].reverse();
   for(const edition of editions) {
@@ -334,16 +334,71 @@
   function communityNotes(owner) {
     const note=window.FURUYONI_NOTES?.[owner.base];
     if(!note) return '';
-    const variant=note.variants?.[owner.id];
     const storyPage=owner.base==='26'?'text_story_origin'+owner.id.slice(-1):'text_story';
     const story='https://main-bakafire.ssl-lolipop.jp/furuyoni/na/images/chara/'+owner.base+'/'+storyPage+'.png';
-    const sources=[[story,'官方人物小传']];
-    if(note.video) sources.push(['https://www.bilibili.com/video/'+note.video+'/','新幕玩家攻略 · '+note.videoYear]);
-    if(note.extraSource) sources.push([note.extraSource,note.sourceLabel||'玩家攻略 · 新幕']);
     return `<section id="community-notes" class="panel community-notes"><h2>角色备注</h2>
-      <p class="meta">玩家简称　${esc(note.alias)}</p>
-      <p>${esc(note.play)}</p>${variant?`<p><strong>${esc(formTitle(owner))}</strong>　${esc(variant)}</p>`:''}
-      <p>${esc(note.lore)}</p><p class="note-sources">${sources.map(([url,label])=>`<a href="${esc(url)}" target="_blank" rel="noopener">${esc(label)}</a>`).join(' · ')}</p></section>`;
+      <p class="meta">玩家简称　${esc(note.alias)}</p><p>${esc(note.lore)}</p>${note.aside&&(owner.base!=='06'||owner.cards.some(c=>c.name==='明灭如灯'))?`<p>${esc(note.aside)}</p>`: ''}
+      <p class="note-sources"><a href="${story}" target="_blank" rel="noopener">官方人物小传</a> · <a href="${route('guides',season.id,owner.id)}">${esc(goddessName(owner))}的角色攻略</a></p></section>`;
+  }
+  function guideSources(rows) {
+    const current=[], archive=[];
+    for(const row of rows) {
+      const applies=season.id.startsWith('re-')
+        ? row.edition.includes('再演')&&!/再演 S1(?!-2)/.test(row.edition)
+        : season.id==='na-s10-2'?/新幕 S10-2/.test(row.edition):/新幕 S10(?![-\d])/.test(row.edition);
+      (applies?current:archive).push(row);
+    }
+    const year=row=>Number(row.edition.match(/20\d{2}/)?.[0]||0);
+    archive.sort((a,b)=>year(b)-year(a));
+    const list=entries=>`<ul class="guide-sources">${entries.map(r=>`<li><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a><small>${esc(r.author)} · ${esc(r.edition)}</small><p>${esc(r.summary)}</p></li>`).join('')}</ul>`;
+    return (current.length?list(current):'')+(archive.length?`<details class="guide-archive"${current.length?'':' open'}><summary>其他赛季和历史参考（${archive.length}）</summary>${list(archive)}</details>`:'');
+  }
+  function strategyGuides(selected) {
+    const src=window.FuruyoniGuideSources, reviews=window.FuruyoniCardReviews;
+    if(!src) return '<p class="panel">攻略来源未加载，请刷新重试。</p>';
+    const chooser=`<label class="guide-picker">选择女神与形态 <select id="guide-form"><option value="">攻略目录</option>${[...goddessGroups().values()].map(forms=>`<optgroup label="${esc(goddessName(forms[0]))}">${options(forms,selected?.id)}</optgroup>`).join('')}</select></label>`;
+    const jumps=(id,items)=>`<nav class="guide-jumps" aria-label="攻略页内目录">${items.map(([key,title])=>`<a href="${route('guides',season.id,id)}/${key}">${title}</a>`).join('')}</nav>`;
+    if(!selected) {
+      const roster=[...goddessGroups().values()].map(([f])=>`<a class="roster-item" href="${route('guides',season.id,f.id)}">${image(f.thumb||f.portrait,'')}<span>${esc(goddessName(f))}</span></a>`).join('');
+      const legacy=window.FuruyoniGuideDecks.legacySources;
+      const legacyPanel=season.id==='re-s1-2'&&legacy.length?`<details class="panel"><summary>再演 S1 · 当前未收录形态的投稿</summary><ul>${legacy.map(d=>`<li><a href="${esc(d.sourceDataUrl)}" target="_blank" rel="noopener">${esc(d.label)}</a> · ${esc(d.author)} · ${esc(d.date)}<p>${esc(d.reason)}。<a href="${esc(d.sourceUrl)}" target="_blank" rel="noopener">查看原选牌</a></p></li>`).join('')}</ul></details>`:'';
+      const sharedHistory=Object.entries(D.lines).filter(([id])=>id.startsWith('00_')).flatMap(([,rows])=>rows);
+      return `<article class="strategy-page"><div class="heading"><h1>攻略</h1>${chooser}</div>
+        ${jumps('index',[['roster','选女神'],['examples','看牌表'],['general','通用攻略'],['books','完整文集']])}
+        <section id="guide-roster" class="roster-box"><h2>按女神查攻略</h2><div class="roster">${roster}</div></section>
+        <section id="guide-examples" class="panel"><h2>有完整牌表的社区构筑</h2><ul class="guide-examples">
+          <li><a href="${route('guides','na-s10-2','10_kururu_a2')}/builds">铳／友 · 双柱牌表</a><small>answer · 新幕 S10-2</small></li>
+          <li><a href="${route('guides','re-s1-2','11_thallya_a1')}/builds">书／新／橇 · 3Pick</a><small>あかさき · 再演 S1 原文，S1-2 牌表适配</small></li>
+          <li><a href="${route('guides','re-s1-2','04_tokoyo_a1')}/builds">伞／笛 · 双柱牌表</a><small>Adrian · 再演 S1 投稿，S1-2 牌表适配</small></li></ul></section>
+        ${legacyPanel}<section id="guide-general" class="panel"><h2>通用攻略</h2>${guideSources(src.general)}</section>
+        <section id="guide-books" class="panel"><h2>完整文集与系列</h2>${guideSources(src.collections)}</section>
+        ${reviews?`<details class="panel"><summary>起源共通牌 · 历史版本简评</summary><dl class="guide-cards">${sharedHistory.map(({c,label})=>`<div><dt>${esc(c.name)} · ${esc(label)}</dt><dd>${esc(reviews.get(c))}</dd></div>`).join('')}</dl></details>`:''}
+        <section class="panel"><h2>来源与致谢</h2><p>感谢以上作者公开分享攻略、牌表与对战经验。点击标题可阅读原作，各篇沿用作者写作时的赛季。标有“站内原创”的牌评和构筑由本站编写。</p></section></article>`;
+    }
+    const note=window.FURUYONI_NOTES[selected.base];
+    const raikaku=season.id==='re-s1-2'&&['01_yurina_a2','03_himika_o'].includes(selected.id)
+      ? '<aside><h3>比赛中的心／铳</h3><p>再演 S1 第二回天音杯雷阁王座战，多组上位阵容带了摇波（心）和绯弥香（铳），冠军也用了这对搭档。当时《问答》能拉开距离，正好接上铳的射程。S1-2 缩短了《问答》的射程，并把反冲燃烧换回麦林加农炮。</p><a href="https://blog.sekiseiro.com/posts/2026110601" target="_blank" rel="noopener">碩星楼 · 再演 S1-2 官方更新说明</a></aside>':'';
+    activeCards=[];
+    const cardButton=(owner,card)=>{
+      const i=activeCards.push({f:owner,c:card})-1;
+      return `<button type="button" class="guide-card-name" data-card="${i}" title="查看牌面">${esc(card.name)}</button>`;
+    };
+    const reviewGroups=!reviews?'<p>牌评资料未加载，请刷新重试。</p>':Object.entries(kinds).map(([kind,label])=>{
+      const cards=selected.cards.filter(c=>c.kind===kind);
+      if(!cards.length) return '';
+      return `<h3>${label}</h3><dl class="guide-cards">${cards.map(c=>{
+        const versions=(D.lines[c.lineage]||[]).filter(r=>r.c.id!==c.id);
+        const history=versions.length?`<details><summary>相关版本或同牌位替换牌</summary><ul>${versions.map(r=>`<li><strong>${esc(r.label)} · ${esc(r.c.name)}</strong>　${esc(reviews.get(r.c))}</li>`).join('')}</ul></details>`:'';
+        return `<div><dt>${cardButton(selected,c)}</dt><dd>${esc(reviews.get(c))}${history}</dd></div>`;
+      }).join('')}</dl>`;
+    }).join('');
+    return `<article class="strategy-page" data-guide-form="${esc(selected.id)}"><a href="${route('guides')}">‹ 攻略目录</a>
+      <div class="heading"><h1>${esc(selected.name)}攻略</h1>${chooser}</div>
+      ${jumps(selected.id,[['assessment','女神评测'],['builds','构筑牌表'],['reviews','逐卡简评'],['reading','延伸阅读']])}
+      <section id="guide-assessment" class="panel"><h2>女神评测</h2><p class="meta">站内评测</p><p>${esc(note.play)}</p>${note.variants?.[selected.id]?`<p><strong>${esc(formTitle(selected))}</strong>　${esc(note.variants[selected.id])}</p>`:''}<a href="${route('cards',season.id,selected.id)}">查看角色教程与牌面</a></section>
+      <section id="guide-builds" class="panel"><h2>2Pick 与 3Pick 构筑</h2>${raikaku}${window.FuruyoniGuideDecks.render(season,selected,cardButton)}</section>
+      <section id="guide-reviews" class="panel"><div class="heading"><h2>逐卡简评</h2>${selected.base==='11'?thallyaToggle():''}</div><p class="meta">${esc(reviews?.label||'站内原创简评')} · ${esc(season.label)}</p>${reviewGroups}</section>
+      <section id="guide-reading" class="panel"><h2>延伸阅读与致谢</h2>${guideSources(src.byBase[selected.base]||[])}</section></article>`;
   }
   function mechanismGuide(){
     const scoped=scopedGuide(form);
@@ -355,7 +410,7 @@
   function library() {
     const art = form.portrait || form.cards.find(c=>c.art)?.art || '';
     const groups=goddessGroups(), roster=[...groups.values()].map(([original])=>original), variants=groups.get(form.base);
-    return `<section class="hero">${art?`<img class="hero-art" src="${esc(art)}" alt="">`:''}<div class="orbit"></div><div class="hero-content"><p class="eyebrow"><i></i>女神牌谱　/　${esc(season.label)}</p><h1>${esc(form.name)}</h1><p class="hero-trait">${esc(form.trait || '女神卡牌')}</p><div class="actions">${btn('角色教程','character-guide','light')}${btn('查看说明书','manual','ghost')}${btn('加入构筑','build-here','ghost')}</div></div></section>
+    return `<section class="hero">${art?`<img class="hero-art" src="${esc(art)}" alt="">`:''}<div class="orbit"></div><div class="hero-content"><p class="eyebrow"><i></i>女神牌谱　/　${esc(season.label)}</p><h1>${esc(form.name)}</h1><p class="hero-trait">${esc(form.trait || '女神卡牌')}</p><div class="actions">${btn('角色教程','character-guide','light')}<a class="ghost guide-hero-link" href="${route('guides',season.id,form.id)}">角色攻略</a>${btn('查看说明书','manual','ghost')}${btn('加入构筑','build-here','ghost')}</div></div></section>
     <section class="roster-box"><div class="heading"><h2>女神一览</h2><span>${roster.length} 位女神</span></div><div class="roster">${roster.map(f=>`<a class="roster-item ${f.base===form.base?'current':''}" href="${route('cards',season.id,f.id)}">${f.thumb||f.portrait?image(f.thumb||f.portrait,''):`<i>${esc(f.name.slice(0,1))}</i>`}<span>${esc(goddessName(f))}</span></a>`).join('')}</div></section>
     <section><div class="heading"><h2>${esc(form.name)}的卡牌</h2><div class="card-tools">${form.base==='11'?thallyaToggle():''}<label class="search">⌕ <input id="query" value="${esc(query)}" placeholder="搜索本赛季牌名或效果" aria-label="搜索本赛季牌名或效果"></label>${zoomControls()}</div></div>
     <nav class="tabs form-tabs" aria-label="女神形态">${variants.map(f=>`<a href="${route('cards',season.id,f.id)}"${f.id===form.id?' aria-current="page"':''} title="${esc(f.name)}">${image(f.thumb||f.portrait,'','choice-avatar')}<span>${esc(formTitle(f))}</span></a>`).join('')}</nav><p class="touch-card-hint">点按牌面可查看大图和完整牌文。</p><div id="cards"></div></section>${cardSupplements(form)}${characterGuide(form)}${mechanismGuide()}${communityNotes(form)}`;
@@ -581,7 +636,7 @@
     document.title=pages[page]+' · '+season.label+' · 散樱乱武';
     captionObserver.disconnect();
     app.classList.toggle('deck-page',page==='decks');
-    app.innerHTML=banner()+(page==='cards'?library():page==='decks'?decks():page==='history'?history():'<div id="tool"></div>');
+    app.innerHTML=banner()+(page==='cards'?library():page==='decks'?decks():page==='history'?history():page==='guides'?strategyGuides(next.forms.find(f=>f.id===parts[2])):'<div id="tool"></div>');
     applyCardZoom();
     if(page==='cards') renderCards();
     if(page==='decks'){$('.choice-list').scrollTop=choiceScroll;showSaved();paintDeckGrid();}
@@ -594,7 +649,12 @@
     if(e.target.id==='deckname'){getDraft().name=e.target.value;refreshDeckPreview();}
   });
   app.addEventListener('change',e=>{
-    if(e.target.id==='season')go(page,e.target.value);
+    if(e.target.id==='season') {
+      const next=editions.find(s=>s.id===e.target.value);
+      const guideForm=page==='guides'&&$('#guide-form')?.value&&next.forms.find(f=>f.id===form.id);
+      go(page,next.id,guideForm?.id||'');
+    }
+    if(e.target.id==='guide-form')go('guides',season.id,e.target.value);
     if(e.target.id==='records'){historyFilter.value=e.target.value;render();}
     if(e.target.id==='card-zoom') setCardZoom(e.target.value);
   });
@@ -700,10 +760,20 @@
     } catch(err){toast(err.message);}
   });
   if(!D?.seasons?.length){app.textContent='牌库数据加载失败';return;}
+  function scrollToGuideSection() {
+    if(page!=='guides') return false;
+    const section=document.getElementById('guide-'+location.hash.split('/')[4]);
+    if(!section || !section.matches('.strategy-page > section')) return false;
+    section.scrollIntoView();
+    return true;
+  }
   window.addEventListener('hashchange',()=>{
+    const guideRoute=app.querySelector('[data-guide-form]')?.dataset.guideForm;
+    if(guideRoute && location.hash.startsWith(route('guides',season.id,guideRoute)+'/') && scrollToGuideSection()) return;
     const previous={season,page,scroll:window.scrollY};
     render();
-    window.scrollTo({top:page===previous.page&&season===previous.season?previous.scroll:0,behavior:'instant'});
+    if(!scrollToGuideSection()) window.scrollTo({top:page===previous.page&&season===previous.season&&page!=='guides'?previous.scroll:0,behavior:'instant'});
   });
   render();
+  scrollToGuideSection();
 })();

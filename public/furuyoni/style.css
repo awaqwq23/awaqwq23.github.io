@@ -128,3 +128,39 @@ header{background:#211d30;color:#fff;border-bottom:2px solid #ac7691}.header-inn
 .community-notes {margin-top: 20px}
 .community-notes p {max-width: 68ch; margin: .55rem 0; line-height: 1.7}
 .community-notes .note-sources {font-size: .85rem; margin-top: .85rem}
+
+.strategy-page {margin-block:1.5rem 3rem}
+.strategy-page h1 {font-size:clamp(1.6rem,3.6vw,3rem);line-height:1.2;margin:.5rem 0}
+.strategy-page .heading {flex-wrap:wrap;gap:.75rem}
+.strategy-page h2,.strategy-page h3 {margin-block:.4em .65em}
+.strategy-page .panel {margin-top:1rem}
+.strategy-page .panel p,.strategy-page dd,.strategy-page li {line-height:1.65}
+.strategy-page .roster-box {margin-top:1rem}
+.guide-picker {display:flex;align-items:center;flex-wrap:wrap;gap:.45rem}
+.guide-picker select {max-width:100%}
+.guide-sources,.guide-cards {padding:0;margin:0}
+.guide-sources {list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:1rem 2rem}
+.guide-sources small {display:block;color:#605464}
+.guide-sources a,.guide-cards dt {font-weight:700}
+.guide-sources p {margin:.2rem 0 0}
+.guide-cards>div {padding:.65rem 0;border-top:1px solid #ded5da}
+.guide-cards dd {margin:0}
+.strategy-page summary {cursor:pointer;padding-block:.35rem}
+.strategy-page ul,.strategy-page ol {overflow-wrap:anywhere}
+@media(max-width:500px) {#nav {justify-content:space-between;gap:4px;font-size:.82rem;min-height:44px} .strategy-page .heading {align-items:flex-start}}
+.guide-hero-link {display:inline-flex;align-items:center;text-decoration:none;border-radius:var(--radius,6px)}
+@media(max-width:500px) {.actions .guide-hero-link {padding:.4rem .6rem;font-size:.82rem}}
+.guide-examples {display:flex;flex-wrap:wrap;gap:.7rem 2rem;list-style:none;padding:0}
+.guide-examples small {display:block;color:#605464}
+.guide-archive {margin-top:1rem}
+.guide-decks>.guide-deck,.guide-decks>aside {padding:.8rem 0;border-top:1px solid #ded5da}
+.guide-decks details {margin:.4rem 0;padding:.35rem .65rem;background:#faf6f7;border-radius:5px}
+.guide-decks details p {margin:.4rem 0}
+.guide-decks code {overflow-wrap:anywhere;user-select:all}
+.guide-decks ol {padding-inline-start:1.6rem}
+.guide-deck h4 {margin:.3rem 0}
+.guide-jumps {display:flex;flex-wrap:wrap;gap:.45rem 1.2rem;padding:.25rem 0 .65rem}
+.strategy-page section[id] {scroll-margin-top:5.5rem}
+.guide-jumps {height:auto;overflow:visible}
+.guide-jumps a {color:#633c59;text-decoration:underline;text-underline-offset:.22em}
+.guide-card-name {font:inherit;color:#633c59;text-decoration:underline;text-underline-offset:.2em;padding:.15rem 0;border:0;background:none}
