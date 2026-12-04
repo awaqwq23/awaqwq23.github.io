@@ -15,19 +15,18 @@
   const fortuneSize=Object.freeze({width:1024,height:733});
   const cardSizeFor=c=>['命运牌','变形牌'].includes(c.type)?fortuneSize:cardSize;
   const footerLine=(c,owner)=>[c.author??(c.id?'':owner),c.footer??c.printedNumber??c.id].filter(Boolean).join('  ·  ');
-  const serif='"Noto Serif SC","Source Han Serif SC","Songti SC",SimSun,serif';
-  const sans='"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif';
-  const xingKai='"DF XingKai W5"';
-  const cardSerif=xingKai+',"Noto Serif SC Card",'+serif;
-  const cardKai=xingKai+',"Furuyoni Card Kai",KaiTi,STKaiti,serif';
-  const cardFonts=Promise.allSettled([
-    new FontFace('DF XingKai W5',[
-      'DFXingKai SC2 W5','DFXingKaiSC2-W5','DFXingKai Std W5','DFXingKaiStd-W5',
-      'DFXingKai W5','DFXingKai-W5','DFXingKaiW5-GB','华康行楷体W5','華康行楷體W5'
-    ].map(name=>'local("'+name+'")').join(','),{weight:'100 900'}),
-    new FontFace('Noto Serif SC Card','url(assets/fonts/card-serif-black.woff2)',{weight:'900'}),
-    new FontFace('Furuyoni Card Kai','url(assets/fonts/card-kai.woff2)',{weight:'700'})
-  ].map(font=>font.load().then(loaded=>document.fonts.add(loaded))));
+  const localCardFonts = {
+    'DF XingKai W5': ['DFXingKai SC2 W5','DFXingKaiSC2-W5','DFXingKai Std W5','DFXingKaiStd-W5',
+      'DFXingKai W5','DFXingKai-W5','DFXingKaiW5-GB','华康行楷体W5','華康行楷體W5'],
+    'DF KaiShu W5': ['DFKaiShu SC24 W5','DFKaiShuSC24-W5','DFKaiShu Std W5','DFKaiShu W5','华康楷书体 Std W5','华康楷书体W5','華康楷書體W5'],
+    'DF Kai W5': ['DFKaiW5-GB','DFKaiW5-A','DFKaiW5','DFPKaiW5-GB','DFKai GB Std W5','华康楷体W5','華康楷體W5'],
+    'DF System Kai': ['DFKai-SB','標楷體']
+  };
+  const cardFont=Object.keys(localCardFonts).map(name=>'"'+name+'"').join(',');
+  const cardFonts=Promise.allSettled(Object.entries(localCardFonts).map(([family,names])=>{
+    const font=new FontFace(family,names.map(name=>'local("'+name+'")').join(','),{weight:'100 900'});
+    return font.load().then(loaded=>document.fonts.add(loaded));
+  }));
   const canRecover=c=>(c.kind==='special'||c.kind==='extra'&&c.extraSpecial)&&!['任务牌','命运牌','变形牌','改装零件'].includes(c.type);
   const recovery=c=>canRecover(c)?[['再起',c.recover],['即再起',c.immediateRecover]].filter(([,condition])=>condition?.trim()):[];
   function faceRules(text='') {
@@ -171,7 +170,7 @@
       let total=0;
       for(const block of blocks){
         block.size=block.maxSize*scale;
-        g.font='700 '+block.size+'px '+cardKai;
+        g.font='700 '+block.size+'px '+cardFont;
         block.heading=block.mark&&block.family==='KiKou'?34*scale:0;
         block.inset=block.mark&&block.family!=='KiKou'?(block.family==='Transform'?28:block.family==='KinKi'?54*width/563:65):0;
         const strip=block.condition&&block.mark;
@@ -213,7 +212,7 @@
         }else if(family==='KinKi'){
           g.fillStyle='#fff4ea';
           g.save();g.textAlign='center';g.textBaseline='middle';
-          g.font='900 '+30*width/563+'px '+cardSerif;
+          g.font='900 '+30*width/563+'px '+cardFont;
           g.fillText('+'+level,x+28*width/563,y+boxHeight/2,42*width/563);
           g.restore();
           g.fillStyle='#fff4ea';
@@ -223,7 +222,7 @@
         g.fillRect(x,y,width,1.5);
         y+=8;
       }
-      g.font='700 '+size+'px '+cardKai;
+      g.font='700 '+size+'px '+cardFont;
       lines.forEach((line,i)=>{
         let next=x+(mark?inset:0);
         for(const part of line){
@@ -256,10 +255,10 @@
     g.fillStyle='#222537';g.fillRect(0,0,733,1024);
     if(frame)g.drawImage(frame,0,0,733,1024);
     g.fillStyle='#fff5fa';
-    g.textAlign='center';g.textBaseline='middle';g.font='900 41px '+cardSerif;
+    g.textAlign='center';g.textBaseline='middle';g.font='900 41px '+cardFont;
     g.fillText(c.name,366.5,70,500);
     runs.forEach((row,i)=>drawRules(g,row,203,156+i*211,474,103,34));
-    g.textAlign='center';g.textBaseline='middle';g.font='600 20px '+serif;
+    g.textAlign='center';g.textBaseline='middle';g.font='600 20px '+cardFont;
     g.fillText(footerLine(c,formName),366.5,998,595);
     return true;
   }
@@ -279,7 +278,7 @@
     g.textAlign='center';g.textBaseline='middle';g.fillStyle='#28202c';
     c.name.split(/\s*\/\s*/).forEach((title,i)=>{
       const size=Math.min(57,Math.floor(208/Math.max(1,[...title].length)));
-      g.font='900 '+size+'px '+cardSerif;
+      g.font='900 '+size+'px '+cardFont;
       [...title].forEach((char,j)=>g.fillText(char,i?81:67,(i?339:120)+j*size));
     });
     let rangeX=85;
@@ -288,12 +287,12 @@
         const icon=i?openTop:closeTop;
         if(icon)g.drawImage(icon,rangeX,13,50,52);
         rangeX+=51;
-        g.textAlign='left';g.textBaseline='middle';g.font='900 54px '+cardSerif;
+        g.textAlign='left';g.textBaseline='middle';g.font='900 54px '+cardFont;
         g.fillText(state.range,rangeX,41);
         const metrics=g.measureText(state.range);
         rangeX+=Math.max(metrics.width,metrics.actualBoundingBoxRight)+16;
       }
-      g.textAlign='center';g.font='italic 900 70px '+cardSerif;
+      g.textAlign='center';g.font='italic 900 70px '+cardFont;
       state.damage.forEach((value,j)=>g.fillText(value,j?101:54,(i?919:737)+j*38,65));
       const marker=i?opened:closed, top=i?817:665;
       if(marker)g.drawImage(marker,144,top+10,72,72);
@@ -301,8 +300,8 @@
     });
     if(conditions.length)drawRules(g,[],162,752,530,63,34,conditions);
     g.textAlign='center';g.textBaseline='middle';
-    if(flare&&c.cost!==''){g.font='900 64px '+cardSerif;g.fillText(String(c.cost),685,37,72);}
-    g.font='600 22px '+serif;g.fillText(footerLine(c,formName),390,988,592);
+    if(flare&&c.cost!==''){g.font='900 64px '+cardFont;g.fillText(String(c.cost),685,37,72);}
+    g.font='600 22px '+cardFont;g.fillText(footerLine(c,formName),390,988,592);
     return true;
   }
   const missionFrame=c=>{
@@ -321,10 +320,10 @@
     g.fillStyle='#f4efe7';g.fillRect(0,0,W,H);
     if(frame) g.drawImage(frame,0,0,W,H);
     g.fillStyle='#3b2940';g.textAlign='center';g.textBaseline='middle';
-    g.font='900 60px '+cardSerif;g.fillText(c.name,W/2,69,W-110);
+    g.font='900 60px '+cardFont;g.fillText(c.name,W/2,69,W-110);
     g.fillStyle='#352535';
     drawRules(g,runs,97,172,535,190,36);
-    g.textAlign='center';g.textBaseline='middle';g.font='600 24px '+serif;
+    g.textAlign='center';g.textBaseline='middle';g.font='600 24px '+cardFont;
     g.fillText(footerLine(c,formName),W/2,983,W-110);
     return true;
   }
@@ -342,10 +341,10 @@
       g.fillStyle='#211c30a8';g.fillRect(0,0,W,H);
     }
     g.fillStyle='#fff2fb';g.textAlign='center';g.textBaseline='middle';
-    g.font='800 62px '+cardSerif;g.fillText(c.name,W/2,76,W-130);
-    g.font='700 24px '+sans;g.fillText('命运牌',W/2,173,W-180);
+    g.font='800 62px '+cardFont;g.fillText(c.name,W/2,76,W-130);
+    g.font='700 24px '+cardFont;g.fillText('命运牌',W/2,173,W-180);
     drawRules(g,runs.map(run=>({...run,zone:false})),114,224,795,355,43);
-    g.textAlign='center';g.textBaseline='middle';g.font='600 24px '+serif;
+    g.textAlign='center';g.textBaseline='middle';g.font='600 24px '+cardFont;
     g.fillText(footerLine(c,formName),W/2,624,W-170);
     return true;
   }
@@ -366,7 +365,7 @@
     g.fillStyle='#292538';
     if(!art||c.name!==c.englishName){
       g.fillStyle='#f6f1ed';g.fillRect(241,31,542,99);
-      g.fillStyle='#292538';g.textAlign='center';g.textBaseline='middle';g.font='900 55px '+cardSerif;
+      g.fillStyle='#292538';g.textAlign='center';g.textBaseline='middle';g.font='900 55px '+cardFont;
       g.fillText(c.name,512,80,530);
     }
     let sectionY=260;
@@ -374,12 +373,12 @@
     rules.forEach((runs,i)=>{
       if(frame)g.drawImage(frame,284,sectionY,456,sectionHeight);
       const headingHeight=sectionHeight*48/195;
-      g.textAlign='center';g.textBaseline='middle';g.font='700 26px '+cardKai;
+      g.textAlign='center';g.textBaseline='middle';g.font='700 26px '+cardFont;
       g.fillText(sections[i].title,512,sectionY+headingHeight/2,414);
       drawRules(g,runs.map(run=>({...run,zone:false})),302,sectionY+headingHeight+9,420,sectionHeight-headingHeight-21,26);
       sectionY+=sectionHeight+gap;
     });
-    g.textAlign='center';g.textBaseline='middle';g.font='600 21px '+serif;g.fillStyle='#fff4ec';
+    g.textAlign='center';g.textBaseline='middle';g.font='600 21px '+cardFont;g.fillStyle='#fff4ec';
     g.fillText(footerLine(c,formName),512,700,880);
     return true;
   }
@@ -419,14 +418,14 @@
     if(badge)g.drawImage(badge,0,0,W,H);
     g.textAlign='center';g.textBaseline='middle';g.fillStyle='#28202c';
     const title=[...c.name],titleSize=Math.min(64,Math.floor(465/Math.max(1,title.length)));
-    g.font='900 '+titleSize+'px '+cardSerif;
+    g.font='900 '+titleSize+'px '+cardFont;
     g.strokeStyle=g.fillStyle;g.lineWidth=1.1;
     if(c.englishName&&c.name===c.englishName){
       g.save();
       g.translate(56,102);
       g.rotate(Math.PI/2);
       g.textAlign='left';
-      g.font='900 58px '+cardSerif;
+      g.font='900 58px '+cardFont;
       g.fillText(c.name,0,0,465);
       g.restore();
     }else{
@@ -438,7 +437,7 @@
     }
     function number(value,x,y,size,width,style='') {
       if(value==null||value==='') return;
-      g.font=(style==='damage'?'italic ':'')+'900 '+size+'px '+cardSerif;
+      g.font=(style==='damage'?'italic ':'')+'900 '+size+'px '+cardFont;
       g.fillStyle='#322335';
       if(style==='range'){
         g.lineJoin='round';g.strokeStyle='#fffaf2';g.lineWidth=5;
@@ -453,7 +452,7 @@
     if(type==='enhance')number(c.charge,86,895,80,72);
     g.fillStyle='#30232e';
     drawRules(g,runs,162,722,530,233,34,conditions,effects);
-    g.textAlign='center';g.textBaseline='middle';g.font='600 22px '+serif;g.fillStyle='#49384b';
+    g.textAlign='center';g.textBaseline='middle';g.font='600 22px '+cardFont;g.fillStyle='#49384b';
     g.fillText(footerLine(c,formName),390,988,592);
     return true;
   }
@@ -501,7 +500,7 @@
     g.fillStyle='#201a2bec';g.fillRect(panel,46,panelWidth,H-92);
     g.strokeStyle='#956b86';g.lineWidth=2;g.strokeRect(panel,46,panelWidth,H-92);
     const label=(text,x,y,size,color,maxWidth=W,bold=false)=>{
-      g.font=(bold?'bold ':'')+size+'px '+sans;
+      g.font=(bold?'bold ':'')+size+'px '+cardFont;
       g.textAlign='center';g.textBaseline='middle';g.fillStyle=color;
       g.fillText(text,x,y,maxWidth);
     };
@@ -521,7 +520,7 @@
         g.fillStyle='#65495e';g.fillRect(x-2,top-2,w+4,h+65);
         g.drawImage(face,x,top,w,h);
         g.fillStyle='#f8e9ef';g.fillRect(x,top+h,w,61);
-        g.font='bold 24px '+sans;
+        g.font='bold 24px '+cardFont;
         const size=Math.floor(24*Math.min(1,(w-10)/g.measureText(c.name).width));
         label(c.name,x+w/2,top+h+30,size,'#382339',w-10,true);
       });
@@ -541,7 +540,7 @@
       const g=canvas.getContext('2d');
       g.fillStyle='#191526';g.fillRect(0,0,width,canvas.height);
       if(name) {
-        g.font='bold '+42*scale+'px '+sans;g.textBaseline='middle';g.textAlign='center';
+        g.font='bold '+42*scale+'px '+cardFont;g.textBaseline='middle';g.textAlign='center';
         g.fillStyle='#fff4fa';g.fillText(name,width/2,heading/2,width-90*scale);
       }
       let y=heading;

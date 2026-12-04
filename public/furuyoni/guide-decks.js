@@ -73,7 +73,11 @@
     const absent=[...new Set(season.forms.flatMap(f=>f.cards.map(c=>c.name)))].filter(n=>n.length>=2&&!names.has(n));
     const sentences=policy(form).plan.match(/[^。]+。?/g)||[];
     const detail=sentences.filter(sentence=>!absent.some(n=>sentence.includes(n))).join('');
-    return `普通牌轴：${selected.filter(c=>c.kind==='normal').map(c=>'《'+c.name+'》').join('、')}。`+detail;
+    const attack=selected.find(c=>c.kind==='normal'&&c.type?.includes('攻击')&&c.range);
+    const costly=selected.filter(c=>c.kind==='special'&&/^\d+$/.test(String(c.cost))).sort((a,b)=>Number(b.cost)-Number(a.cost))[0];
+    const strength=attack?`适合在${attack.range}与对方反复接战：《${attack.name}》能在这段距离施压，盖伏其他手牌换来的动作可用于调距或补装。`:'这组牌以行动和付与衔接资源，进攻前先留足接近与补装的动作。';
+    const weakness=costly&&Number(costly.cost)>0?`资源短板是《${costly.name}》需要${costly.cost}气；若连续被迫补装、抽不出聚气动作，这张王牌的使用会推迟。`:attack?`距离短板是《${attack.name}》的射程：对方长期站在${attack.range}以外时，要先花移动牌或基本动作接近有效距离。`:'持续受到进攻时，启动用的牌也可能需要盖伏补装，原定的展开顺序会被打断。';
+    return detail+strength+weakness;
   }
   function authoredDeck(season,a,b) {
     const pa=policy(a),pb=policy(b),normals=[...pa.n.map(i=>[a,pool(a,'normal')[i-1]]),...pb.support.map(i=>[b,pool(b,'normal')[i-1]])];
@@ -114,7 +118,8 @@
       const signature=JSON.stringify([row.author,forms.map(f=>f.id).sort(),cards.map(c=>c.formId+'/'+c.cardId).sort()]);
       if(seen.has(signature))continue;
       seen.add(signature);
-      found.push({id:'community-'+season.id+'-'+found.length+'-'+form.id,label:row.title,provenance:'community',evidenceLevel:'single-submission',author:row.author,date:row.date,seasonId:season.id,sourceSeason:row.version==='res1'?'再演S1':row.version,adapted:row.version==='res1',sourceMode:row.declaredThreePick?'three-pick-branch':'pair-only',modeLabel:row.declaredThreePick?'三选投稿中的双柱分支':'实选双柱牌表（原赛制未注明）',sourceUrl:row.sourceUrl,sourceDataUrl:row.sourceDataUrl,forms:forms.map(f=>f.id),selectedForms:forms.map(f=>f.id),cards,plan:(row.version==='res1'?'原作者的再演S1投稿，此处按当前S1-2牌池重列；现行效果与原文可能不同。':'这是一条可按原链接核对的个人投稿，未据此判定环境常见度。')+(row.declaredThreePick?'原记录仅列这一对实选牌，第三柱和实际禁选结果以原文为准。':'')+deckPlan(season,form,cards)});
+      const sourcePlan=row.author==='answer'&&row.title==='铳友'?'原作者用模块化、后跳周转并积攒朱红领域所需的气，控好距离后以回燃衔接电磁炮，或用麦林加农炮配魔能吸收继续施压；模块化迟迟不上手会拖慢节奏。':row.author==='Adrian'&&row.title==='伞笛'?'S1原作者用预演切伞，接纷扬如雪与奏流；挥开、脱兔帮助返回5距，晴舞台维持境地。进攻依赖正确的站位与伞面。':'';
+      found.push({id:'community-'+season.id+'-'+found.length+'-'+form.id,label:row.title,provenance:'community',evidenceLevel:'single-submission',author:row.author,date:row.date,seasonId:season.id,sourceSeason:row.version==='res1'?'再演S1':row.version,adapted:row.version==='res1',sourceMode:row.declaredThreePick?'three-pick-branch':'pair-only',modeLabel:row.declaredThreePick?'三选投稿中的双柱分支':'实选双柱牌表（原赛制未注明）',sourceUrl:row.sourceUrl,sourceDataUrl:row.sourceDataUrl,forms:forms.map(f=>f.id),selectedForms:forms.map(f=>f.id),cards,sourcePlan,plan:(row.version==='res1'?'原作者的再演S1投稿，此处按当前S1-2牌池重列；现行效果与原文可能不同。':'这是一条可按原链接核对的个人投稿，未据此判定环境常见度。')+(row.declaredThreePick?'原记录仅列这一对实选牌，第三柱和实际禁选结果以原文为准。':'')+deckPlan(season,form,cards)});
     }
     return found;
   }
@@ -153,7 +158,15 @@
     if(season.id==='re-s1-2'&&C)for(const h of historical){
       h.adaptedShareCode='SY1-AQ8QGh_DigctVSHTMBYK';h.adaptedSeason='再演S1-2';
       const state=C.decode(window.FURUYONI,h.adaptedShareCode);
-      h.branches=Object.entries(state.decks).map(([key,values])=>({selectedForms:JSON.parse(key),cards:values.map(v=>{const [formId,cardId]=JSON.parse(v);return {formId,cardId};}),plan:'牌位选择与S1原文逐张核对；此处的名称与效果以当前S1-2为准。'}));
+      const sourcePlans={
+        '07_shinra_o+11_thallya_a1':'S1作者思路：前期用DEVA兼顾攻防、以Sigma-Drive压命；后期天地反驳展开后，Quick Change切到NAGA，配合Gamma-Ray、立论与对方重组收尾。铺垫较慢，要先撑过启动期。',
+        '11_thallya_a1+15_korunu_o':'S1作者思路：剑之舞与Sigma-Drive打中距离，霜之棘强化关键攻击。燃料紧时用BlackBox NEO回油；对手擅长移动时，考虑控距和破坏牌库的路线。',
+        '07_shinra_o+15_korunu_o':'S1作者思路：冻结与位移帮助避开对手射程，准备好气与虚后，用森罗判证配付与效果收尾。虚紧时先靠立论等牌制造可用结晶。'
+      };
+      h.branches=Object.entries(state.decks).map(([key,values])=>{
+        const selectedForms=JSON.parse(key),cards=values.map(v=>{const [formId,cardId]=JSON.parse(v);return {formId,cardId};});
+        return {selectedForms,cards,sourcePlan:sourcePlans[selectedForms.join('+')],plan:deckPlan(season,season.forms.find(f=>f.id===selectedForms[0]),cards)};
+      });
     }
     const groups=new Map();
     for(const e of submissions.filter(e=>!e.adapted)){
@@ -172,7 +185,7 @@
       const owner=season.forms.find(f=>f.id===v.formId),c=owner.cards.find(c=>c.id===v.cardId);
       return `<li>${cardButton?cardButton(owner,c):esc(c.name)} <small>${esc(name(v.formId))}</small></li>`;
     }).join('');
-    const branch=b=>`<details><summary>使用：${names(b.selectedForms)}</summary>${b.when?`<p>${esc(b.when)}</p>`:''}<p>${esc(b.plan)}</p><p>7张通常牌</p><ol>${list(b,'normal')}</ol><p>3张王牌</p><ol>${list(b,'special')}</ol></details>`;
+    const branch=b=>`<details><summary>使用：${names(b.selectedForms)}${b.when?' · '+esc(b.when):''}</summary><p>7张通常牌</p><ol>${list(b,'normal')}</ol><p>3张王牌</p><ol>${list(b,'special')}</ol>${b.sourcePlan?`<p>原作者打法摘要：${esc(b.sourcePlan)}</p>`:''}<p>站内建议（按当前实选牌分析）：${esc(b.plan)}</p></details>`;
     const example=e=>`<section class="guide-deck"><h4>${esc(e.label)}</h4><p>${e.provenance==='original'?'站内原创 · 未经对战验证':'社区个人投稿 · 单例，不代表常见度'} · ${esc(e.author)} · ${esc(e.date||'')} · ${esc(e.sourceSeason||season.label)}${e.adapted?' → 当前S1-2适配':''}</p>${e.modeLabel?`<p>${esc(e.modeLabel)}</p>`:''}<p>${e.branches?'候选':'实选'}：${names(e.forms)}</p>${e.branches?`<p>${esc(e.plan)}</p>`:''}${(e.branches||[e]).map(branch).join('')}${e.shareCode?`<p>${e.adapted?'当前赛季适配分享码':'本站分享码'}：<code>${esc(e.shareCode)}</code></p>`:''}${e.sourceUrl?`<p><a href="${esc(e.sourceUrl)}" target="_blank" rel="noopener noreferrer">原始选角与实选牌</a> · <a href="${esc(e.sourceDataUrl)}" target="_blank" rel="noopener noreferrer">带署名的社区原记录</a></p>`:''}${e.adapted?'<p>适配核对：逐张核对两版日文正名与牌位，当前效果按S1-2。<a href="https://github.com/bennyhe/FuruyoniRandom/blob/0ca17e5fe575a101942ec015ee5238574cfe7a5b/src/config/sakura/carddata/re/sakura-s1.js" target="_blank" rel="noopener noreferrer">原S1牌库</a> · <a href="https://github.com/bennyhe/FuruyoniRandom/blob/0ca17e5fe575a101942ec015ee5238574cfe7a5b/src/config/sakura/carddata/re/sakura-s1-2.js" target="_blank" rel="noopener noreferrer">S1-2牌库</a></p>':''}</section>`;
     const real=data.submissions.length?`<h4>社区实选记录 · ${data.submissions.length}条去重投稿</h4>${data.submissions.map(e=>`<details class="guide-community"><summary>${esc(e.label)} · ${esc(e.author)} · ${esc(e.sourceSeason)}${e.adapted?'（当前版适配）':''} · ${esc(e.modeLabel)}</summary>${example(e)}</details>`).join('')}`:'<p>所查资料中暂未找到该形态可逐张核验的投稿，下面提供站内练习牌表。</p>';
     const historical=data.historical.map(h=>`<aside><h4>${esc(h.label)}</h4><p>${esc(h.author)} · ${esc(h.date)} · 原文${esc(h.sourceSeason)}</p><p>${esc(h.plan)}</p>${h.branches?.length===3?`<p>三柱候选：书／新型／橇。对手禁掉一柱后，使用剩余两柱；以下三组为S1-2适配牌表。</p>${h.branches.map(branch).join('')}`:''}<a href="${esc(h.sourceUrl)}" target="_blank" rel="noopener noreferrer">查看S1三组合完整原文</a>${h.branches?.length===3&&h.adaptedShareCode?`<p>${esc(h.adaptedSeason)}适配分享码（保留原构筑选择，效果按当前版）：<code>${esc(h.adaptedShareCode)}</code></p>`:''}</aside>`).join('');

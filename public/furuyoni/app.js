@@ -82,10 +82,13 @@
     return [c.range && '距离 '+c.range, c.damage && '伤害 '+c.damage, c.cost!=='' && c.cost!=null && '消耗 '+c.cost, c.charge!=='' && c.charge!=null && '纳 '+c.charge].filter(Boolean).join('　');
   }
   const cardRules = c => [c.text,...CardPainter.recovery(c).map(([label,condition])=>label+'：'+condition)].filter(Boolean).join('\n');
+  function cardFace(c,i,picked=false) {
+    return `<span class="face ${esc(c.kind)}${['命运牌','变形牌'].includes(c.type)?' landscape':''}">${c.fullFace?image(c.image,c.name):`<canvas data-paint="${i}" aria-label="${esc(c.name)}"></canvas>`}${picked?'<i class="tick">✓</i>':''}</span>`;
+  }
   function addCard(f,c,picked=false,compact=false) {
     const i=activeCards.push({f,c})-1;
     const caption=esc(c.name);
-    return `<button class="card ${picked?'picked':''} ${compact?'small':''}" data-card="${i}" aria-label="${caption}${picked?'，已选择':''}" ${compact?`aria-pressed="${picked}"`:''}><span class="face ${esc(c.kind)}${['命运牌','变形牌'].includes(c.type)?' landscape':''}">${c.fullFace?image(c.image,c.name):`<canvas data-paint="${i}" aria-label="${caption}"></canvas>`}${picked?'<i class="tick">✓</i>':''}</span><span class="caption"><strong>${caption}</strong><small>${esc(c.extraType || c.type || kinds[c.kind])}</small></span></button>`;
+    return `<button class="card ${picked?'picked':''} ${compact?'small':''}" data-card="${i}" aria-label="${caption}${picked?'，已选择':''}" ${compact?`aria-pressed="${picked}"`:''}>${cardFace(c,i,picked)}<span class="caption"><strong>${caption}</strong><small>${esc(c.extraType || c.type || kinds[c.kind])}</small></span></button>`;
   }
   function paintGrid() {
     if (observer) observer.disconnect();
@@ -356,6 +359,11 @@
   function strategyGuides(selected) {
     const src=window.FuruyoniGuideSources, reviews=window.FuruyoniCardReviews;
     if(!src) return '<p class="panel">攻略来源未加载，请刷新重试。</p>';
+    activeCards=[];
+    function reviewRow(owner,c,label='',related='') {
+      const i=activeCards.push({f:owner,c})-1;
+      return `<div class="review-row"><dt><button type="button" class="review-face" data-card="${i}" aria-label="放大${esc(c.name)}牌面">${cardFace(c,i)}</button><button type="button" class="guide-card-name" data-card="${i}">${esc(c.name)}</button></dt><dd>${label?`<small class="meta">${esc(label)}</small>`:''}${esc(reviews.get(c))}</dd>${related?`<dd class="review-versions">${related}</dd>`:''}</div>`;
+    }
     const chooser=`<label class="guide-picker">选择女神与形态 <select id="guide-form"><option value="">攻略目录</option>${[...goddessGroups().values()].map(forms=>`<optgroup label="${esc(goddessName(forms[0]))}">${options(forms,selected?.id)}</optgroup>`).join('')}</select></label>`;
     const jumps=(id,items)=>`<nav class="guide-jumps" aria-label="攻略页内目录">${items.map(([key,title])=>`<a href="${route('guides',season.id,id)}/${key}">${title}</a>`).join('')}</nav>`;
     if(!selected) {
@@ -372,13 +380,12 @@
           <li><a href="${route('guides','re-s1-2','04_tokoyo_a1')}/builds">伞／笛 · 双柱牌表</a><small>Adrian · 再演 S1 投稿，S1-2 牌表适配</small></li></ul></section>
         ${legacyPanel}<section id="guide-general" class="panel"><h2>通用攻略</h2>${guideSources(src.general)}</section>
         <section id="guide-books" class="panel"><h2>完整文集与系列</h2>${guideSources(src.collections)}</section>
-        ${reviews?`<details class="panel"><summary>起源共通牌 · 历史版本简评</summary><dl class="guide-cards">${sharedHistory.map(({c,label})=>`<div><dt>${esc(c.name)} · ${esc(label)}</dt><dd>${esc(reviews.get(c))}</dd></div>`).join('')}</dl></details>`:''}
+        ${reviews?`<details class="panel"><summary>起源共通牌 · 历史版本简评</summary><dl class="guide-cards">${sharedHistory.map(({c,label})=>reviewRow({name:'起源共通牌'},c,label)).join('')}</dl></details>`:''}
         <section class="panel"><h2>来源与致谢</h2><p>感谢以上作者公开分享攻略、牌表与对战经验。点击标题可阅读原作，各篇沿用作者写作时的赛季。标有“站内原创”的牌评和构筑由本站编写。</p></section></article>`;
     }
     const note=window.FURUYONI_NOTES[selected.base];
     const raikaku=season.id==='re-s1-2'&&['01_yurina_a2','03_himika_o'].includes(selected.id)
       ? '<aside><h3>比赛中的心／铳</h3><p>再演 S1 第二回天音杯雷阁王座战，多组上位阵容带了摇波（心）和绯弥香（铳），冠军也用了这对搭档。当时《问答》能拉开距离，正好接上铳的射程。S1-2 缩短了《问答》的射程，并把反冲燃烧换回麦林加农炮。</p><a href="https://blog.sekiseiro.com/posts/2026110601" target="_blank" rel="noopener">碩星楼 · 再演 S1-2 官方更新说明</a></aside>':'';
-    activeCards=[];
     const cardButton=(owner,card)=>{
       const i=activeCards.push({f:owner,c:card})-1;
       return `<button type="button" class="guide-card-name" data-card="${i}" title="查看牌面">${esc(card.name)}</button>`;
@@ -388,15 +395,15 @@
       if(!cards.length) return '';
       return `<h3>${label}</h3><dl class="guide-cards">${cards.map(c=>{
         const versions=(D.lines[c.lineage]||[]).filter(r=>r.c.id!==c.id);
-        const history=versions.length?`<details><summary>相关版本或同牌位替换牌</summary><ul>${versions.map(r=>`<li><strong>${esc(r.label)} · ${esc(r.c.name)}</strong>　${esc(reviews.get(r.c))}</li>`).join('')}</ul></details>`:'';
-        return `<div><dt>${cardButton(selected,c)}</dt><dd>${esc(reviews.get(c))}${history}</dd></div>`;
+        const history=versions.length?`<details><summary>相关版本或同牌位替换牌</summary><dl class="guide-cards">${versions.map(r=>reviewRow(selected,r.c,r.label)).join('')}</dl></details>`:'';
+        return reviewRow(selected,c,'',history);
       }).join('')}</dl>`;
     }).join('');
     return `<article class="strategy-page" data-guide-form="${esc(selected.id)}"><a href="${route('guides')}">‹ 攻略目录</a>
       <div class="heading"><h1>${esc(selected.name)}攻略</h1>${chooser}</div>
       ${jumps(selected.id,[['assessment','女神评测'],['builds','构筑牌表'],['reviews','逐卡简评'],['reading','延伸阅读']])}
       <section id="guide-assessment" class="panel"><h2>女神评测</h2><p class="meta">站内评测</p><p>${esc(note.play)}</p>${note.variants?.[selected.id]?`<p><strong>${esc(formTitle(selected))}</strong>　${esc(note.variants[selected.id])}</p>`:''}<a href="${route('cards',season.id,selected.id)}">查看角色教程与牌面</a></section>
-      <section id="guide-builds" class="panel"><h2>2Pick 与 3Pick 构筑</h2>${raikaku}${window.FuruyoniGuideDecks.render(season,selected,cardButton)}</section>
+      <section id="guide-builds" class="panel"><h2>2Pick 与 3Pick 构筑</h2>${window.FuruyoniGuideDecks.render(season,selected,cardButton)}${raikaku}</section>
       <section id="guide-reviews" class="panel"><div class="heading"><h2>逐卡简评</h2>${selected.base==='11'?thallyaToggle():''}</div><p class="meta">${esc(reviews?.label||'站内原创简评')} · ${esc(season.label)}</p>${reviewGroups}</section>
       <section id="guide-reading" class="panel"><h2>延伸阅读与致谢</h2>${guideSources(src.byBase[selected.base]||[])}</section></article>`;
   }
@@ -639,6 +646,7 @@
     app.innerHTML=banner()+(page==='cards'?library():page==='decks'?decks():page==='history'?history():page==='guides'?strategyGuides(next.forms.find(f=>f.id===parts[2])):'<div id="tool"></div>');
     applyCardZoom();
     if(page==='cards') renderCards();
+    if(page==='guides') paintGrid();
     if(page==='decks'){$('.choice-list').scrollTop=choiceScroll;showSaved();paintDeckGrid();}
     refreshDeckPreview();
     if(page==='diy') window.FuruyoniTools.render({season,form,esc,toast,options,registerPreview});

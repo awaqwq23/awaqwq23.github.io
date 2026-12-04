@@ -165,3 +165,17 @@ header{background:#211d30;color:#fff;border-bottom:2px solid #ac7691}.header-inn
 .guide-jumps {height:auto;overflow:visible}
 .guide-jumps a {color:#633c59;text-decoration:underline;text-underline-offset:.22em}
 .guide-card-name {font:inherit;color:#633c59;text-decoration:underline;text-underline-offset:.2em;padding:.15rem 0;border:0;background:none}
+
+.review-row {--review-width:clamp(100px,17vw,184px);display:grid;grid-template-columns:var(--review-width) minmax(0,1fr);grid-template-rows:auto 1fr;gap:.3rem 1.1rem;align-items:start}
+.review-row > dt {display:contents}
+.review-row > dt .guide-card-name {grid-column:2;justify-self:start;text-align:left;overflow-wrap:anywhere}
+.review-face {grid-column:1;grid-row:1 / 3;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
+.review-row > dd {grid-column:2;overflow-wrap:anywhere;max-width:68ch}
+.review-row > dd .meta {display:block}
+.review-row > .review-versions {grid-column:1 / -1;width:100%;max-width:none}
+.review-versions > details > summary {margin-left:calc(var(--review-width) + 1.1rem)}
+@media(max-width:500px) {
+  #guide-reviews.panel {padding-inline:12px}
+  .review-row {--review-width:clamp(96px,30vw,112px);column-gap:.65rem}
+  .review-versions > details > summary {margin-left:calc(var(--review-width) + .65rem)}
+}
