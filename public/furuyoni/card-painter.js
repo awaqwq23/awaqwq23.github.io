@@ -11,31 +11,146 @@
     return cache.get(url);
   }
   const root='assets/digital/diy/parts/';
-  const serif='"Noto Serif SC","Songti SC",SimSun,serif';
+  const cardSize=Object.freeze({width:733,height:1024});
+  const fortuneSize=Object.freeze({width:1024,height:733});
+  const cardSizeFor=c=>c.type==='命运牌'?fortuneSize:cardSize;
+  const serif='"Noto Serif SC","Source Han Serif SC","Songti SC",SimSun,serif';
   const sans='"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif';
-  function wrap(ctx,text,width) {
-    const out=[];
-    for(const para of String(text||'').split('\n')){
-      let line='';
-      for(const char of para){if(line && ctx.measureText(line+char).width>width){out.push(line);line='';}line+=char;}
-      out.push(line);
+  const figures='"Arial Black",Arial,"Microsoft YaHei",sans-serif';
+  const inlineRoot='assets/digital/diy/inline-icons/';
+  const glyphs={
+    装:'s_aura',气:'s_flare',命:'s_life',虚:'dust',距:'distance',间距:'distance',
+    我方装:'s_aura',我方气:'s_flare',我方命:'s_life',对方装:'o_aura',对方气:'o_flare',对方命:'o_life',
+    SS:'s_flow',资金流:'s_flow','→':'arrow','↔':'t_arrow'
+  };
+  const inlineTerms=/\/\*([^*\r\n]+)\*\/|《[^》]*》|「[^」]*」|攻击距离|距离|装附|装饰|安装|装备|虚路|虚空|虚鱼|虚影|虚幻|生命|致命|命运|命名|命令|使命|气魄|气合|气焰|气势|气息|聚气|气场|天气|运气|种子结晶|资金流|间距|SS|[装气命虚距→↔]/g;
+  async function ruleRuns(text='') {
+    text=String(text??'');
+    const runs=[];
+    let offset=0;
+    for(const m of text.matchAll(inlineTerms)){
+      const term=m[1]?.trim()||m[0];
+      const owner=!m[1]&&/[装气命]/.test(term)&&term.length===1&&/(?:对方|对手)(?:的)?$/.test(text.slice(0,m.index));
+      const key=owner?'对方'+term:term;
+      const path=key==='种子结晶'||key==='种子'?root+'common/seed.png':
+        Object.hasOwn(glyphs,key)?inlineRoot+glyphs[key]+'.png':'';
+      if(!path) continue;
+      if(m.index>offset) runs.push({text:text.slice(offset,m.index)});
+      const icon=load(path);
+      runs.push({text:term,icon});
+      offset=m.index+m[0].length;
     }
-    return out;
+    if(offset<text.length) runs.push({text:text.slice(offset)});
+    return Promise.all(runs.map(async part=>({text:part.text,icon:await part.icon})));
+  }
+  function wrapRules(g,runs,width,size){
+    const lines=[[]], measures=new Map();
+    let line=lines[0], used=0;
+    function nextLine(){line=[];lines.push(line);used=0;}
+    function add(part,span){
+      if(used&&used+span>width) nextLine();
+      const last=line.at(-1);
+      if(!part.icon&&last&&!last.icon){last.text+=part.text;last.width+=span;}
+      else line.push({...part,width:span});
+      used+=span;
+    }
+    for(const part of runs){
+      if(part.icon){
+        const ratio=part.icon.width/part.icon.height,height=Math.min(size*1.04,width/ratio);
+        add({...part,height},height*ratio+1);
+      }else{
+        for(const char of part.text){
+          if(char==='\n'){nextLine();continue;}
+          if(!measures.has(char)) measures.set(char,g.measureText(char).width);
+          add({text:char},measures.get(char));
+        }
+      }
+    }
+    return lines;
+  }
+  function drawRules(g,runs,x,top,width,height,maxSize){
+    g.textAlign='left';g.textBaseline='top';
+    let size=maxSize,lines,leading;
+    for(;;size--){
+      g.font='700 '+size+'px '+sans;
+      lines=wrapRules(g,runs,width,size);leading=size*1.13;
+      if(lines.length*leading<=height) break;
+      if(size===8){
+        size=Math.min(8,height/lines.length/1.13);
+        g.font='700 '+size+'px '+sans;
+        lines=wrapRules(g,runs,width,size);
+        leading=Math.min(size*1.13,height/lines.length);
+        break;
+      }
+    }
+    lines.forEach((line,i)=>{
+      let next=x;
+      const y=top+i*leading;
+      for(const part of line){
+        if(part.icon) g.drawImage(part.icon,next,y+Math.max(0,(leading-part.height)/2),part.width-1,part.height);
+        else g.fillText(part.text,next,y,part.width||width);
+        next+=part.width;
+      }
+    });
   }
   const stamp=new WeakMap();
+  const missionFrame=c=>root+'fixed_size_sp/plan_'+(/_w(?:_|$)/.test(c.id)?'2':'1')+'.png';
+  async function drawMission(canvas,c,formName,resolution,token) {
+    const [frame,runs]=await Promise.all([load(missionFrame(c)),ruleRuns(c.text)]);
+    if(stamp.get(canvas)!==token) return false;
+    const {width:W,height:H}=cardSize;
+    canvas.width=resolution;canvas.height=Math.round(H*resolution/W);
+    const g=canvas.getContext('2d');
+    g.scale(canvas.width/W,canvas.height/H);
+    g.fillStyle='#efe6dc';g.fillRect(0,0,W,H);
+    g.strokeStyle='#ab916f';g.lineWidth=3;g.strokeRect(24,24,W-48,H-48);
+    g.fillStyle='#3b2940';g.textAlign='center';g.textBaseline='middle';
+    g.font='700 34px '+sans;g.fillText('任务牌',W/2,125);
+    g.font='800 76px '+serif;g.fillText(c.name,W/2,248,W-110);
+    if(frame) g.drawImage(frame,54,348,W-108,(W-108)*frame.height/frame.width);
+    g.fillStyle='#fff8f0';g.fillRect(54,500,W-108,330);
+    g.fillStyle='#352535';
+    drawRules(g,runs,84,530,565,280,43);
+    g.textAlign='center';g.textBaseline='middle';g.font='600 24px '+serif;
+    g.fillText([formName,c.footer??c.id].filter(Boolean).join('  ·  '),W/2,908,W-110);
+    return true;
+  }
+  async function drawFortune(canvas,c,formName,resolution,token) {
+    const [art,runs]=await Promise.all([load(c.art||c.image),ruleRuns(c.text)]);
+    if(stamp.get(canvas)!==token) return false;
+    const {width:W,height:H}=fortuneSize;
+    if(resolution===733) resolution=W;
+    canvas.width=resolution;canvas.height=Math.round(H*resolution/W);
+    const g=canvas.getContext('2d');
+    g.scale(canvas.width/W,canvas.height/H);
+    g.fillStyle='#211c30';g.fillRect(0,0,W,H);
+    if(art) g.drawImage(art,0,0,W,H);
+    if(c.art?.startsWith('data:')){
+      g.fillStyle='#211c30a8';g.fillRect(0,0,W,H);
+    }
+    g.fillStyle='#fff2fb';g.textAlign='center';g.textBaseline='middle';
+    g.font='800 62px '+serif;g.fillText(c.name,W/2,76,W-130);
+    g.font='700 24px '+sans;g.fillText('命运牌',W/2,173,W-180);
+    drawRules(g,runs,114,224,795,355,43);
+    g.textAlign='center';g.textBaseline='middle';g.font='600 24px '+serif;
+    g.fillText([formName,c.footer??c.id].filter(Boolean).join('  ·  '),W/2,624,W-170);
+    return true;
+  }
   async function draw(canvas,c,formName='',resolution=733,requireImages=false) {
     const token={};stamp.set(canvas,token);
+    if(c.type==='任务牌') return drawMission(canvas,c,formName,resolution,token);
+    if(c.type==='命运牌') return drawFortune(canvas,c,formName,resolution,token);
     const type=/攻击/.test(c.type)?'attack':/付与|附与|强化|付予/.test(c.type)?'enhance':'action';
     const special=c.kind==='special', extra=c.kind==='extra';
     const part=name=>load(root+name+'.png');
-    const [art,frame,corner,sub]=await Promise.all([
+    const [art,frame,corner,sub,runs]=await Promise.all([
       load(c.art || c.image),part('common/'+type),special?part('common/flare'):extra?part('common/extend'):null,
-      /对应/.test(c.type)?part('sc/reaction_sc'):/全力/.test(c.type)?part('sc/throughout_sc'):null
+      /对应/.test(c.type)?part('sc/reaction_sc'):/全力/.test(c.type)?part('sc/throughout_sc'):null,ruleRuns(c.text)
     ]);
     if(stamp.get(canvas)!==token)return false;
     if(requireImages&&(!art||!frame||(special||extra)&&!corner||/对应|全力/.test(c.type)&&!sub))
       throw new Error(c.name+'的图片加载失败，请重试');
-    const W=733,H=1024;
+    const {width:W,height:H}=cardSize;
     canvas.width=resolution;canvas.height=Math.round(H*resolution/W);
     const g=canvas.getContext('2d');g.scale(canvas.width/W,canvas.height/H);
     g.fillStyle='#e4d9de';g.fillRect(0,0,W,H);
@@ -44,31 +159,35 @@
     if(corner)g.drawImage(corner,0,0,W,H);
     if(sub)g.drawImage(sub,0,0,W,H);
     g.textAlign='center';g.textBaseline='middle';g.fillStyle='#28202c';
-    const titleSize=Math.min(56,Math.floor(455/Math.max(1,[...c.name].length)));
-    g.font='bold '+titleSize+'px '+serif;
-    [...c.name].forEach((ch,i)=>g.fillText(ch,56,105+i*titleSize));
+    const title=[...c.name],titleSize=Math.min(70,Math.floor(465/Math.max(1,title.length)));
+    g.font='800 '+titleSize+'px '+serif;
+    g.strokeStyle=g.fillStyle;g.lineWidth=1.1;
+    title.forEach((ch,i)=>{
+      const y=105+i*titleSize;
+      g.strokeText(ch,56,y);
+      g.fillText(ch,56,y);
+    });
     function number(value,x,y,size) {
-      g.font='bold '+size+'px '+serif;g.lineJoin='round';g.strokeStyle='#fffaf2';g.lineWidth=6;g.fillStyle='#322335';
+      g.font='800 '+size+'px '+figures;g.lineJoin='round';g.strokeStyle='#fffaf2';g.lineWidth=6;g.fillStyle='#322335';
       g.strokeText(String(value),x,y);g.fillText(String(value),x,y);
     }
-    if(special)number(c.cost??'',685,37,49);
+    if(special)number(c.cost??'',685,37,54);
     const range=Array.isArray(c.range)?c.range.join('、'):c.range;
-    if(range){g.textAlign='left';number(range,106,41,36);g.textAlign='center';}
-    if(type==='attack'&&c.damage){const [a,l]=String(c.damage).split('/');number(a,61,903,48);number(l??'',121,954,48);}
-    if(type==='enhance'&&c.charge!=null)number(c.charge,86,895,48);
-    g.fillStyle='#352936';g.textAlign='left';
-    const top=745,bottom=954;
-    let size=31,lines;
-    do{g.font=size+'px '+sans;lines=wrap(g,c.text,530);if(lines.length*size*1.22<=bottom-top)break;size--;}while(size>=9);
-    lines.forEach((line,i)=>g.fillText(line,162,top+i*size*1.22,532));
-    g.textAlign='center';g.font='20px '+sans;g.fillStyle='#544859';g.fillText([formName,c.id].filter(Boolean).join('  ·  '),390,988,592);
+    if(range){g.textAlign='left';number(range,106,41,40);g.textAlign='center';}
+    if(type==='attack'&&c.damage){const [a,l]=String(c.damage).split('/');number(a,61,903,53);number(l??'',121,952,53);}
+    if(type==='enhance'&&c.charge!=null)number(c.charge,86,895,53);
+    g.fillStyle='#30232e';
+    drawRules(g,runs,162,722,530,233,38);
+    g.textAlign='center';g.textBaseline='middle';g.font='600 22px '+serif;g.fillStyle='#49384b';
+    g.fillText([formName,c.footer??c.id].filter(Boolean).join('  ·  '),390,988,592);
     return true;
   }
-  async function deckImage(forms,cards,title,seasonLabel) {
+  async function paintDeck(forms,cards,title,seasonLabel,scale) {
     const W=1900,H=920,side=355;
     const canvas=document.createElement('canvas');
-    canvas.width=W;canvas.height=H;
+    canvas.width=W*scale;canvas.height=H*scale;
     const g=canvas.getContext('2d');
+    g.scale(scale,scale);
     const [portraits, faces]=await Promise.all([
       Promise.all(forms.map(async f=>{
         const img=await load(f.portrait||f.thumb);
@@ -120,24 +239,52 @@
     for(const [kind,heading,y] of [['normal','通常牌',195],['special','王牌',535]]) {
       const row=faces.filter(({c})=>c.kind===kind), w=140, gap=15;
       label(heading,W/2,y,28,'#f0c9d8',panelWidth,true);
+      if(!row.length) label('尚未选牌',W/2,y+110,24,'#c3aebb',panelWidth);
       const start=(W-row.length*(w+gap)+gap)/2;
       row.forEach(({c,face},i)=>{
-        const x=start+i*(w+gap),top=y+28,h=w*1024/733;
+        const x=start+i*(w+gap),top=y+28,h=w*cardSize.height/cardSize.width;
         g.fillStyle='#65495e';g.fillRect(x-2,top-2,w+4,h+65);
         g.drawImage(face,x,top,w,h);
         g.fillStyle='#f8e9ef';g.fillRect(x,top+h,w,61);
         g.font='bold 24px '+sans;
-        if(g.measureText(c.name).width<=w-10){
-          label(c.name,x+w/2,top+h+30,24,'#382339',w-10,true);
-        }else{
-          const chars=[...c.name],middle=Math.ceil(chars.length/2);
-          label(chars.slice(0,middle).join(''),x+w/2,top+h+18,22,'#382339',w-10,true);
-          label(chars.slice(middle).join(''),x+w/2,top+h+43,22,'#382339',w-10,true);
-        }
+        const size=Math.floor(24*Math.min(1,(w-10)/g.measureText(c.name).width));
+        label(c.name,x+w/2,top+h+30,size,'#382339',w-10,true);
       });
     }
+    return canvas;
+  }
+  async function deckCanvas(panels,seasonLabel,name,scale=1) {
+    const images=await Promise.all(panels.map(({forms,cards})=>
+      paintDeck(forms,cards,panels.length===1&&name?name:forms.map(f=>f.name).join(' · '),seasonLabel,scale)
+    ));
+    let canvas=images[0];
+    if(images.length>1) {
+      canvas=document.createElement('canvas');
+      const width=images[0].width,gap=12*scale,heading=name?98*scale:0;
+      canvas.width=width;
+      canvas.height=heading+images.reduce((height,image)=>height+image.height,0)+gap*(images.length-1);
+      const g=canvas.getContext('2d');
+      g.fillStyle='#191526';g.fillRect(0,0,width,canvas.height);
+      if(name) {
+        g.font='bold '+42*scale+'px '+sans;g.textBaseline='middle';g.textAlign='center';
+        g.fillStyle='#fff4fa';g.fillText(name,width/2,heading/2,width-90*scale);
+      }
+      let y=heading;
+      for(const image of images) {
+        g.drawImage(image,0,y);
+        y+=image.height+gap;
+      }
+    }
+    return canvas;
+  }
+  async function deckImage(panels,seasonLabel,name) {
+    const canvas=await deckCanvas(panels,seasonLabel,name);
     return new Promise((resolve,reject)=>canvas.toBlob(blob=>
       blob?resolve(blob):reject(new Error('导出卡组图片失败')),'image/png'));
   }
-  globalThis.CardPainter={draw,deckImage};
+  function preloadFrames() {
+    for(const frame of ['common/attack','common/action','common/enhance','common/flare','sc/reaction_sc','sc/throughout_sc'])
+      load(root+frame+'.png');
+  }
+  globalThis.CardPainter={draw,deckCanvas,deckImage,cardSizeFor,preloadFrames,missionFrame};
 })();

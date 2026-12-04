@@ -9,7 +9,7 @@ function AS({ children, d = 0 }) {
 const toys = [
   {
     name: '散樱乱武 · 女神牌谱',
-    desc: '查阅各赛季卡牌，组建卡组，自制卡牌与测试效果。',
+    desc: '查阅各赛季卡牌、组建和导出卡组，以及自制卡牌。',
     url: '/furuyoni/',
     bg: 'linear-gradient(135deg, #392b48, #995675)',
     icon: 'fa-fan',
