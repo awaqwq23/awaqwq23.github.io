@@ -259,7 +259,10 @@
   }
   const commonsCredit=c=>c.commons?'<small><a href="https://main-bakafire.ssl-lolipop.jp/furuyoni/na/rule.html" target="_blank" rel="noopener">ふるよにコモンズ/BakaFire,TOKIAME</a></small>':'';
   function reviewEntries(card) {
-    return [...(window.FuruyoniCardReviews?.[card.id]||[]),...(window.FuruyoniCommunityReviews?.[card.id]||[]),...(window.FuruyoniTeachingReviews?.[card.id]||[])];
+    const voices=[...(window.FuruyoniJapaneseVoices?.[card.id]||[]),...(window.FuruyoniChineseVoices?.[card.id]||[])];
+    const prior=[...(window.FuruyoniTeachingReviews?.[card.id]||[]),...(window.FuruyoniCommunityReviews?.[card.id]||[])];
+    return [...(window.FuruyoniCardReviews?.[card.id]||[]),...voices,...(window.FuruyoniGuideDecks?.reviews?.[card.id]||[]),
+      ...prior.filter(old=>!voices.some(v=>v.url===old.url&&v.author===old.author))];
   }
   // Two cards moved to a different slot between series. The Oboro slot now
   // used by 分身术 also still exists as the separate card 斩击乱舞.
@@ -294,9 +297,9 @@
     return {entries,other,aliases};
   }
   function reviewText(entry) {
-    return `<div class="source-review"><small>${esc(entry.edition)}</small>
+    return `<div class="source-review"><small><b>${esc(entry.author)}</b> · ${esc(entry.edition)}${entry.translation?' · '+esc(entry.translation):''}</small>
       <p class="rules">${esc(entry.text)}</p>${entry.rating?`<p>原文易用度　${'★'.repeat(entry.rating)}${'☆'.repeat(5-entry.rating)}</p>`:''}
-      <small>感谢 ${esc(entry.author)} · <a href="${esc(entry.url)}" target="_blank" rel="noopener">${esc(entry.title)}</a></small></div>`;
+      <small>感谢 ${esc(entry.author)} · <a href="${esc(entry.url)}" target="_blank" rel="noopener">${esc(entry.title)} · 原文</a>${entry.build?' · <a href="'+esc(entry.build)+'">查看高清构筑和卡组码</a>':''}</small></div>`;
   }
   function strategyGuides(selected) {
     const src=window.FuruyoniGuideSources;
@@ -322,6 +325,9 @@
         <section id="guide-basic" class="panel"><h2>基础攻略</h2><p>从官方通用说明书了解游戏准备、区域、回合流程和基本动作。</p><a href="${route('guides',season.id,'basic')}">阅读官方通用说明书</a></section>
         <p><a href="yurina-guide.html">摇波（刀） · 再演官方攻略中译</a></p><section id="guide-roster" class="roster-box"><h2>按女神查攻略</h2><div class="roster">${roster}</div></section>
         <section id="guide-examples" class="panel"><h2>有完整牌表的社区构筑</h2><ul class="guide-examples">
+          <li><a href="${route('guides','re-s1-2','01_yurina_a2')}/record-zico-20260915">心／铳／伞 · 3Pick 实战</a><small>Zico · 雷阁王座战亚军，三场实选</small></li>
+          <li><a href="${route('guides','re-s1-2','02_saine_o')}/record-zico-20260525">薙／友情／岚 · 3Pick 构筑示例</a><small>Zico · 小岩大会冠军</small></li>
+          <li><a href="${route('guides','na-s10-2','19_megumi_o')}/record-jp-kohaku-yurina-megumi-fruit">刀／唐棹 · 终结之果实</a><small>4614kohaku · 新幕 S10-2 牌表适配</small></li>
           <li><a href="${route('guides','na-s10-2','10_kururu_a2')}/record-source-1">铳／友 · 双柱牌表</a><small>answer · 新幕 S10-2</small></li>
           <li><a href="${route('guides','re-s1-2','11_thallya_a1')}/record-akasaki-20260524">书／新型／橇 · 3Pick</a><small>あかさき · 再演 S1 原文，S1-2 牌表适配</small></li>
           <li><a href="${route('guides','re-s1-2','04_tokoyo_a1')}/record-source-0">伞／笛 · 双柱牌表</a><small>Adrian · 再演 S1 投稿，S1-2 牌表适配</small></li></ul></section>
@@ -796,7 +802,7 @@
     const target=document.getElementById('guide-'+key);
     const section=target?.closest('.strategy-page section[id],.strategy-page .review-row,.strategy-page .guide-decks[id],.strategy-page [data-guide-record]');
     if(!section) return false;
-    for(let parent=section.parentElement;parent;parent=parent.parentElement) if(parent.tagName==='DETAILS') parent.open=true;
+    for(let parent=section;parent;parent=parent.parentElement) if(parent.tagName==='DETAILS') parent.open=true;
     section.scrollIntoView();
     return true;
   }

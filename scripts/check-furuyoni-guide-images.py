@@ -36,10 +36,55 @@ with sync_playwright() as p:
       return {records:rows.length,codes,groups};
     }""")
     print('All-code card comparison:', totals)
-    cases = [('source-1', 'na-s10-2', 1440), ('akasaki-20260524', 're-s1-2', 390)]
-    for record_id, season, width in cases:
-        record = page.evaluate("id => {const g=FuruyoniGuideDecks;return [...g.records,...g.articles].find(r=>r.id===id)}", record_id)
-        form_id = '10_kururu_a2' if record_id == 'source-1' else '11_thallya_a1'
+    coverage = page.evaluate("""() => {
+      const g=FuruyoniGuideDecks, records=[...g.records,...g.articles,...g.wiki];
+      const ids=new Set(FURUYONI.seasons.flatMap(s=>s.forms.flatMap(f=>f.cards.map(c=>c.id))));
+      const seen=new Set();let count=0;
+      for(const source of [FuruyoniJapaneseVoices,FuruyoniChineseVoices,g.reviews]){
+        if(!Object.keys(source).length)throw Error('Empty reviews');
+        for(const [id,entries] of Object.entries(source)){
+          if(!ids.has(id))throw Error('Unknown face '+id);
+          seen.add(id);
+          for(const e of entries){
+            if(!e.author||!e.edition||!e.title||!e.text||!e.url.startsWith('https://'))throw Error('Missing source '+id);
+            if(e.build){
+              const r=records.find(r=>e.build.endsWith('/record-'+r.id));
+              if(!r||r.author!==e.author)throw Error('Wrong author or missing deck '+id);
+              const code=r.version==='res1'?FuruyoniArchive.code(r):r.shareCode;
+              const keys=Object.values(SakuraDecks.decode(FURUYONI,code).decks).flat();
+              if(!keys.some(k=>JSON.parse(k)[1]===id))throw Error('Not in attributed deck '+id);
+            }
+            count++;
+          }
+        }
+      }
+      for(const [rid,roles] of Object.entries(FuruyoniDeckRoles)){
+        const r=records.find(row=>row.id===rid);
+        const names=new Set((r.branches||[r]).flatMap(b=>b.cards.map(c=>c.name)));
+        for(const name of Object.keys(roles))if(!names.has(name))throw Error('Unmatched commentary '+rid+name);
+      }
+      return {count,faces:seen.size};
+    }""")
+    print('Attributed reviews:', coverage)
+    page.set_viewport_size({'width': 390, 'height': 844})
+    page.goto(URL+'#/re-s1-2/cards/01_yurina_a2')
+    page.get_by_role('button', name='阿吽', exact=True).click()
+    sections = page.locator('#viewer .detail-reviews > .source-review')
+    authors = sections.locator('small b').all_text_contents()
+    assert 'マリア' in authors and 'Zico' in authors and '云端栗子' in authors
+    assert authors.count('マリア') == 1
+    sections.filter(has_text='Zico').get_by_text('查看高清构筑和卡组码').click()
+    page.locator('#guide-record-zico-20260915[open] .deck-image-zoom').first.wait_for()
+    cases = [
+        ('source-1', 'na-s10-2', 1440, '10_kururu_a2'),
+        ('akasaki-20260524', 're-s1-2', 390, '11_thallya_a1'),
+        ('jp-kohaku-yurina-megumi-fruit', 'na-s10-2', 1440, '19_megumi_o'),
+        ('jp-book-pole-proof', 're-s1-2', 390, '07_shinra_o'),
+        ('zico-20260915', 're-s1-2', 390, '01_yurina_a2'),
+        ('zico-20260525', 're-s1-2', 1440, '02_saine_o'),
+    ]
+    for record_id, season, width, form_id in cases:
+        record = page.evaluate("id => {const g=FuruyoniGuideDecks;return [...g.records,...g.articles,...g.wiki].find(r=>r.id===id)}", record_id)
         route = URL + '#/' + season + '/guides/' + form_id + '/record-' + record_id
         variants = [False, True] if record.get('adaptedShareCode') else [False]
         for adapted in variants:
@@ -66,7 +111,7 @@ with sync_playwright() as p:
             hd = page.locator('.large-deck-image canvas')
             hd.wait_for()
             dimensions = hd.evaluate('c => [c.width,c.height]')
-            assert dimensions == ([5700, 2760] if width == 1440 else [3230, 4899]), dimensions
+            assert dimensions == ([5700, 2760] if len(record["forms"]) == 2 else [3230, 4899]), dimensions
             for label in ['适应宽度', '放大', '原尺寸']:
                 button = page.locator('.guide-zoom-tools').get_by_role('button', name=label, exact=True)
                 button.click()
