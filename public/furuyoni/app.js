@@ -87,7 +87,8 @@
     return groups;
   }
   function cardStats(c) {
-    return [c.range && '距离 '+c.range, c.damage && '伤害 '+c.damage, c.cost!=='' && c.cost!=null && '消耗 '+c.cost, c.charge!=='' && c.charge!=null && '纳 '+c.charge].filter(Boolean).join('　');
+    const {damage,cost}=CardPainter.printedFields(c);
+    return [c.range && '距离 '+c.range, damage && '伤害 '+damage, cost && '消耗 '+cost, c.charge!=='' && c.charge!=null && '纳 '+c.charge].filter(Boolean).join('　');
   }
   const cardRules = c => [c.text,...CardPainter.recovery(c).map(([label,condition])=>label+'：'+condition)].filter(Boolean).join('\n');
   function cardFace(c,i,picked=false) {
@@ -214,7 +215,9 @@
       }
     }
     const grid=items=>items.length?`<div class="supplement-grid">${items.join('')}</div>`:'';
-    const body=`<div class="manual-zh" lang="zh"><h3>${esc(owner.name)}中文说明书</h3>${grid(sheets)}${text.join('')}${ruleTexts(owner)}${chineseSources.join('')}</div>${visiblePictures.length||componentSheets.length?`<h3>追加组件</h3>${grid([...componentSheets,...visiblePictures.map(p=>sheet(p.image,p.title))])}`:''}${reference.length?`<details class="manual-original"><summary>日文规则原件</summary>${grid(reference)}</details>`:''}`;
+    const manualBody=grid(sheets)+text.join('')+chineseSources.join('');
+    const body=`${manualBody?`<div class="manual-zh" lang="zh"><h3>${esc(owner.name)}官方说明书</h3>${manualBody}</div>`:''}${visiblePictures.length||componentSheets.length?`<h3>追加组件</h3>${grid([...componentSheets,...visiblePictures.map(p=>sheet(p.image,p.title))])}`:''}${reference.length?`<details class="manual-original"><summary>日文规则原件</summary>${grid(reference)}</details>`:''}`;
+    if(!body)return '';
     return collapsible?`<details class="card-supplements"><summary>说明书与追加组件</summary>${body}</details>`:
       `<section class="panel card-supplements" id="card-supplements"><h2>说明书与追加组件</h2>${body}</section>`;
   }
@@ -230,6 +233,16 @@
       ${owner.base==='21'?'<p>本站简称　神居</p>':''}${note.alias&&src?`<p>玩家称呼　${esc(note.alias)}　<small><a href="${esc(src.url)}" target="_blank" rel="noopener">${esc(src.author)} · ${esc(src.title)}</a></small></p>`:''}
       ${story?`<details><summary>人物小传</summary><figure><figcaption>${esc(story.title)}</figcaption><a href="${esc(story.image)}" target="_blank" rel="noopener">${image(story.image,story.title,'guide-profile')}</a><small><a href="${esc(story.url)}" target="_blank" rel="noopener">${esc(story.author)} · ${esc(story.edition)}</a></small>${window.FuruyoniProfileZh?.[owner.id]?`<p class="rules image-translation" lang="zh-Hans">${esc(window.FuruyoniProfileZh[owner.id])}</p><small>本站简体中文翻译 · 原文见上图</small>`:''}</figure></details>`:''}
       <a href="${route('guides',season.id,owner.id)}">角色攻略</a></section>`;
+  }
+  function generalManual() {
+    const manual=window.FuruyoniGeneralManual;
+    const printed=manual.printed[season.id.startsWith('re-')?'re':'na'];
+    const printedPanel=`<section id="guide-printed" class="panel"><h2>${esc(printed.title)}</h2><p><a href="${esc(printed.url)}#page=1" target="_blank" rel="noopener">打开${esc(printed.title)}（日文 PDF）</a> · 约 ${printed.sizeMB} MB，文件较大，打开时会下载。</p><p class="meta">下列页码为 PDF 阅读器页码；纸面印刷页码比 PDF 页码少 1。</p><nav class="guide-jumps" aria-label="官方纸质规则书目录">${printed.chapters.map(c=>`<a href="${esc(printed.url)}#page=${c.first}" target="_blank" rel="noopener">${esc(c.title)}（PDF ${c.first}${c.last===c.first?'':'–'+c.last} 页）</a>`).join('')}</nav><details><summary>游戏准备与初始摆放图（日文轻量预览）</summary>${printed.previews.map(p=>`<figure><a href="${esc(p.src)}" target="_blank" rel="noopener"><img src="${esc(p.src)}" alt="${esc(p.alt)}" width="${p.width}" height="${p.height}" loading="lazy" decoding="async"></a><figcaption>${esc(p.alt)}</figcaption></figure>`).join('')}</details></section>`;
+    return `<article class="strategy-page general-manual" data-guide-form="basic"><a href="${route('guides')}">‹ 攻略目录</a>
+      <div class="page-title"><h1>基础攻略</h1></div>${printedPanel}<div class="page-title"><h2>游戏内简体中文规则</h2><p>${esc(manual.title)}</p><small>${esc(manual.author)} · ${esc(manual.edition)} · <a href="${esc(manual.sourceUrl)}" target="_blank" rel="noopener">原始来源</a></small></div>
+      <p class="rules">${esc(manual.intro)}</p>
+      <nav class="guide-jumps" aria-label="基础攻略目录">${manual.sections.map(s=>`<a href="${route('guides',season.id,'basic')}/${encodeURIComponent(s.id)}">${esc(s.title)}</a>`).join('')}</nav>
+      ${manual.sections.map(s=>`<section id="guide-${esc(s.id)}" class="panel"><h2>${esc(s.title)}</h2>${s.text?`<p class="rules">${esc(s.text)}</p>`:''}${(s.images||[]).map(p=>`<figure><a href="${esc(p.src)}" target="_blank" rel="noopener" aria-label="打开${esc(p.alt)}完整原图"><img src="${esc(p.src)}" alt="${esc(p.alt)}" width="${p.width}" height="${p.height}" loading="lazy" decoding="async"></a><figcaption>${esc(p.alt)} · 点击查看完整原图</figcaption></figure>`).join('')}</section>`).join('')}</article>`;
   }
   function guideSources(rows) {
     const current=[], archive=[];
@@ -268,7 +281,7 @@
     const versions=reviewVersions.get(reviewLine(card));
     if(!versions)return {entries,other,aliases};
     // Compare rule-bearing fields within one card's history. Reprints can move slots.
-    const fields=['name','kind','type','extraType','range','damage','cost','charge','text','recover','immediateRecover','umbrella','artBlocks','extraSpecial','laceration'];
+    const fields=['name','kind','type','extraType','range','damage','cost','charge','text','recover','immediateRecover','umbrella','artBlocks','extraSpecial','laceration','costLaceration'];
     const face=versions.get(card.id)?.c||card;
     for(const version of versions.values()){
       if(version.c.id===card.id)continue;
@@ -305,7 +318,8 @@
       const roster=[...goddessGroups().values()].map(([f])=>`<a class="roster-item" href="${route('guides',season.id,f.id)}">${image(f.thumb||f.portrait,'')}<span>${esc(goddessName(f))}</span></a>`).join('');
       const legacyPanel=season.id==='re-s1-2'?(window.FuruyoniGuideDecks?.renderHistory?.(cardButton)||''):'';
       return `<article class="strategy-page"><div class="heading"><h1>攻略</h1>${chooser}</div>
-        ${jumps('index',[['roster','选女神'],['examples','看牌表'],['general','通用攻略'],['books','完整文集']])}
+        ${jumps('index',[['basic','基础攻略'],['roster','选女神'],['examples','看牌表'],['general','通用攻略'],['books','完整文集']])}
+        <section id="guide-basic" class="panel"><h2>基础攻略</h2><p>从官方通用说明书了解游戏准备、区域、回合流程和基本动作。</p><a href="${route('guides',season.id,'basic')}">阅读官方通用说明书</a></section>
         <p><a href="yurina-guide.html">摇波（刀） · 再演官方攻略中译</a></p><section id="guide-roster" class="roster-box"><h2>按女神查攻略</h2><div class="roster">${roster}</div></section>
         <section id="guide-examples" class="panel"><h2>有完整牌表的社区构筑</h2><ul class="guide-examples">
           <li><a href="${route('guides','na-s10-2','10_kururu_a2')}/builds">铳／友 · 双柱牌表</a><small>answer · 新幕 S10-2</small></li>
@@ -619,7 +633,7 @@
     document.title=pages[page]+' · '+season.label+' · 散樱乱武';
     captionObserver.disconnect();
     app.classList.toggle('deck-page',page==='decks');
-    app.innerHTML=banner()+(page==='cards'?library():page==='decks'?decks():page==='history'?history():page==='guides'?strategyGuides(next.forms.find(f=>f.id===parts[2])):'<div id="tool"></div>');
+    app.innerHTML=banner()+(page==='cards'?library():page==='decks'?decks():page==='history'?history():page==='guides'?(parts[2]==='basic'?generalManual():strategyGuides(next.forms.find(f=>f.id===parts[2]))):'<div id="tool"></div>');
     applyCardZoom();
     if(page==='cards') renderCards();
     guideImages.disconnect();

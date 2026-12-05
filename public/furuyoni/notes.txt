@@ -1,7 +1,9 @@
 散樱乱武 · 资料来源
 
-简中卡牌与说明书：《散樱乱武 ～绚烂竞演～》v1.0.3、SakuraDuel 2.1.9。
+简中卡牌出自《散樱乱武 ～绚烂竞演～》v1.0.3 和 SakuraDuel 2.1.9。
+基础攻略中的官方简中说明书出自《散樱乱武 ～绚烂竞演～》。https://store.steampowered.com/app/3446770/
 新幕卡表：https://bakafire.main.jp/furuyoni/na/card.html
+裂伤尖刺括号参照ふるよにコモンズ的 NA-24-shisui-O-N-2 牌面描绘。© BakaFire, TOKIAME。https://bakafire.main.jp/furuyoni/na/dl/furuyoni_commons_na.zip
 新幕角色资料：https://main-bakafire.ssl-lolipop.jp/furuyoni/na/character.html
 新幕综合规则：https://main-bakafire.ssl-lolipop.jp/furuyoni/na/dl/furuyoni_comprehensive_rule.pdf
 再演卡表：https://furuyoni.sekiseiro.com/re/cardlist/

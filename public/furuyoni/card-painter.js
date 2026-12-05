@@ -60,7 +60,7 @@
   function faceRules(text='') {
     const body=String(text??'').replace(/^[ \t]*[（(][^\r\n]*[）)][ \t]*(?:\r?\n|$)/gm,'')
       .replace(/([。！？])[ \t]*[（(][^（）()\r\n]*[）)](?=[ \t]*$)/gm,'$1')
-      .replace(/^(【[^】\r\n]+】)[ \t]*(?=(?:(?:我方|对方)?[装气命]|间距|虚|距|灰尘|场外|迷失|资金流|\/\*[^*\r\n]+\*\/)[ \t]*(?:[→↔←]|\/\*[→↔←]\*\/))/gm,'$1\n')
+      .replace(/^(【[^】\r\n]+】)[ \t]*(?=(?:(?:我方|己方|对方|敌方)?[装气命]|间距|虚|距|灰尘|场外|迷失|资金流|\/\*[^*\r\n]+\*\/)[ \t]*(?:[→↔←]|\/\*[→↔←]\*\/))/gm,'$1\n')
       .trim();
     return body.split(/(『[^』]*』|「[^」]*」|《[^》]*》)/g)
       .map((part,i)=>i%2?part:part.replace(/([。！？])(?=(?:若|如果|否则|另外)[^\r\n])/g,'$1\n')).join('');
@@ -71,20 +71,23 @@
     我方装:'s_aura',我方气:'s_flare',我方命:'s_life',对方装:'o_aura',对方气:'o_flare',对方命:'o_life',
     SS:'s_flow',资金流:'s_flow',场外:'outside',游戏外:'outside',迷失:'lost',虚无:'dust','→':'arrow','←':'arrow','↔':'t_arrow'
   };
-  const inlineTerms=/\/\*([^*\r\n]+)\*\/|《[^》]*》|「[^」]*」|攻击距离|距离|装附|装饰|安装|装备|虚拟树|虚路|虚空|虚鱼|虚影|虚幻|生命|致命|命运|命名|命令|使命|气魄|气合|气焰|气势|气息|聚气|气场|天气|运气|种子结晶|资金流|场外|迷失|间距|SS|[装气命虚距→↔]/g;
+  const inlineTerms=/\/\*([^*\r\n]+)\*\/|《[^》]*》|「[^」]*」|攻击距离|距离|装附|装饰|安装|组装|装备|虚拟树|虚路|虚空|虚鱼|虚影|虚幻|生命|致命|命运|命名|命令|使命|气魄|气合|气焰|气势|气息|聚气|气场|天气|运气|种子结晶|资金流|场外|游戏外|迷失|间距|SS|[装气命虚距→↔]/g;
   async function ruleRuns(text='') {
-    text=String(text??'');
-    text=text.replace(/([→↔←])((?:(?:我方|对方)?[装气命]|间距|场外|迷失|资金流|此牌|虚))（([0-5])）/g,'/*$1$3*/$2');
+    text=String(text??'').replace(/\/\*裂伤\*\/([0-9XYx-]+\/[0-9XYx-]+)?/g,(_,damage)=>'{'+(damage||'')+'}');
+    text=text.replace(/([→↔←])((?:(?:我方|己方|对方|敌方)?[装气命]|间距|场外|迷失|资金流|此牌|虚))（([0-5])）/g,'/*$1$3*/$2');
     const runs=[];
-    let offset=0;
+    let offset=0,zoneOwner='',zoneEnd=-1;
     for(const m of text.matchAll(inlineTerms)){
       const term=m[1]?.trim()||m[0];
       const transfer=/^([→↔←])([0-5])$/.exec(term);
-      const owner=!m[1]&&/^[装气命]$/.test(term)&&/(我方|对方|对手)(?:的)?$/.exec(text.slice(offset,m.index));
-      const key=owner?(owner[1]==='我方'?'我方':'对方')+term:term;
+      const zone=!m[1]&&/^[装气命]$/.test(term);
+      const owner=zone&&(/(我方|己方|对方|敌方|对手)(?:的)?$/.exec(text.slice(offset,m.index))||
+        (zoneOwner&&/^[ \t]*(?:、|或|和|与|及|以及)[ \t]*$/.test(text.slice(zoneEnd,m.index))?['',zoneOwner]:null));
+      if(zone){zoneOwner=owner?owner[1]:'我方';zoneEnd=m.index+m[0].length;}
+      const key=(owner?owner[1]+term:term).replace(/^己方/,'我方').replace(/^(敌方|对手)/,'对方');
       const arrow=transfer && (transfer[1]==='↔'?'t_arrow':'arrow')+(transfer[2]==='0'?'':'_'+transfer[2]);
       const gear=/^齿轮([RBGPTXY])$/.exec(key);
-      const path=gear?root+'variant_size/g_'+gears[gear[1]]+'.png':key==='裂伤'?root+'common/laceration.png':arrow?inlineRoot+arrow+'.png':key==='种子结晶'||key==='种子'?root+'common/seed.png':
+      const path=gear?root+'variant_size/g_'+gears[gear[1]]+'.png':arrow?inlineRoot+arrow+'.png':key==='种子结晶'||key==='种子'?root+'common/seed.png':
         Object.hasOwn(glyphs,key)?inlineRoot+glyphs[key]+'.png':'';
       if(!path) continue;
       const start=owner?m.index-owner[0].length:m.index;
@@ -98,18 +101,23 @@
     if(offset<text.length) runs.push({text:text.slice(offset)});
     return Promise.all(runs.map(async part=>({...part,icon:await part.icon})));
   }
-  function wrapRules(g,runs,width,size){
+  function wrapRules(g,runs,width,size,gearCard=false){
     const paragraphs=[[]], measures=new Map();
     for(const part of runs){
       if(part.icon){
         const ratio=part.icon.width/(part.petals?99:part.icon.height);
         const compact=['场外','游戏外','迷失'].includes(part.text);
-        const imageWidth=Math.min(width,compact?size*1.72:part.zone?size*4:size*(part.petals?1.72:1.04)*ratio);
+        const imageWidth=Math.min(width,compact?size*1.72:part.zone?(gearCard?Math.min(size*4,size*1.35*ratio):size*4):size*(part.petals?1.72:1.04)*ratio);
         paragraphs.at(-1).push({...part,width:imageWidth,height:imageWidth/ratio});
       }else{
-        const tokens=part.text.match(/【[^】\r\n]+】|[0-9XY]+(?:[–/－-][0-9XY－]+)+|\d+(?:及(?:以上|以下))?|[\s\S]/gu)||[];
+        const tokens=part.text.match(/【[^】{}\r\n]+】|\{[^{}\s]*\}|[0-9XY]+(?:[–/－-][0-9XY－]+)+|\d+(?:及(?:以上|以下))?|[\s\S]/gu)||[];
         for(const char of tokens){
           if(char==='\n'){paragraphs.push([]);continue;}
+          if(/[{}]/.test(char)){
+            const left=char.startsWith('{'),right=char.endsWith('}'),text=char.replace(/[{}]/g,'');
+            paragraphs.at(-1).push({text,left,right,width:g.measureText(text).width+(left+right)*size*.54});
+            continue;
+          }
           if(!measures.has(char)) measures.set(char,g.measureText(char).width);
           paragraphs.at(-1).push({text:char,width:measures.get(char)});
         }
@@ -148,7 +156,7 @@
         const end=breaks[start],line=[];
         for(const token of tokens.slice(start,end)){
           const last=line.at(-1);
-          if(!token.icon&&last&&!last.icon){last.text+=token.text;last.width+=token.width;}
+          if(!token.icon&&!token.left&&!token.right&&last&&!last.icon&&!last.left&&!last.right){last.text+=token.text;last.width+=token.width;}
           else line.push({...token});
         }
         lines.push(line);start=end;
@@ -214,10 +222,11 @@
     g.drawImage(mark,0,18,563,162,x,y+edge,width,height-edge*2);
     g.drawImage(mark,0,180,563,18,x,y+height-edge,width,edge);
   }
-  function drawRules(g,runs,x,top,width,height,maxSize,conditions=[],effects=[]){
+  function drawRules(g,runs,x,top,width,height,maxSize,conditions=[],effects=[],stripOverhang=58){
     g.textAlign='left';g.textBaseline='top';
     const blocks=[{runs,maxSize},...effects.map(block=>({...block,maxSize})),
       ...conditions.map(block=>({...block,maxSize:30,condition:true}))].filter(block=>block.runs.length || block.mark);
+    const gearCount=effects.filter(b=>b.family==='KiKou'&&b.mark).length;
     let scale=1;
     for(;;){
       let total=0;
@@ -225,13 +234,17 @@
         block.size=block.maxSize*scale;
         g.font='700 '+block.size+'px '+xingKai;
         block.heading=0;
-        block.inset=block.mark?(block.family==='KiKou'?174*width/563*scale:block.family==='Transform'?28:block.family==='KinKi'?54*width/563:65):0;
+        // The crown sits on the top edge. Below it only the narrow left arc occupies the panel.
+        block.gearScale=.90*scale/Math.sqrt(gearCount||1);
+        const kikou=block.family==='KiKou'&&block.mark;
+        block.inset=block.mark?(kikou?32*block.gearScale+7:block.family==='Transform'?28:block.family==='KinKi'?54*width/563:65):0;
         const strip=block.condition&&block.mark;
         let stripHeight=99*scale;
         for(;;){
-          if(strip) block.inset=Math.max(0,120*stripHeight/99-58+10);
-          const textWidth=Math.max(1,width-block.inset);
-          block.lines=block.runs.length?wrapRules(g,block.runs,textWidth,block.size):[];
+          if(strip) block.inset=Math.max(0,120*stripHeight/99-stripOverhang+10);
+          if(gearCount&&!block.mark)block.inset=Math.max(0,165-x);
+          const textWidth=Math.max(1,width-block.inset-(kikou?12:0));
+          block.lines=block.runs.length?wrapRules(g,block.runs,textWidth,block.size,gearCount>0):[];
           block.heights=block.lines.map(line=>Math.max(block.size*1.13,...line.map(part=>part.height||0)));
           block.height=block.heights.reduce((sum,value)=>sum+value,0);
           block.boxHeight=block.mark?Math.max((strip?99:54)*scale,block.heading+block.height+12*scale):block.height+(block.condition?8:0);
@@ -241,10 +254,11 @@
         if(strip&&block.boxHeight>150) total=Infinity;
         if(block.mark&&block.family==='KinKi')
           block.boxHeight=Math.max(block.mark.height*width/563*scale,block.height+56*width/563*scale);
-        if(block.mark&&block.family==='KiKou')
-          block.boxHeight=Math.max(block.recipe.height*width/563*scale,block.height+12*scale);
-        block.gearScale=width/563*scale;
-        block.gap=block.gear?76*block.gearScale:0;
+        if(kikou){
+          block.heading=17*block.gearScale;
+          block.boxHeight=Math.max(block.recipe.height*width/563*scale,105*block.gearScale,block.heading+block.height+12*scale);
+        }
+        block.gap=kikou?Math.max(0,83*block.gearScale-(block===blocks[0]?40:0)):0;
         total+=block.gap;
         total+=block.boxHeight;
       }
@@ -263,17 +277,17 @@
       const end=y+boxHeight;
       const ink=g.fillStyle;
       if(mark){
-        if(condition) recoveryStrip(g,mark,x-58,y,width+85,boxHeight);
+        if(condition) recoveryStrip(g,mark,x-stripOverhang,y,width+stripOverhang+27,boxHeight);
         else if(family==='KinKi') g.drawImage(mark,x-10*width/563,y,582*width/563,boxHeight);
         else if(family==='KiKou') gearFrame(g,mark,x,y,width,boxHeight);
         else g.drawImage(mark,x,y,width,boxHeight);
         if(family==='KiKou'){
-          g.drawImage(gear,x-30*gearScale,y-71*gearScale,209*gearScale,183*gearScale);
+          g.drawImage(gear,x-30*gearScale,y-80*gearScale,209*gearScale,183*gearScale);
           gearIcons.forEach((icon,i)=>{
             const [left,top]=recipe.gems[i].position;
             const ratio=Math.min(25/icon.width,25/icon.height)*gearScale;
             const w=icon.width*ratio,h=icon.height*ratio;
-            g.drawImage(icon,x+left*gearScale+(25*gearScale-w)/2,y+top*gearScale+(25*gearScale-h)/2,w,h);
+            g.drawImage(icon,x+left*gearScale+(25*gearScale-w)/2,y+(top-9)*gearScale+(25*gearScale-h)/2,w,h);
           });
         }else if(family==='KinKi'){
           g.fillStyle='#fff4ea';
@@ -290,7 +304,7 @@
       }
       g.font='700 '+size+'px '+xingKai;
       lines.forEach((line,i)=>{
-        let next=x+(mark?inset:0);
+        let next=x+inset;
         for(const part of line){
           if(part.icon){
             const imageY=y+(heights[i]-part.height)/2;
@@ -298,8 +312,12 @@
             if(part.petals) g.drawImage(part.icon,0,17,part.icon.width,99,next,imageY,part.width,part.height);
             else g.drawImage(part.icon,next,imageY,part.width,part.height);
             if(part.reversed) g.restore();
-          }else {
-            g.fillText(part.text,next,y+(heights[i]-size*1.13)/2,part.width||width);
+          }else{
+            const cy=y+heights[i]/2;
+            const left=part.left?size*.54:0, right=part.right?size*.54:0;
+            if(part.left)thorn(g,next,cy-size*.54,size*.56,size*1.08);
+            if(part.right)thorn(g,next+part.width,cy-size*.54,-size*.56,size*1.08);
+            g.fillText(part.text,next+left,cy-size*1.13/2,part.width-left-right||width);
           }
           next+=part.width;
         }
@@ -359,14 +377,19 @@
         rangeX+=Math.max(metrics.width,metrics.actualBoundingBoxRight)+16;
       }
       g.textAlign='center';g.font='italic 900 70px '+cardSerif;
-      state.damage.forEach((value,j)=>g.fillText(value,j?101:54,(i?919:737)+j*38,65));
+      if(type==='attack'&&c.laceration){
+        g.save();g.translate(5,(i?919:737)-903*.8);g.scale(.8,.8);
+        markedDamage(g,c.damage?c.damage.split('/'):state.damage);
+        g.restore();
+      }else state.damage.forEach((value,j)=>g.fillText(value,j?101:54,(i?919:737)+j*38,65));
       const marker=i?opened:closed, top=i?817:665;
       if(marker)g.drawImage(marker,144,top+10,72,72);
       drawRules(g,states[i],224,top+9,480,i?138:(conditions.length?78:140),34);
     });
     if(conditions.length)drawRules(g,[],162,752,530,63,34,conditions);
     g.textAlign='center';g.textBaseline='middle';
-    if(flare&&c.cost!==''){g.font='900 64px '+cardSerif;g.fillText(String(c.cost),685,37,72);}
+    if(flare&&c.costLaceration)markedCost(g,c.cost);
+    else if(flare&&c.cost!==''){g.font='900 64px '+cardSerif;g.fillText(String(c.cost),685,37,72);}
     g.font='600 22px '+xingKai;g.fillText(footerLine(c,formName),390,988,592);
     return true;
   }
@@ -420,7 +443,7 @@
       return {title:match?.[1]||'',body:match?.[2]||text};
     });
     const [art,frame,rules]=await Promise.all([
-      load(c.art||c.image),artPart('variant_size/transform_frame'),Promise.all(sections.map(section=>ruleRuns(section.body.replace(/([^\n])(?=(?:(?:我方|对方)?[装气命]|虚|间距|距)[→↔←])/g,'$1\n')))),cardFonts
+      load(c.art||c.image),artPart('variant_size/transform_frame'),Promise.all(sections.map(section=>ruleRuns(section.body.replace(/([^\n])(?=(?:(?:我方|己方|对方|敌方)?[装气命]|虚|间距|距)[→↔←])/g,'$1\n')))),cardFonts
     ]);
     if(stamp.get(canvas)!==token) return false;
     if(resolution===733) resolution=1024;
@@ -448,8 +471,45 @@
     g.fillText(footerLine(c,formName),512,700,880);
     return true;
   }
+  // Traced from the closing thorn on Commons NA-24-shisui-O-N-2, reflected for the opening mark.
+  const thornShape=new Path2D('M 74 0 Q 58 8 52 16 Q 52 22 41 29 Q 46 31 41 37 Q 38 46 32 42 Q 27 39 22 39 Q 13 37 0 18 Q 4 34 16 48 Q 17 44 24 46 Q 30 46 37 55 Q 42 61 47 61 Q 52 70 36 73 Q 45 75 51 81 Q 62 83 70 90 Q 84 99 100 100 Q 79 91 74 85 Q 62 78 56 71 Q 52 65 59 60 Q 38 53 47 40 Q 50 33 58 30 Q 56 17 74 0 Z');
+  function thorn(g,x,y,w,h,outline=false){
+    g.save();g.translate(x,y);g.scale(w/100,h/100);
+    g.lineJoin='round';
+    if(outline){g.lineWidth=8;g.strokeStyle='#fff9f0';g.stroke(thornShape);}
+    g.lineWidth=outline?2:5;g.strokeStyle=g.fillStyle;g.stroke(thornShape);
+    g.fill(thornShape);g.restore();
+  }
+  function markedDamage(g,values){
+    if(!values.some(v=>String(v).trim()))return;
+    g.fillStyle='#231d24';
+    thorn(g,5,854,53,73,true);
+    thorn(g,177,902,-53,73,true);
+    g.font='italic 900 78px '+cardSerif;
+    values.slice(0,2).forEach((v,i)=>g.fillText(v,i?109:59,i?939:890,43));
+  }
+  function markedCost(g,cost){
+    if(!cost)return;
+    g.fillStyle='#231d24';
+    thorn(g,629,12,38,52,true);
+    thorn(g,730,12,-38,52,true);
+    g.font='900 54px '+cardSerif;
+    g.fillText(cost,682,38,35);
+  }
+  function damageFields(c) {
+    const damage=String(c.damage??'').trim(),cost=String(c.cost??'').trim();
+    const marked=s=>s.includes('/*裂伤*/')||/^\{[^{}]+\}$/.test(s);
+    const clean=s=>s.replace(/\/\*裂伤\*\/|[{}]/g,'').trim();
+    return {damage:clean(damage),cost:clean(cost),
+      laceration:Boolean(c.laceration||marked(damage)),costLaceration:Boolean(c.costLaceration||marked(cost))};
+  }
+  function printedFields(c){
+    const {damage,cost,laceration,costLaceration}=damageFields(c);
+    const format=(value,mark)=>value&&mark?'{'+value+'}':value;
+    return {damage:format(damage,laceration),cost:format(cost,costLaceration)};
+  }
   async function draw(canvas,c,formName='',resolution=733,requireImages=false) {
-    c=effectText(c);
+    c={...effectText(c),...damageFields(c)};
     const token={};stamp.set(canvas,token);
     if(c.type==='任务牌') return drawMission(canvas,c,formName,resolution,token);
     if(c.type==='命运牌') return drawFortune(canvas,c,formName,resolution,token);
@@ -463,13 +523,13 @@
     const adagami=c.extraType==='神座牌';
     const mainFrame=adagami?{attack:'adagami/attack_adagami',action:'adagami/action_adgami',enhance:'adagami/enhance_adagami'}[type]:
       /^不定/.test(c.type)?'common/variable':'common/'+type;
-    const [art,frame,corner,sub,runs,conditions,effects,badge,laceration]=await Promise.all([
+    const [art,frame,corner,sub,runs,conditions,effects,badge]=await Promise.all([
       load(c.art || c.image),part(mainFrame),special?part(adagami?'adagami/flare_adagami':'common/flare'):
         extra?part(adagami?'adagami/extend_adgami':'common/extend'):null,
       /对应/.test(c.type)?part(adagami?'sc/reaction_adagami_sc':'sc/reaction_sc'):
         /全力/.test(c.type)?part(adagami?'sc/throughout_adagami_sc':'sc/throughout_sc'):null,
       ruleRuns(blocks.length?'':faceRules(c.text)),loadRecovery(c),Promise.all(blocks.map(block=>loadRuleArt(block,adagami))),
-      c.extraType==='毒牌'?part('sc/poison_sc'):null,/\/\*裂伤\*\//.test(c.damage)?part('common/laceration'):null,cardFonts
+      c.extraType==='毒牌'?part('sc/poison_sc'):null,cardFonts
     ]);
     if(stamp.get(canvas)!==token)return false;
     if(requireImages&&(!art||!frame||(special||extra)&&!corner||/对应|全力/.test(c.type)&&!sub))
@@ -512,23 +572,30 @@
       }
       g.fillText(String(value),x,y,width);
     }
-    if(special&&c.cost==='市价'){
+    if(special&&c.costLaceration)markedCost(g,c.cost);
+    else if(special&&c.cost==='市价'){
       number('市',685,22,33,63);
       number('价',685,52,33,63);
     }else if(special)number(c.cost,685,37,64,72);
     const range=Array.isArray(c.range)?c.range.join('、'):c.range;
     if(range){g.textAlign='left';number(range,106,41,60,288,'range');g.textAlign='center';}
-    if(type==='attack'&&c.damage){
-      const values=String(c.damage).replace(/\/\*裂伤\*\//g,'裂伤').split('/');
-      values.slice(0,2).forEach((value,i)=>{
+    if(type==='attack'){
+      const values=c.damage.split('/');
+      if(c.laceration)markedDamage(g,values);
+      else values.slice(0,2).forEach((value,i)=>{
         const x=i?121:61,y=i?952:903;
-        if(value.includes('裂伤')&&laceration) g.drawImage(laceration,x-39,y-47,78,93);
-        number(value.replace(/裂伤/g,''),x,y,86,72,'damage');
+        number(value,x,y,86,72,'damage');
       });
     }
     if(type==='enhance')number(c.charge,86,895,80,72);
     g.fillStyle='#30232e';
-    drawRules(g,runs,162,722,530,233,34,conditions,effects);
+    // Reserve the outer tip of the damage thorn, including beside a recovery strip.
+    if(type==='attack'&&c.laceration)drawRules(g,runs,182,722,510,233,34,conditions,effects,0);
+    else if(effects.some(b=>b.family==='KiKou'&&b.mark)){
+      const left=type==='action'?150:162;
+      drawRules(g,runs,left,715,700-left,246,44,conditions,effects);
+    }
+    else drawRules(g,runs,162,722,530,233,34,conditions,effects);
     g.textAlign='center';g.textBaseline='middle';g.font='600 22px '+xingKai;g.fillStyle='#49384b';
     g.fillText(footerLine(c,formName),390,988,592);
     return true;
@@ -637,5 +704,5 @@
     for(const frame of ['common/attack','common/action','common/enhance','common/flare','sc/reaction_sc','sc/throughout_sc'])
       load(root+frame+'.png');
   }
-  globalThis.CardPainter={draw,deckCanvas,deckImage,cardSizeFor,preloadFrames,missionFrame,modificationFrame,canRecover,recovery,effectText,artFallback};
+  globalThis.CardPainter={draw,deckCanvas,deckImage,cardSizeFor,preloadFrames,missionFrame,modificationFrame,canRecover,recovery,effectText,artFallback,damageFields,printedFields};
 })();

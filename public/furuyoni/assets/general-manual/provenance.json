@@ -1,0 +1,9 @@
+{
+  "source": "Furuyoni Digital / furuyoni_digital_Data/resources.assets and unrelease bundle / Pages/zh",
+  "sourceUrl": "https://store.steampowered.com/app/3446770/",
+  "extracted": "2026-12-05",
+  "processing": "原始透明图片在纯白底上合成，使用无损 WebP；文本按 Pages/zh 原文转录，仅将 label 标记变为普通标题。",
+  "sourceTextSha256": "0d614e4d19f44e7e20bf55b77ed271e5246375cb8501cb8254025ca0adffe7be",
+  "imagePages": 8,
+  "sections": 19
+}
