@@ -216,7 +216,10 @@ header{background:#211d30;color:#fff;border-bottom:2px solid #ac7691}.header-inn
 .guide-deck-preview canvas{display:block;width:100%;height:auto;margin:.6rem 0}
 .guide-deck-actions{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap}.guide-deck-actions code{overflow-wrap:anywhere;user-select:all}
 
-.deck-image-zoom{display:block;width:100%;padding:0;background:none;border:0;cursor:zoom-in}.large-deck-image{overflow:auto;max-height:80vh}.large-deck-image canvas{display:block;width:auto;max-width:none}
+.deck-image-zoom{display:block;width:100%;padding:0 0 .6rem;background:none;border:0;cursor:zoom-in;color:var(--quiet)}
+dialog:has(.large-deck-image){width:min(96vw,1500px);padding:36px 12px 12px}
+.guide-zoom-tools{display:flex;gap:.45rem;margin:.5rem 0}.guide-zoom-tools button{padding:.4rem .65rem}.guide-zoom-tools [aria-pressed=true]{background:#483147;color:white}
+.large-deck-image{overflow:auto;max-height:65dvh}.large-deck-image canvas{display:block;height:auto;max-width:none}
 
 .general-manual figure{margin:1rem 0}.general-manual figure img{display:block;width:100%;height:auto;max-width:1100px;margin:auto;background:#fff}.general-manual figcaption{margin-top:.4rem;color:var(--quiet);font-size:.85rem}.general-manual section{scroll-margin-top:1rem}.general-manual .page-title p{margin-bottom:.4rem}
 

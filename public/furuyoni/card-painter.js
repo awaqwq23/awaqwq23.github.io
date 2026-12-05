@@ -704,8 +704,9 @@
     }
     return canvas;
   }
+  const hdDeckCanvas=(panels,seasonLabel,name)=>deckCanvas(panels,seasonLabel,name,3);
   async function deckImage(panels,seasonLabel,name) {
-    const canvas=await deckCanvas(panels,seasonLabel,name,3);
+    const canvas=await hdDeckCanvas(panels,seasonLabel,name);
     return new Promise((resolve,reject)=>canvas.toBlob(blob=>{
       canvas.width=canvas.height=0;
       blob?resolve(blob):reject(new Error('导出卡组图片失败'));
@@ -715,5 +716,5 @@
     for(const frame of ['common/attack','common/action','common/enhance','common/flare','sc/reaction_sc','sc/throughout_sc'])
       load(root+frame+'.png');
   }
-  globalThis.CardPainter={draw,deckCanvas,deckImage,cardSizeFor,preloadFrames,missionFrame,modificationFrame,canRecover,recovery,effectText,artFallback,damageFields,printedFields};
+  globalThis.CardPainter={draw,deckCanvas,hdDeckCanvas,deckImage,cardSizeFor,preloadFrames,missionFrame,modificationFrame,canRecover,recovery,effectText,artFallback,damageFields,printedFields};
 })();

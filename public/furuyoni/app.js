@@ -322,9 +322,9 @@
         <section id="guide-basic" class="panel"><h2>基础攻略</h2><p>从官方通用说明书了解游戏准备、区域、回合流程和基本动作。</p><a href="${route('guides',season.id,'basic')}">阅读官方通用说明书</a></section>
         <p><a href="yurina-guide.html">摇波（刀） · 再演官方攻略中译</a></p><section id="guide-roster" class="roster-box"><h2>按女神查攻略</h2><div class="roster">${roster}</div></section>
         <section id="guide-examples" class="panel"><h2>有完整牌表的社区构筑</h2><ul class="guide-examples">
-          <li><a href="${route('guides','na-s10-2','10_kururu_a2')}/builds">铳／友 · 双柱牌表</a><small>answer · 新幕 S10-2</small></li>
-          <li><a href="${route('guides','re-s1-2','11_thallya_a1')}/builds">书／新／橇 · 3Pick</a><small>あかさき · 再演 S1 原文，S1-2 牌表适配</small></li>
-          <li><a href="${route('guides','re-s1-2','04_tokoyo_a1')}/builds">伞／笛 · 双柱牌表</a><small>Adrian · 再演 S1 投稿，S1-2 牌表适配</small></li></ul></section>
+          <li><a href="${route('guides','na-s10-2','10_kururu_a2')}/record-source-1">铳／友 · 双柱牌表</a><small>answer · 新幕 S10-2</small></li>
+          <li><a href="${route('guides','re-s1-2','11_thallya_a1')}/record-akasaki-20260524">书／新型／橇 · 3Pick</a><small>あかさき · 再演 S1 原文，S1-2 牌表适配</small></li>
+          <li><a href="${route('guides','re-s1-2','04_tokoyo_a1')}/record-source-0">伞／笛 · 双柱牌表</a><small>Adrian · 再演 S1 投稿，S1-2 牌表适配</small></li></ul></section>
         ${legacyPanel}<section id="guide-general" class="panel"><h2>通用攻略</h2>${guideSources(src.general)}</section>
         <section id="guide-books" class="panel"><h2>完整文集与系列</h2>${guideSources(src.collections)}</section>
         <section class="panel"><h2>来源与致谢</h2><p>感谢碩星楼、各攻略作者和牌表投稿者。</p></section></article>`;
@@ -427,26 +427,56 @@
       paintGuideDeck(target);
     }
   });
+  dlg.addEventListener('close',()=>{
+    if(!dlg.open) for(const canvas of dlg.querySelectorAll('.large-deck-image canvas')) canvas.width=canvas.height=0;
+  });
+  async function openGuideImage(panels,seasonLabel,name){
+    const title=name+' · '+seasonLabel;
+    modal('<b>'+esc(title)+'</b><div class="guide-zoom-tools" role="group" aria-label="缩放卡组图"></div><div class="large-deck-image" tabindex="0" aria-label="高清卡组图，可上下左右滚动">正在绘制高清卡组图…</div>',title+' · 高清卡组图');
+    const view=dlg.querySelector('.large-deck-image'),tools=dlg.querySelector('.guide-zoom-tools');
+    try{
+      const canvas=await CardPainter.hdDeckCanvas(panels,seasonLabel,name);
+      if(!dlg.open||!view.isConnected){canvas.width=canvas.height=0;return;}
+      canvas.setAttribute('role','img');
+      canvas.setAttribute('aria-label',title+' · 高清卡组图');
+      view.replaceChildren(canvas);
+      for(const [label,width] of [['适应宽度','100%'],['放大','1900px'],['原尺寸',canvas.width+'px']]){
+        const button=document.createElement('button');
+        button.type='button';button.textContent=label;
+        button.onclick=()=>{
+          // Keep the current row and card in view when switching magnification.
+          const x=(view.scrollLeft+view.clientWidth/2)/canvas.clientWidth,y=view.scrollTop/canvas.clientHeight;
+          canvas.style.width=width;
+          view.scrollLeft=x*canvas.clientWidth-view.clientWidth/2;view.scrollTop=y*canvas.clientHeight;
+          for(const b of tools.children)b.setAttribute('aria-pressed',String(b===button));
+        };
+        tools.append(button);
+      }
+      canvas.style.width='100%';
+      tools.children[1].click();
+    }catch(err){
+      view.textContent=err.message+' ';
+      const retry=document.createElement('button');
+      retry.textContent='重新加载高清图';
+      retry.onclick=()=>openGuideImage(panels,seasonLabel,name);
+      view.append(retry);
+    }
+  }
   async function paintGuideDeck(target){
     try{
       const d=C.decode(D,target.dataset.guideCode);
       const ownerSeason=D.seasons.find(s=>s.id===d.season);
-      const canvas=await CardPainter.deckCanvas(deckPanels(d,ownerSeason),ownerSeason.label,target.dataset.label,.8);
+      const args=[deckPanels(d,ownerSeason),ownerSeason.label,target.dataset.label];
+      const scale=Math.min(1.5,Math.max(1,target.clientWidth*(window.devicePixelRatio||1)/1900));
+      const canvas=await CardPainter.deckCanvas(...args,scale);
       canvas.setAttribute('role','img');
       canvas.setAttribute('aria-label',target.dataset.label+' · 卡组图片');
       const zoom=document.createElement('button');
       zoom.type='button';
       zoom.className='deck-image-zoom';
       zoom.setAttribute('aria-label','放大卡组图：'+target.dataset.label);
-      zoom.append(canvas);
-      zoom.onclick=()=>{
-        modal('<div class="large-deck-image" tabindex="0" aria-label="完整卡组图，可左右滚动"></div>',target.dataset.label+' · 完整卡组图');
-        const large=document.createElement('canvas');
-        large.width=canvas.width;large.height=canvas.height;large.setAttribute('role','img');
-        large.setAttribute('aria-label',canvas.getAttribute('aria-label'));
-        large.getContext('2d').drawImage(canvas,0,0);
-        dlg.querySelector('.large-deck-image').append(large);
-      };
+      zoom.append(canvas,'点击查看高清图');
+      zoom.onclick=()=>openGuideImage(...args);
       target.replaceChildren(zoom);
     }catch(err){
       target.textContent=err.message+' ';
@@ -764,7 +794,7 @@
     const group=goddessGroups().get(form.base);
     const key=group?.[0].id!==formId && part==='builds' && lookup(formId) ? 'builds-'+formId : part;
     const target=document.getElementById('guide-'+key);
-    const section=target?.closest('.strategy-page section[id],.strategy-page .review-row,.strategy-page .guide-decks[id]');
+    const section=target?.closest('.strategy-page section[id],.strategy-page .review-row,.strategy-page .guide-decks[id],.strategy-page [data-guide-record]');
     if(!section) return false;
     for(let parent=section.parentElement;parent;parent=parent.parentElement) if(parent.tagName==='DETAILS') parent.open=true;
     section.scrollIntoView();
