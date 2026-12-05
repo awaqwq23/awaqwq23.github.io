@@ -489,7 +489,7 @@
     if(!target.querySelector('canvas')) target.textContent='正在生成预览…';
     previewTimer=setTimeout(async()=>{
       try {
-        const scale=Math.min(1,Math.max(.5,target.clientWidth/1900));
+        const scale=Math.min(2,Math.max(1,target.clientWidth*(window.devicePixelRatio||1)/1900));
         const canvas=await CardPainter.deckCanvas(panels,seasonLabel,name,scale);
         if(revision!==previewRevision||!target.isConnected) return;
         canvas.setAttribute('role','img');
@@ -540,7 +540,7 @@
     ).join('');
     const zoom=zoomControls();
     const imagePreview='<section class="deck-preview-box"><h3>卡组图片预览</h3><div id="deck-preview" aria-live="polite">选牌后显示卡组图片。</div></section>';
-    return `<div class="page-title"><span class="eyebrow">${esc(season.label)}</span><h1>组卡工坊</h1></div><div class="builder-layout"><aside class="panel"><h2>选择女神</h2><div class="tabs">${[2,3].map(n=>`<button data-mode="${n}" class="${d.mode===n?'active':''}">${n===2?'双':'三'}女神</button>`).join('')}</div>${choiceTable(d)}</aside><section class="panel deck-main"><div class="heading"><h2>构筑牌组</h2><div class="deck-toolbar"><span>${d.forms.length} / ${d.mode} 位女神</span>${group.some(id=>lookup(id)?.base==='11')?thallyaToggle():''}${group.length?zoom:''}</div></div>${group.length?`${duos.length>1?`<div class="tabs wrap">${duos.map((p,i)=>`<button data-pair="${i}" class="${i===pairIndex?'active':''}">${p.map(x=>esc(lookup(x).name)).join(' · ')}</button>`).join('')}</div>`:''}<div class="heading"><b id="deck-counts">${deckCounts(selected)}</b><div class="actions">${btn('清空本组','clear-pair')}<button type="button" data-act="export-deck" class="primary" ${exportable(d)&&!exportBusy?'':'disabled'}>导出卡组图片</button></div></div><p class="hint">点按选牌。触屏长按、鼠标按住右键可查看大图。</p>${galleries}${imagePreview}`:'<p class="empty">请先选择女神</p>'}</section></div>
+    return `<div class="page-title"><span class="eyebrow">${esc(season.label)}</span><h1>组卡工坊</h1></div><div class="builder-layout"><aside class="panel"><h2>选择女神</h2><div class="tabs">${[2,3].map(n=>`<button data-mode="${n}" class="${d.mode===n?'active':''}">${n===2?'双':'三'}女神</button>`).join('')}</div>${choiceTable(d)}</aside><section class="panel deck-main"><div class="heading"><h2>构筑牌组</h2><div class="deck-toolbar"><span>${d.forms.length} / ${d.mode} 位女神</span>${group.some(id=>lookup(id)?.base==='11')?thallyaToggle():''}${group.length?zoom:''}</div></div>${group.length?`${duos.length>1?`<div class="tabs wrap">${duos.map((p,i)=>`<button data-pair="${i}" class="${i===pairIndex?'active':''}">${p.map(x=>esc(lookup(x).name)).join(' · ')}</button>`).join('')}</div>`:''}<div class="heading deck-build-actions"><b id="deck-counts">${deckCounts(selected)}</b><div class="actions">${btn('清空本组','clear-pair')}<button type="button" data-act="export-deck" class="primary" ${exportable(d)&&!exportBusy?'':'disabled'}>导出高清图片</button></div></div><p class="hint">点按选牌。触屏长按、鼠标按住右键可查看大图。</p>${galleries}${imagePreview}`:'<p class="empty">请先选择女神</p>'}</section></div>
     <section class="panel share"><div class="heading"><h2>保存与分享</h2></div><div class="actions"><input id="deckname" maxlength="50" placeholder="卡组名称（选填）" aria-label="卡组名称" value="${esc(d.name||'')}">${btn('保存卡组','save','primary')}${btn('生成分享码','share')}</div><div class="actions"><input id="code" placeholder="粘贴分享码" aria-label="分享码" spellcheck="false">${btn('导入卡组','import')}${btn('复制','copy')}</div><div id="saved"></div></section>`;
   }
   function saved() { try{return JSON.parse(localStorage.getItem('furuyoni.saved.v1')||'[]')}catch{return []} }
@@ -734,13 +734,14 @@
         const panels=deckPanels(d);
         exportBusy=true;
         t.disabled=true;
+        t.textContent='正在生成高清图片…';
         try {
           const blob=await CardPainter.deckImage(panels,season.label,label);
           window.FuruyoniTools.download(blob,title.replace(/[<>:"/\\|?*]/g,'-')+'.png');
         } finally {
           exportBusy=false;
           const button=$('[data-act="export-deck"]');
-          if(button) button.disabled=!exportable(getDraft());
+          if(button){button.disabled=!exportable(getDraft());button.textContent='导出高清图片';}
         }
         return;
       }

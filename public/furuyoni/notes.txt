@@ -11,4 +11,4 @@
 角色组件：BakaFire、TOKIAME、ふるよに再演コモンズ。https://furuyoni.sekiseiro.com/re/add-contents/commons/
 官方卡评：碩星楼。https://furuyoni.sekiseiro.com/re/strategy/
 社区投稿：水稻组卡器及各条投稿的署名作者。https://github.com/bennyhe/FuruyoniRandom
-字样目录：华康行楷体 W5（DFXingKai SC2 W5）。https://www.dynacw.com.cn/fileupload/downfile/202603_DynaCatalogSC_v2.pdf#page=16
+卡牌小字采用霞鹜文楷 Medium（LXGW WenKai Medium），网页字库按 SIL OFL 1.1 分发，许可见 assets/fonts/LXGW-WenKai-OFL.txt。https://github.com/lxgw/LxgwWenKai

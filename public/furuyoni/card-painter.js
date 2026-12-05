@@ -29,13 +29,10 @@
   const footerLine=(c,owner)=>[c.author??(c.id?'':owner),c.footer??c.printedNumber??c.id].filter(Boolean).join('  ·  ');
   const serif='"Noto Serif SC","Source Han Serif SC","Songti SC",SimSun,serif';
   const sans='"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif';
-  const xingKai='"DF XingKai W5",'+serif;
+  const cardText='"Card WenKai Medium",'+serif;
   const cardSerif='"Noto Serif SC Card",'+serif;
   const cardFonts=Promise.allSettled([
-    new FontFace('DF XingKai W5',[
-      'DFXingKai SC2 W5','DFXingKaiSC2-W5','DFXingKai Std W5','DFXingKaiStd-W5',
-      'DFXingKai W5','DFXingKai-W5','DFXingKaiW5-GB','DFPXingKaiW5-GB','华康行楷体 W5','华康行楷体W5','華康行楷體 W5','華康行楷體W5'
-    ].map(name=>'local("'+name+'")').join(','),{weight:'100 900'}),
+    new FontFace('Card WenKai Medium','url(assets/fonts/card-wenkai-medium.woff2)',{weight:'500'}),
     new FontFace('Noto Serif SC Card','url(assets/fonts/card-serif-black.woff2)',{weight:'900'})
   ].map(font=>font.load().then(loaded=>document.fonts.add(loaded))));
   const canRecover=c=>(c.kind==='special'||c.kind==='extra'&&c.extraSpecial)&&!['任务牌','命运牌','变形牌','改装零件'].includes(c.type);
@@ -101,6 +98,23 @@
     if(offset<text.length) runs.push({text:text.slice(offset)});
     return Promise.all(runs.map(async part=>({...part,icon:await part.icon})));
   }
+  const ruleWidth=.96;
+  // At 34 px the inner stroke thickens the ink by 0.5 px per side.
+  // The outer stroke leaves a visible 3 px halo beyond that ink.
+  function paintRuleText(g,text,x,y,width,size) {
+    if(!text || width<=0) return;
+    g.save();
+    const ink=g.fillStyle;
+    g.lineJoin='round';
+    g.strokeStyle=ink.startsWith('#fff')?'#352633':'#fffefa';
+    g.lineWidth=7*size/34;
+    g.strokeText(text,x,y,width);
+    g.strokeStyle=ink;
+    g.lineWidth=size/34;
+    g.strokeText(text,x,y,width);
+    g.fillText(text,x,y,width);
+    g.restore();
+  }
   function wrapRules(g,runs,width,size,gearCard=false){
     const paragraphs=[[]], measures=new Map();
     for(const part of runs){
@@ -115,10 +129,10 @@
           if(char==='\n'){paragraphs.push([]);continue;}
           if(/[{}]/.test(char)){
             const left=char.startsWith('{'),right=char.endsWith('}'),text=char.replace(/[{}]/g,'');
-            paragraphs.at(-1).push({text,left,right,width:g.measureText(text).width+(left+right)*size*.54});
+            paragraphs.at(-1).push({text,left,right,width:g.measureText(text).width*ruleWidth+(left+right)*size*.54});
             continue;
           }
-          if(!measures.has(char)) measures.set(char,g.measureText(char).width);
+          if(!measures.has(char)) measures.set(char,g.measureText(char).width*ruleWidth);
           paragraphs.at(-1).push({text:char,width:measures.get(char)});
         }
       }
@@ -232,7 +246,7 @@
       let total=0;
       for(const block of blocks){
         block.size=block.maxSize*scale;
-        g.font='700 '+block.size+'px '+xingKai;
+        g.font='500 '+block.size+'px '+cardText;
         block.heading=0;
         // The crown sits on the top edge. Below it only the narrow left arc occupies the panel.
         block.gearScale=.90*scale/Math.sqrt(gearCount||1);
@@ -302,7 +316,7 @@
         g.fillRect(x,y,width,1.5);
         y+=8;
       }
-      g.font='700 '+size+'px '+xingKai;
+      g.font='500 '+size+'px '+cardText;
       lines.forEach((line,i)=>{
         let next=x+inset;
         for(const part of line){
@@ -317,7 +331,7 @@
             const left=part.left?size*.54:0, right=part.right?size*.54:0;
             if(part.left)thorn(g,next,cy-size*.54,size*.56,size*1.08);
             if(part.right)thorn(g,next+part.width,cy-size*.54,-size*.56,size*1.08);
-            g.fillText(part.text,next+left,cy-size*1.13/2,part.width-left-right||width);
+            paintRuleText(g,part.text,next+left,cy-size*1.13/2,part.width-left-right,size);
           }
           next+=part.width;
         }
@@ -342,7 +356,7 @@
     g.textAlign='center';g.textBaseline='middle';g.font='900 41px '+cardSerif;
     g.fillText(c.name,366.5,70,500);
     runs.forEach((row,i)=>drawRules(g,row,203,156+i*211,474,103,34));
-    g.textAlign='center';g.textBaseline='middle';g.font='600 20px '+xingKai;
+    g.textAlign='center';g.textBaseline='middle';g.font='500 20px '+cardText;
     g.fillText(footerLine(c,formName),366.5,998,595);
     return true;
   }
@@ -390,7 +404,7 @@
     g.textAlign='center';g.textBaseline='middle';
     if(flare&&c.costLaceration)markedCost(g,c.cost);
     else if(flare&&c.cost!==''){g.font='900 64px '+cardSerif;g.fillText(String(c.cost),685,37,72);}
-    g.font='600 22px '+xingKai;g.fillText(footerLine(c,formName),390,988,592);
+    g.font='500 22px '+cardText;g.fillText(footerLine(c,formName),390,988,592);
     return true;
   }
   const missionFrame=c=>{
@@ -412,7 +426,7 @@
     g.font='900 60px '+cardSerif;g.fillText(c.name,W/2,69,W-110);
     g.fillStyle='#352535';
     drawRules(g,runs,97,172,535,190,36);
-    g.textAlign='center';g.textBaseline='middle';g.font='600 24px '+xingKai;
+    g.textAlign='center';g.textBaseline='middle';g.font='500 24px '+cardText;
     g.fillText(footerLine(c,formName),W/2,983,W-110);
     return true;
   }
@@ -433,7 +447,7 @@
     g.font='800 62px '+cardSerif;g.fillText(c.name,W/2,76,W-130);
     g.font='700 24px '+sans;g.fillText('命运牌',W/2,173,W-180);
     drawRules(g,runs.map(run=>({...run,zone:false})),114,224,795,355,43);
-    g.textAlign='center';g.textBaseline='middle';g.font='600 24px '+xingKai;
+    g.textAlign='center';g.textBaseline='middle';g.font='500 24px '+cardText;
     g.fillText(footerLine(c,formName),W/2,624,W-170);
     return true;
   }
@@ -467,7 +481,7 @@
       drawRules(g,runs.map(run=>({...run,zone:false})),302,sectionY+headingHeight+9,420,sectionHeight-headingHeight-21,26);
       sectionY+=sectionHeight+gap;
     });
-    g.textAlign='center';g.textBaseline='middle';g.font='600 21px '+xingKai;g.fillStyle='#fff4ec';
+    g.textAlign='center';g.textBaseline='middle';g.font='500 21px '+cardText;g.fillStyle='#fff4ec';
     g.fillText(footerLine(c,formName),512,700,880);
     return true;
   }
@@ -596,16 +610,13 @@
       drawRules(g,runs,left,715,700-left,246,44,conditions,effects);
     }
     else drawRules(g,runs,162,722,530,233,34,conditions,effects);
-    g.textAlign='center';g.textBaseline='middle';g.font='600 22px '+xingKai;g.fillStyle='#49384b';
+    g.textAlign='center';g.textBaseline='middle';g.font='500 22px '+cardText;g.fillStyle='#49384b';
     g.fillText(footerLine(c,formName),390,988,592);
     return true;
   }
-  async function paintDeck(forms,cards,title,seasonLabel,scale) {
-    const W=1900,H=920,side=355;
-    const canvas=document.createElement('canvas');
-    canvas.width=W*scale;canvas.height=H*scale;
-    const g=canvas.getContext('2d');
-    g.scale(scale,scale);
+  const deckWidth=1900,deckHeight=920;
+  async function paintDeck(g,forms,cards,title,seasonLabel,scale) {
+    const W=deckWidth,H=deckHeight,side=355,w=140;
     const [portraits, faces]=await Promise.all([
       Promise.all(forms.map(async f=>{
         const img=await load(f.portrait||f.thumb);
@@ -618,7 +629,7 @@
           if(face) return {c,face};
         }
         const face=document.createElement('canvas');
-        await draw(face,c,f.name,240,true);
+        await draw(face,c,f.name,Math.max(240,Math.ceil(w*scale)),true);
         return {c,face};
       }))
     ]);
@@ -655,7 +666,7 @@
       label(f.name,x,848,29,'#fff4fa',side-36,true);
     });
     for(const [kind,heading,y] of [['normal','通常牌',195],['special','王牌',535]]) {
-      const row=faces.filter(({c})=>c.kind===kind), w=140, gap=15;
+      const row=faces.filter(({c})=>c.kind===kind), gap=15;
       label(heading,W/2,y,28,'#f0c9d8',panelWidth,true);
       if(!row.length) label('尚未选牌',W/2,y+110,24,'#c3aebb',panelWidth);
       const start=(W-row.length*(w+gap)+gap)/2;
@@ -663,42 +674,42 @@
         const x=start+i*(w+gap),top=y+28,h=w*cardSize.height/cardSize.width;
         g.fillStyle='#65495e';g.fillRect(x-2,top-2,w+4,h+65);
         g.drawImage(face,x,top,w,h);
+        if(face instanceof HTMLCanvasElement) face.width=face.height=0;
         g.fillStyle='#f8e9ef';g.fillRect(x,top+h,w,61);
         g.font='bold 24px '+sans;
         const size=Math.floor(24*Math.min(1,(w-10)/g.measureText(c.name).width));
         label(c.name,x+w/2,top+h+30,size,'#382339',w-10,true);
       });
     }
-    return canvas;
   }
   async function deckCanvas(panels,seasonLabel,name,scale=1) {
-    const images=await Promise.all(panels.map(({forms,cards})=>
-      paintDeck(forms,cards,panels.length===1&&name?name:forms.map(f=>f.name).join(' · '),seasonLabel,scale)
-    ));
-    let canvas=images[0];
-    if(images.length>1) {
-      canvas=document.createElement('canvas');
-      const width=images[0].width,gap=12*scale,heading=name?98*scale:0;
-      canvas.width=width;
-      canvas.height=heading+images.reduce((height,image)=>height+image.height,0)+gap*(images.length-1);
-      const g=canvas.getContext('2d');
-      g.fillStyle='#191526';g.fillRect(0,0,width,canvas.height);
-      if(name) {
-        g.font='bold '+42*scale+'px '+sans;g.textBaseline='middle';g.textAlign='center';
-        g.fillStyle='#fff4fa';g.fillText(name,width/2,heading/2,width-90*scale);
-      }
-      let y=heading;
-      for(const image of images) {
-        g.drawImage(image,0,y);
-        y+=image.height+gap;
-      }
+    if(!panels.length) throw new Error('请先选择女神');
+    // Keep a three-panel sheet below 16 million pixels on mobile.
+    if(panels.length>1) scale=Math.min(scale,1.7);
+    const canvas=document.createElement('canvas'),heading=panels.length>1&&name?98:0;
+    const height=heading+deckHeight*panels.length+12*(panels.length-1);
+    canvas.width=Math.round(deckWidth*scale);canvas.height=Math.round(height*scale);
+    const g=canvas.getContext('2d');
+    g.scale(scale,scale);
+    g.fillStyle='#191526';g.fillRect(0,0,deckWidth,height);
+    if(heading) {
+      g.font='bold 42px '+sans;g.textBaseline='middle';g.textAlign='center';
+      g.fillStyle='#fff4fa';g.fillText(name,deckWidth/2,heading/2,deckWidth-90);
+    }
+    g.translate(0,heading);
+    for(const {forms,cards} of panels) {
+      const title=panels.length===1&&name?name:forms.map(f=>f.name).join(' · ');
+      await paintDeck(g,forms,cards,title,seasonLabel,scale);
+      g.translate(0,deckHeight+12);
     }
     return canvas;
   }
   async function deckImage(panels,seasonLabel,name) {
-    const canvas=await deckCanvas(panels,seasonLabel,name);
-    return new Promise((resolve,reject)=>canvas.toBlob(blob=>
-      blob?resolve(blob):reject(new Error('导出卡组图片失败')),'image/png'));
+    const canvas=await deckCanvas(panels,seasonLabel,name,3);
+    return new Promise((resolve,reject)=>canvas.toBlob(blob=>{
+      canvas.width=canvas.height=0;
+      blob?resolve(blob):reject(new Error('导出卡组图片失败'));
+    },'image/png'));
   }
   function preloadFrames() {
     for(const frame of ['common/attack','common/action','common/enhance','common/flare','sc/reaction_sc','sc/throughout_sc'])
