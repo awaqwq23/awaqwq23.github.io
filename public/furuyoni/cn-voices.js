@@ -7,7 +7,8 @@ window.FuruyoniChineseVoices = {
       "author": "小朋",
       "edition": "再演 S1 · 2026-06-08 · 构筑语境转述",
       "title": "水稻组卡器投稿《忍薙》",
-      "url": "https://github.com/bennyhe/FuruyoniRandom/blob/0ca17e5fe575a101942ec015ee5238574cfe7a5b/src/config/sakura/decks/2026_re.js#L446"
+      "url": "https://github.com/bennyhe/FuruyoniRandom/blob/0ca17e5fe575a101942ec015ee5238574cfe7a5b/src/config/sakura/decks/2026_re.js#L446",
+      "build": "source-55"
     }
   ],
   "na_15_korunu_o_n_6": [
@@ -16,14 +17,16 @@ window.FuruyoniChineseVoices = {
       "author": "零望",
       "edition": "再演 S1 · 2026-06-09 · 构筑语境转述",
       "title": "水稻组卡器投稿《标准对砍薙橇》",
-      "url": "https://github.com/bennyhe/FuruyoniRandom/blob/0ca17e5fe575a101942ec015ee5238574cfe7a5b/src/config/sakura/decks/2026_re.js#L460"
+      "url": "https://github.com/bennyhe/FuruyoniRandom/blob/0ca17e5fe575a101942ec015ee5238574cfe7a5b/src/config/sakura/decks/2026_re.js#L460",
+      "build": "source-46"
     },
     {
       "text": "可以提前铺垫冻僵，限制对手在天雷爆发前补装。",
       "author": "Reinhard",
       "edition": "再演 S1 · 2026-06-09 · 构筑语境转述",
       "title": "水稻组卡器投稿《爪橇天雷轴》",
-      "url": "https://github.com/bennyhe/FuruyoniRandom/blob/0ca17e5fe575a101942ec015ee5238574cfe7a5b/src/config/sakura/decks/2026_re.js#L467"
+      "url": "https://github.com/bennyhe/FuruyoniRandom/blob/0ca17e5fe575a101942ec015ee5238574cfe7a5b/src/config/sakura/decks/2026_re.js#L467",
+      "build": "source-47"
     }
   ],
   "na_15_korunu_o_s_3": [
@@ -32,7 +35,8 @@ window.FuruyoniChineseVoices = {
       "author": "Reinhard",
       "edition": "再演 S1 · 2026-06-09 · 构筑语境转述",
       "title": "水稻组卡器投稿《爪橇天雷轴》",
-      "url": "https://github.com/bennyhe/FuruyoniRandom/blob/0ca17e5fe575a101942ec015ee5238574cfe7a5b/src/config/sakura/decks/2026_re.js#L467"
+      "url": "https://github.com/bennyhe/FuruyoniRandom/blob/0ca17e5fe575a101942ec015ee5238574cfe7a5b/src/config/sakura/decks/2026_re.js#L467",
+      "build": "source-47"
     }
   ],
   "na_05_oboro_o_s_4_s3": [
@@ -41,14 +45,16 @@ window.FuruyoniChineseVoices = {
       "author": "秦雨",
       "edition": "再演 S1 · 2026-06-11 · 构筑语境转述",
       "title": "水稻组卡器投稿《再演有敌铳忍》",
-      "url": "https://github.com/bennyhe/FuruyoniRandom/blob/0ca17e5fe575a101942ec015ee5238574cfe7a5b/src/config/sakura/decks/2026_re.js#L509"
+      "url": "https://github.com/bennyhe/FuruyoniRandom/blob/0ca17e5fe575a101942ec015ee5238574cfe7a5b/src/config/sakura/decks/2026_re.js#L509",
+      "build": "source-41"
     },
     {
       "text": "壬蔓配合纷扬如雪提供持续输出，重点是维持每回合的循环。",
       "author": "借栗打栗",
       "edition": "再演 S1 · 2026-06-16 · 构筑语境转述",
       "title": "水稻组卡器投稿《传统忍伞》",
-      "url": "https://github.com/bennyhe/FuruyoniRandom/blob/0ca17e5fe575a101942ec015ee5238574cfe7a5b/src/config/sakura/decks/2026_re.js#L523"
+      "url": "https://github.com/bennyhe/FuruyoniRandom/blob/0ca17e5fe575a101942ec015ee5238574cfe7a5b/src/config/sakura/decks/2026_re.js#L523",
+      "build": "source-37"
     }
   ],
   "na_03_himika_o_n_6_s10_2": [
@@ -57,7 +63,8 @@ window.FuruyoniChineseVoices = {
       "author": "秦雨",
       "edition": "再演 S1 · 2026-06-11 · 构筑语境转述",
       "title": "水稻组卡器投稿《再演有敌铳忍》",
-      "url": "https://github.com/bennyhe/FuruyoniRandom/blob/0ca17e5fe575a101942ec015ee5238574cfe7a5b/src/config/sakura/decks/2026_re.js#L509"
+      "url": "https://github.com/bennyhe/FuruyoniRandom/blob/0ca17e5fe575a101942ec015ee5238574cfe7a5b/src/config/sakura/decks/2026_re.js#L509",
+      "build": "source-41"
     }
   ],
   "na_03_himika_o_n_5": [
@@ -66,7 +73,8 @@ window.FuruyoniChineseVoices = {
       "author": "秦雨",
       "edition": "再演 S1 · 2026-06-11 · 构筑语境转述",
       "title": "水稻组卡器投稿《再演有敌铳忍》",
-      "url": "https://github.com/bennyhe/FuruyoniRandom/blob/0ca17e5fe575a101942ec015ee5238574cfe7a5b/src/config/sakura/decks/2026_re.js#L509"
+      "url": "https://github.com/bennyhe/FuruyoniRandom/blob/0ca17e5fe575a101942ec015ee5238574cfe7a5b/src/config/sakura/decks/2026_re.js#L509",
+      "build": "source-41"
     }
   ],
   "na_05_oboro_o_n_4_s3": [
@@ -75,7 +83,8 @@ window.FuruyoniChineseVoices = {
       "author": "借栗打栗",
       "edition": "再演 S1 · 2026-06-16 · 构筑语境转述",
       "title": "水稻组卡器投稿《传统忍伞》",
-      "url": "https://github.com/bennyhe/FuruyoniRandom/blob/0ca17e5fe575a101942ec015ee5238574cfe7a5b/src/config/sakura/decks/2026_re.js#L523"
+      "url": "https://github.com/bennyhe/FuruyoniRandom/blob/0ca17e5fe575a101942ec015ee5238574cfe7a5b/src/config/sakura/decks/2026_re.js#L523",
+      "build": "source-37"
     }
   ],
   "na_06_yukihi_o_n_2_s8_2": [
@@ -84,7 +93,8 @@ window.FuruyoniChineseVoices = {
       "author": "借栗打栗",
       "edition": "再演 S1 · 2026-06-16 · 构筑语境转述",
       "title": "水稻组卡器投稿《传统忍伞》",
-      "url": "https://github.com/bennyhe/FuruyoniRandom/blob/0ca17e5fe575a101942ec015ee5238574cfe7a5b/src/config/sakura/decks/2026_re.js#L523"
+      "url": "https://github.com/bennyhe/FuruyoniRandom/blob/0ca17e5fe575a101942ec015ee5238574cfe7a5b/src/config/sakura/decks/2026_re.js#L523",
+      "build": "source-37"
     }
   ],
   "na_12_raira_o_n_2_s8_2": [
@@ -93,7 +103,8 @@ window.FuruyoniChineseVoices = {
       "author": "借栗打栗",
       "edition": "再演 S1 · 2026-06-17 · 构筑语境转述",
       "title": "水稻组卡器投稿《络爪打铁轴》",
-      "url": "https://github.com/bennyhe/FuruyoniRandom/blob/0ca17e5fe575a101942ec015ee5238574cfe7a5b/src/config/sakura/decks/2026_re.js#L544"
+      "url": "https://github.com/bennyhe/FuruyoniRandom/blob/0ca17e5fe575a101942ec015ee5238574cfe7a5b/src/config/sakura/decks/2026_re.js#L544",
+      "build": "source-36"
     }
   ],
   "na_12_raira_o_n_3": [
@@ -102,7 +113,8 @@ window.FuruyoniChineseVoices = {
       "author": "借栗打栗",
       "edition": "再演 S1 · 2026-06-17 · 构筑语境转述",
       "title": "水稻组卡器投稿《络爪打铁轴》",
-      "url": "https://github.com/bennyhe/FuruyoniRandom/blob/0ca17e5fe575a101942ec015ee5238574cfe7a5b/src/config/sakura/decks/2026_re.js#L544"
+      "url": "https://github.com/bennyhe/FuruyoniRandom/blob/0ca17e5fe575a101942ec015ee5238574cfe7a5b/src/config/sakura/decks/2026_re.js#L544",
+      "build": "source-36"
     }
   ],
   "na_10_kururu_o_n_6": [
@@ -111,7 +123,8 @@ window.FuruyoniChineseVoices = {
       "author": "借栗打栗",
       "edition": "再演 S1 · 2026-06-17 · 构筑语境转述",
       "title": "水稻组卡器投稿《络爪打铁轴》",
-      "url": "https://github.com/bennyhe/FuruyoniRandom/blob/0ca17e5fe575a101942ec015ee5238574cfe7a5b/src/config/sakura/decks/2026_re.js#L544"
+      "url": "https://github.com/bennyhe/FuruyoniRandom/blob/0ca17e5fe575a101942ec015ee5238574cfe7a5b/src/config/sakura/decks/2026_re.js#L544",
+      "build": "source-36"
     }
   ]
 };
