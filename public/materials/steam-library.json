@@ -1,19 +1,19 @@
 {
   "status": "ready",
-  "updatedAt": "2026-12-06T07:37:55.176Z",
+  "updatedAt": "2026-12-06T20:34:00.865Z",
   "steamId": "76561198825902593",
   "profile": {
     "name": "awaqwq233",
     "url": "https://steamcommunity.com/profiles/76561198825902593/",
     "avatar": "https://avatars.steamstatic.com/2dbaaaafea7b99a6f70aa52e737976ca0632fb2e_full.jpg",
     "status": 4,
-    "lastLogoff": "2026-12-06T03:02:02.000Z"
+    "lastLogoff": "2026-12-06T11:51:23.000Z"
   },
   "stats": {
     "gameCount": 266,
     "playedGameCount": 190,
-    "totalMinutes": 183479,
-    "recentMinutes": 2852
+    "totalMinutes": 183719,
+    "recentMinutes": 3092
   },
   "games": [
     {
@@ -113,9 +113,9 @@
     {
       "appid": 2868840,
       "name": "Slay the Spire 2",
-      "playtimeForever": 8490,
-      "playtimeTwoWeeks": 1,
-      "lastPlayed": "2026-11-27T13:18:11.000Z",
+      "playtimeForever": 8726,
+      "playtimeTwoWeeks": 237,
+      "lastPlayed": "2026-12-06T15:45:54.000Z",
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/2868840/f92b09dab91f1d1738f72fe0dd9be18dcc2901f9.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/2868840/header.jpg",
       "storeUrl": "https://store.steampowered.com/app/2868840/",
@@ -558,9 +558,9 @@
     {
       "appid": 3446770,
       "name": "Sakura Arms ~Radiant Duels~ ",
-      "playtimeForever": 2165,
-      "playtimeTwoWeeks": 2165,
-      "lastPlayed": "2026-12-04T13:03:18.000Z",
+      "playtimeForever": 2169,
+      "playtimeTwoWeeks": 2169,
+      "lastPlayed": "2026-12-06T11:35:20.000Z",
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/3446770/15ca42ac2596033bbde3e887d628fb0c0a5c5eaa.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/3446770/header.jpg",
       "storeUrl": "https://store.steampowered.com/app/3446770/",
