@@ -1,27 +1,27 @@
 {
   "status": "ready",
-  "updatedAt": "2026-12-08T02:03:11.723Z",
+  "updatedAt": "2026-12-08T18:31:42.530Z",
   "steamId": "76561198825902593",
   "profile": {
     "name": "awaqwq233",
     "url": "https://steamcommunity.com/profiles/76561198825902593/",
     "avatar": "https://avatars.steamstatic.com/2dbaaaafea7b99a6f70aa52e737976ca0632fb2e_full.jpg",
-    "status": 1,
+    "status": 3,
     "lastLogoff": "2026-12-07T17:35:51.000Z"
   },
   "stats": {
     "gameCount": 266,
     "playedGameCount": 190,
-    "totalMinutes": 183719,
-    "recentMinutes": 3092
+    "totalMinutes": 183937,
+    "recentMinutes": 3310
   },
   "games": [
     {
       "appid": 2622000,
       "name": "Astral Party ",
-      "playtimeForever": 42420,
-      "playtimeTwoWeeks": 2,
-      "lastPlayed": "2026-12-04T01:11:23.000Z",
+      "playtimeForever": 42430,
+      "playtimeTwoWeeks": 12,
+      "lastPlayed": "2026-12-08T09:44:08.000Z",
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/2622000/28b423d243946c22f001974d22fc4c61b1da7da2.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/2622000/header.jpg",
       "storeUrl": "https://store.steampowered.com/app/2622000/",
@@ -558,9 +558,9 @@
     {
       "appid": 3446770,
       "name": "Sakura Arms ~Radiant Duels~ ",
-      "playtimeForever": 2169,
-      "playtimeTwoWeeks": 2169,
-      "lastPlayed": "2026-12-06T11:35:20.000Z",
+      "playtimeForever": 2377,
+      "playtimeTwoWeeks": 2377,
+      "lastPlayed": "2026-12-08T14:47:49.000Z",
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/3446770/15ca42ac2596033bbde3e887d628fb0c0a5c5eaa.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/3446770/header.jpg",
       "storeUrl": "https://store.steampowered.com/app/3446770/",
