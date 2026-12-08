@@ -1,13 +1,13 @@
 {
   "status": "ready",
-  "updatedAt": "2026-12-07T08:17:43.374Z",
+  "updatedAt": "2026-12-08T02:03:11.723Z",
   "steamId": "76561198825902593",
   "profile": {
     "name": "awaqwq233",
     "url": "https://steamcommunity.com/profiles/76561198825902593/",
     "avatar": "https://avatars.steamstatic.com/2dbaaaafea7b99a6f70aa52e737976ca0632fb2e_full.jpg",
     "status": 1,
-    "lastLogoff": "2026-12-06T11:51:23.000Z"
+    "lastLogoff": "2026-12-07T17:35:51.000Z"
   },
   "stats": {
     "gameCount": 266,
@@ -3972,7 +3972,7 @@
       "playtimeForever": 120,
       "playtimeTwoWeeks": 0,
       "lastPlayed": "2025-04-26T15:59:49.000Z",
-      "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/4000/4a6f25cfa2426445d0d9d6e233408de4d371ce8b.jpg",
+      "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/4000/68078a0db9730232d72798ff40edda3fa38c512c.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/4000/header.jpg",
       "storeUrl": "https://store.steampowered.com/app/4000/",
       "storeInfo": {
