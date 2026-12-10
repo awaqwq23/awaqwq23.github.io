@@ -1,19 +1,19 @@
 {
   "status": "ready",
-  "updatedAt": "2026-12-09T11:27:20.396Z",
+  "updatedAt": "2026-12-10T22:49:18.743Z",
   "steamId": "76561198825902593",
   "profile": {
     "name": "awaqwq233",
     "url": "https://steamcommunity.com/profiles/76561198825902593/",
     "avatar": "https://avatars.steamstatic.com/2dbaaaafea7b99a6f70aa52e737976ca0632fb2e_full.jpg",
     "status": 0,
-    "lastLogoff": "2026-12-09T06:56:44.000Z"
+    "lastLogoff": "2026-12-10T17:46:25.000Z"
   },
   "stats": {
     "gameCount": 266,
-    "playedGameCount": 190,
-    "totalMinutes": 183937,
-    "recentMinutes": 3310
+    "playedGameCount": 191,
+    "totalMinutes": 184184,
+    "recentMinutes": 3557
   },
   "games": [
     {
@@ -558,9 +558,9 @@
     {
       "appid": 3446770,
       "name": "Sakura Arms ~Radiant Duels~ ",
-      "playtimeForever": 2377,
-      "playtimeTwoWeeks": 2377,
-      "lastPlayed": "2026-12-08T14:47:49.000Z",
+      "playtimeForever": 2378,
+      "playtimeTwoWeeks": 2378,
+      "lastPlayed": "2026-12-10T08:19:21.000Z",
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/3446770/15ca42ac2596033bbde3e887d628fb0c0a5c5eaa.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/3446770/header.jpg",
       "storeUrl": "https://store.steampowered.com/app/3446770/",
@@ -3106,6 +3106,42 @@
           "4",
           "23",
           "2"
+        ]
+      }
+    },
+    {
+      "appid": 4115450,
+      "name": "Phantom Blade Zero",
+      "playtimeForever": 246,
+      "playtimeTwoWeeks": 246,
+      "lastPlayed": "2026-12-10T17:27:15.000Z",
+      "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/4115450/ce420dc458dd3d7af276f48fbaa44a05876760dc.jpg",
+      "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/4115450/header.jpg",
+      "storeUrl": "https://store.steampowered.com/app/4115450/",
+      "storeInfo": {
+        "type": "game",
+        "isFree": false,
+        "categoryIds": [
+          2,
+          22,
+          28,
+          64,
+          68,
+          78,
+          60,
+          55,
+          56,
+          57,
+          58,
+          59,
+          69,
+          65,
+          23,
+          62
+        ],
+        "genreIds": [
+          "1",
+          "3"
         ]
       }
     },
@@ -8417,42 +8453,6 @@
           "28",
           "2",
           "70"
-        ]
-      }
-    },
-    {
-      "appid": 4115450,
-      "name": "Phantom Blade Zero",
-      "playtimeForever": 0,
-      "playtimeTwoWeeks": 0,
-      "lastPlayed": null,
-      "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/4115450/ce420dc458dd3d7af276f48fbaa44a05876760dc.jpg",
-      "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/4115450/header.jpg",
-      "storeUrl": "https://store.steampowered.com/app/4115450/",
-      "storeInfo": {
-        "type": "game",
-        "isFree": false,
-        "categoryIds": [
-          2,
-          22,
-          28,
-          64,
-          68,
-          78,
-          60,
-          55,
-          56,
-          57,
-          58,
-          59,
-          69,
-          65,
-          23,
-          62
-        ],
-        "genreIds": [
-          "1",
-          "3"
         ]
       }
     }
