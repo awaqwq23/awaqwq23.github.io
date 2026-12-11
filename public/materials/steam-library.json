@@ -1,19 +1,19 @@
 {
   "status": "ready",
-  "updatedAt": "2026-12-10T22:49:18.743Z",
+  "updatedAt": "2026-12-11T15:10:17.365Z",
   "steamId": "76561198825902593",
   "profile": {
     "name": "awaqwq233",
     "url": "https://steamcommunity.com/profiles/76561198825902593/",
     "avatar": "https://avatars.steamstatic.com/2dbaaaafea7b99a6f70aa52e737976ca0632fb2e_full.jpg",
-    "status": 0,
-    "lastLogoff": "2026-12-10T17:46:25.000Z"
+    "status": 1,
+    "lastLogoff": "2026-12-11T13:12:31.000Z"
   },
   "stats": {
     "gameCount": 266,
     "playedGameCount": 191,
-    "totalMinutes": 184184,
-    "recentMinutes": 3557
+    "totalMinutes": 184624,
+    "recentMinutes": 3887
   },
   "games": [
     {
@@ -114,7 +114,7 @@
       "appid": 2868840,
       "name": "Slay the Spire 2",
       "playtimeForever": 8726,
-      "playtimeTwoWeeks": 237,
+      "playtimeTwoWeeks": 236,
       "lastPlayed": "2026-12-06T15:45:54.000Z",
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/2868840/f92b09dab91f1d1738f72fe0dd9be18dcc2901f9.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/2868840/header.jpg",
@@ -150,9 +150,9 @@
     {
       "appid": 286160,
       "name": "Tabletop Simulator",
-      "playtimeForever": 6198,
-      "playtimeTwoWeeks": 0,
-      "lastPlayed": "2026-09-11T16:34:06.000Z",
+      "playtimeForever": 6311,
+      "playtimeTwoWeeks": 113,
+      "lastPlayed": "2026-12-11T13:06:06.000Z",
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/286160/19f5b90e3c7084758f885ded843631b13929fa26.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/286160/header.jpg",
       "storeUrl": "https://store.steampowered.com/app/286160/",
@@ -333,9 +333,9 @@
     {
       "appid": 250900,
       "name": "The Binding of Isaac: Rebirth",
-      "playtimeForever": 4292,
-      "playtimeTwoWeeks": 0,
-      "lastPlayed": "2026-10-27T14:19:25.000Z",
+      "playtimeForever": 4399,
+      "playtimeTwoWeeks": 106,
+      "lastPlayed": "2026-12-11T15:05:04.000Z",
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/250900/16d46c8630499bfc54d20745ac90786a302cd643.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/250900/header.jpg",
       "storeUrl": "https://store.steampowered.com/app/250900/",
@@ -527,6 +527,37 @@
       }
     },
     {
+      "appid": 3446770,
+      "name": "Sakura Arms ~Radiant Duels~ ",
+      "playtimeForever": 2598,
+      "playtimeTwoWeeks": 2598,
+      "lastPlayed": "2026-12-11T13:06:09.000Z",
+      "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/3446770/15ca42ac2596033bbde3e887d628fb0c0a5c5eaa.jpg",
+      "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/3446770/header.jpg",
+      "storeUrl": "https://store.steampowered.com/app/3446770/",
+      "storeInfo": {
+        "type": "game",
+        "isFree": false,
+        "categoryIds": [
+          2,
+          1,
+          49,
+          36,
+          22,
+          68,
+          74,
+          23,
+          15,
+          25,
+          62
+        ],
+        "genreIds": [
+          "2",
+          "70"
+        ]
+      }
+    },
+    {
       "appid": 2826180,
       "name": "ChillPulse",
       "playtimeForever": 2426,
@@ -552,37 +583,6 @@
           "4",
           "23",
           "28"
-        ]
-      }
-    },
-    {
-      "appid": 3446770,
-      "name": "Sakura Arms ~Radiant Duels~ ",
-      "playtimeForever": 2378,
-      "playtimeTwoWeeks": 2378,
-      "lastPlayed": "2026-12-10T08:19:21.000Z",
-      "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/3446770/15ca42ac2596033bbde3e887d628fb0c0a5c5eaa.jpg",
-      "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/3446770/header.jpg",
-      "storeUrl": "https://store.steampowered.com/app/3446770/",
-      "storeInfo": {
-        "type": "game",
-        "isFree": false,
-        "categoryIds": [
-          2,
-          1,
-          49,
-          36,
-          22,
-          68,
-          74,
-          23,
-          15,
-          25,
-          62
-        ],
-        "genreIds": [
-          "2",
-          "70"
         ]
       }
     },
@@ -794,7 +794,7 @@
       "appid": 1188930,
       "name": "Chrono Ark",
       "playtimeForever": 1238,
-      "playtimeTwoWeeks": 313,
+      "playtimeTwoWeeks": 205,
       "lastPlayed": "2026-11-27T18:35:52.000Z",
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/1188930/728763cce3dbc40320ee8ed4d5341329805b61c0.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/1188930/header.jpg",
