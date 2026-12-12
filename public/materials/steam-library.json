@@ -1,19 +1,19 @@
 {
   "status": "ready",
-  "updatedAt": "2026-12-11T15:10:17.365Z",
+  "updatedAt": "2026-12-12T09:37:05.356Z",
   "steamId": "76561198825902593",
   "profile": {
     "name": "awaqwq233",
     "url": "https://steamcommunity.com/profiles/76561198825902593/",
     "avatar": "https://avatars.steamstatic.com/2dbaaaafea7b99a6f70aa52e737976ca0632fb2e_full.jpg",
-    "status": 1,
-    "lastLogoff": "2026-12-11T13:12:31.000Z"
+    "status": 4,
+    "lastLogoff": "2026-12-12T08:06:01.000Z"
   },
   "stats": {
     "gameCount": 266,
     "playedGameCount": 191,
-    "totalMinutes": 184624,
-    "recentMinutes": 3887
+    "totalMinutes": 184675,
+    "recentMinutes": 3733
   },
   "games": [
     {
@@ -49,8 +49,8 @@
       "appid": 431960,
       "name": "Wallpaper Engine",
       "playtimeForever": 15922,
-      "playtimeTwoWeeks": 0,
-      "lastPlayed": "2026-11-19T08:51:42.000Z",
+      "playtimeTwoWeeks": 1,
+      "lastPlayed": "2026-12-12T03:22:13.000Z",
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/431960/72edaed9d748c6cf7397ffb1c83f0b837b9ebd9d.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/431960/header.jpg",
       "storeUrl": "https://store.steampowered.com/app/431960/",
@@ -333,9 +333,9 @@
     {
       "appid": 250900,
       "name": "The Binding of Isaac: Rebirth",
-      "playtimeForever": 4399,
-      "playtimeTwoWeeks": 106,
-      "lastPlayed": "2026-12-11T15:05:04.000Z",
+      "playtimeForever": 4450,
+      "playtimeTwoWeeks": 157,
+      "lastPlayed": "2026-12-11T15:55:57.000Z",
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/250900/16d46c8630499bfc54d20745ac90786a302cd643.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/250900/header.jpg",
       "storeUrl": "https://store.steampowered.com/app/250900/",
@@ -794,7 +794,7 @@
       "appid": 1188930,
       "name": "Chrono Ark",
       "playtimeForever": 1238,
-      "playtimeTwoWeeks": 205,
+      "playtimeTwoWeeks": 0,
       "lastPlayed": "2026-11-27T18:35:52.000Z",
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/1188930/728763cce3dbc40320ee8ed4d5341329805b61c0.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/1188930/header.jpg",
@@ -5590,7 +5590,7 @@
       "appid": 641990,
       "name": "The Escapists 2",
       "playtimeForever": 10,
-      "playtimeTwoWeeks": 1,
+      "playtimeTwoWeeks": 0,
       "lastPlayed": "2026-11-28T08:50:16.000Z",
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/641990/c1d2bb67884d14088b7befc3d442df6eb801cd13.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/641990/header.jpg",
