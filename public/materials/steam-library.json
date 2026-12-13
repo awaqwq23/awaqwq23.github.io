@@ -1,19 +1,19 @@
 {
   "status": "ready",
-  "updatedAt": "2026-12-13T04:29:37.856Z",
+  "updatedAt": "2026-12-13T21:41:41.405Z",
   "steamId": "76561198825902593",
   "profile": {
     "name": "awaqwq233",
     "url": "https://steamcommunity.com/profiles/76561198825902593/",
     "avatar": "https://avatars.steamstatic.com/2dbaaaafea7b99a6f70aa52e737976ca0632fb2e_full.jpg",
-    "status": 1,
-    "lastLogoff": "2026-12-13T04:05:02.000Z"
+    "status": 4,
+    "lastLogoff": "2026-12-13T20:05:01.000Z"
   },
   "stats": {
     "gameCount": 266,
     "playedGameCount": 191,
-    "totalMinutes": 184948,
-    "recentMinutes": 4007
+    "totalMinutes": 185234,
+    "recentMinutes": 4172
   },
   "games": [
     {
@@ -529,9 +529,9 @@
     {
       "appid": 3446770,
       "name": "Sakura Arms ~Radiant Duels~ ",
-      "playtimeForever": 2714,
-      "playtimeTwoWeeks": 2714,
-      "lastPlayed": "2026-12-13T04:11:53.000Z",
+      "playtimeForever": 3000,
+      "playtimeTwoWeeks": 3000,
+      "lastPlayed": "2026-12-13T18:12:37.000Z",
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/3446770/15ca42ac2596033bbde3e887d628fb0c0a5c5eaa.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/3446770/header.jpg",
       "storeUrl": "https://store.steampowered.com/app/3446770/",
@@ -884,7 +884,7 @@
       "appid": 1617400,
       "name": "The Bazaar",
       "playtimeForever": 1131,
-      "playtimeTwoWeeks": 72,
+      "playtimeTwoWeeks": 0,
       "lastPlayed": "2026-11-29T17:18:58.000Z",
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/1617400/9fa251921f007cfa0f074b3a548f083cb3150d1c.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/1617400/header.jpg",
@@ -4787,7 +4787,7 @@
       "appid": 3240220,
       "name": "Grand Theft Auto V Enhanced",
       "playtimeForever": 49,
-      "playtimeTwoWeeks": 49,
+      "playtimeTwoWeeks": 0,
       "lastPlayed": "2026-11-29T12:50:43.000Z",
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/3240220/8355a7bbdb704f727bfba80ec56bc7228991338e.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/3240220/header.jpg",
