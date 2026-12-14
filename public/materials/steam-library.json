@@ -1,27 +1,27 @@
 {
   "status": "ready",
-  "updatedAt": "2026-12-13T21:41:41.405Z",
+  "updatedAt": "2026-12-14T14:10:58.792Z",
   "steamId": "76561198825902593",
   "profile": {
     "name": "awaqwq233",
     "url": "https://steamcommunity.com/profiles/76561198825902593/",
     "avatar": "https://avatars.steamstatic.com/2dbaaaafea7b99a6f70aa52e737976ca0632fb2e_full.jpg",
-    "status": 4,
-    "lastLogoff": "2026-12-13T20:05:01.000Z"
+    "status": 1,
+    "lastLogoff": "2026-12-14T14:04:02.000Z"
   },
   "stats": {
     "gameCount": 266,
     "playedGameCount": 191,
-    "totalMinutes": 185234,
-    "recentMinutes": 4172
+    "totalMinutes": 185348,
+    "recentMinutes": 3691
   },
   "games": [
     {
       "appid": 2622000,
       "name": "Astral Party ",
-      "playtimeForever": 42430,
-      "playtimeTwoWeeks": 12,
-      "lastPlayed": "2026-12-08T09:44:08.000Z",
+      "playtimeForever": 42434,
+      "playtimeTwoWeeks": 16,
+      "lastPlayed": "2026-12-14T09:50:21.000Z",
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/2622000/28b423d243946c22f001974d22fc4c61b1da7da2.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/2622000/header.jpg",
       "storeUrl": "https://store.steampowered.com/app/2622000/",
@@ -150,9 +150,9 @@
     {
       "appid": 286160,
       "name": "Tabletop Simulator",
-      "playtimeForever": 6311,
-      "playtimeTwoWeeks": 113,
-      "lastPlayed": "2026-12-11T13:06:06.000Z",
+      "playtimeForever": 6371,
+      "playtimeTwoWeeks": 186,
+      "lastPlayed": "2026-12-14T13:51:09.000Z",
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/286160/19f5b90e3c7084758f885ded843631b13929fa26.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/286160/header.jpg",
       "storeUrl": "https://store.steampowered.com/app/286160/",
@@ -529,9 +529,9 @@
     {
       "appid": 3446770,
       "name": "Sakura Arms ~Radiant Duels~ ",
-      "playtimeForever": 3000,
-      "playtimeTwoWeeks": 3000,
-      "lastPlayed": "2026-12-13T18:12:37.000Z",
+      "playtimeForever": 3050,
+      "playtimeTwoWeeks": 2660,
+      "lastPlayed": "2026-12-14T12:50:56.000Z",
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/3446770/15ca42ac2596033bbde3e887d628fb0c0a5c5eaa.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/3446770/header.jpg",
       "storeUrl": "https://store.steampowered.com/app/3446770/",
@@ -3942,7 +3942,7 @@
       "appid": 1931770,
       "name": "Chants of Sennaar",
       "playtimeForever": 131,
-      "playtimeTwoWeeks": 131,
+      "playtimeTwoWeeks": 0,
       "lastPlayed": "2026-11-30T09:00:03.000Z",
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/1931770/99618001a2111dd020f1fc957c5c47c0d6d5d327.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/1931770/header.jpg",
@@ -4464,7 +4464,7 @@
       "appid": 4815320,
       "name": "Gold Miner: Party Rush",
       "playtimeForever": 87,
-      "playtimeTwoWeeks": 87,
+      "playtimeTwoWeeks": 0,
       "lastPlayed": "2026-11-30T14:02:51.000Z",
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/4815320/9954cc6ff4123b97b3d7dd0a2fe27c296f922dda.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/4815320/header.jpg",
