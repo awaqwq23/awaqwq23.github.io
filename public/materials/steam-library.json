@@ -1,19 +1,19 @@
 {
   "status": "ready",
-  "updatedAt": "2026-12-15T13:57:55.622Z",
+  "updatedAt": "2026-12-16T08:36:10.429Z",
   "steamId": "76561198825902593",
   "profile": {
     "name": "awaqwq233",
     "url": "https://steamcommunity.com/profiles/76561198825902593/",
     "avatar": "https://avatars.steamstatic.com/2dbaaaafea7b99a6f70aa52e737976ca0632fb2e_full.jpg",
-    "status": 4,
-    "lastLogoff": "2026-12-15T12:03:01.000Z"
+    "status": 3,
+    "lastLogoff": "2026-12-15T15:49:10.000Z"
   },
   "stats": {
     "gameCount": 266,
     "playedGameCount": 191,
-    "totalMinutes": 185457,
-    "recentMinutes": 3755
+    "totalMinutes": 185461,
+    "recentMinutes": 2791
   },
   "games": [
     {
@@ -530,7 +530,7 @@
       "appid": 3446770,
       "name": "Sakura Arms ~Radiant Duels~ ",
       "playtimeForever": 3050,
-      "playtimeTwoWeeks": 2660,
+      "playtimeTwoWeeks": 1693,
       "lastPlayed": "2026-12-14T12:50:56.000Z",
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/3446770/15ca42ac2596033bbde3e887d628fb0c0a5c5eaa.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/3446770/header.jpg",
@@ -5825,6 +5825,37 @@
       }
     },
     {
+      "appid": 5084260,
+      "name": "Fireboy & Watergirl 1: The Forest Temple",
+      "playtimeForever": 5,
+      "playtimeTwoWeeks": 3,
+      "lastPlayed": "2026-12-16T05:19:32.000Z",
+      "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/5084260/d0692ad25e0acd3b98ffeec585f4a34f6d9537a3.jpg",
+      "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/5084260/header.jpg",
+      "storeUrl": "https://store.steampowered.com/app/5084260/",
+      "storeInfo": {
+        "type": "game",
+        "isFree": false,
+        "categoryIds": [
+          2,
+          1,
+          9,
+          39,
+          24,
+          22,
+          68,
+          23,
+          44,
+          62
+        ],
+        "genreIds": [
+          "1",
+          "25",
+          "23"
+        ]
+      }
+    },
+    {
       "appid": 3562120,
       "name": "Magical Princess",
       "playtimeForever": 4,
@@ -6157,37 +6188,6 @@
           "23",
           "3",
           "28"
-        ]
-      }
-    },
-    {
-      "appid": 5084260,
-      "name": "Fireboy & Watergirl 1: The Forest Temple",
-      "playtimeForever": 1,
-      "playtimeTwoWeeks": 0,
-      "lastPlayed": "2026-11-08T08:05:53.000Z",
-      "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/5084260/d0692ad25e0acd3b98ffeec585f4a34f6d9537a3.jpg",
-      "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/5084260/header.jpg",
-      "storeUrl": "https://store.steampowered.com/app/5084260/",
-      "storeInfo": {
-        "type": "game",
-        "isFree": false,
-        "categoryIds": [
-          2,
-          1,
-          9,
-          39,
-          24,
-          22,
-          68,
-          23,
-          44,
-          62
-        ],
-        "genreIds": [
-          "1",
-          "25",
-          "23"
         ]
       }
     },
