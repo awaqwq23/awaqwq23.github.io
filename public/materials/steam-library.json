@@ -1,6 +1,6 @@
 {
   "status": "ready",
-  "updatedAt": "2026-12-17T05:55:13.506Z",
+  "updatedAt": "2026-12-17T13:09:53.113Z",
   "steamId": "76561198825902593",
   "profile": {
     "name": "awaqwq233",
@@ -13,7 +13,7 @@
     "gameCount": 266,
     "playedGameCount": 191,
     "totalMinutes": 185642,
-    "recentMinutes": 2602
+    "recentMinutes": 2490
   },
   "games": [
     {
@@ -530,7 +530,7 @@
       "appid": 3446770,
       "name": "Sakura Arms ~Radiant Duels~ ",
       "playtimeForever": 3050,
-      "playtimeTwoWeeks": 1322,
+      "playtimeTwoWeeks": 1210,
       "lastPlayed": "2026-12-16T09:56:26.000Z",
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/3446770/15ca42ac2596033bbde3e887d628fb0c0a5c5eaa.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/3446770/header.jpg",
