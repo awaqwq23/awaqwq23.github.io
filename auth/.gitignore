@@ -1,0 +1,11 @@
+bin/
+obj/
+.test-run/
+.env
+.env.*
+!.env.example
+clients.json
+*.db
+*.db-*
+*.pfx
+keys/

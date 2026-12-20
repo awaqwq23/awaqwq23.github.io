@@ -8,13 +8,6 @@ function AS({ children, d = 0 }) {
 
 const toys = [
   {
-    name: '散樱乱武 · 女神牌谱',
-    desc: '查阅各赛季卡牌、组建和导出卡组，以及自制卡牌。',
-    url: '/furuyoni/',
-    bg: 'linear-gradient(135deg, #392b48, #995675)',
-    icon: 'fa-fan',
-  },
-  {
     name: '🎮 小游戏厅',
     desc: '合成大银鲸、ChatGPT 上下文、Claude 风控排查、SEPA 手速测试… 9 款纯浏览器小游戏！',
     to: '/games',
@@ -35,6 +28,14 @@ const toys = [
     to: '/docs',
     bg: 'linear-gradient(135deg, #10B981, #059669)',
     icon: 'fa-bookmark',
+    internal: true,
+  },
+  {
+    name: '✨ 星塔抽卡分析器',
+    desc: '记录星塔旅人国服角色与秘闻池，查看保底进度和欧非程度。',
+    to: '/star-tower',
+    bg: 'linear-gradient(135deg, #2563EB, #0EA5E9)',
+    icon: 'fa-wand-sparkles',
     internal: true,
   },
   {

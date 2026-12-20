@@ -1,0 +1,25 @@
+[Unit]
+Description=Personal website OAuth and OpenID Connect identity provider
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=awaqwq233
+Group=awaqwq233
+WorkingDirectory=/srv/awa-site-auth/current
+ExecStart=/usr/bin/dotnet /srv/awa-site-auth/current/IdentityServer.dll
+EnvironmentFile=/etc/awa-site-auth.env
+Restart=on-failure
+RestartSec=5
+StateDirectory=awa-site-auth
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/awa-site-auth
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

@@ -67,6 +67,13 @@ const features = [
     desc: '从武大附近的餐厅和我的 Steam 游戏库里，随机解决今天最难的两个问题。',
   },
   {
+    to: '/star-tower',
+    icon: 'fa-wand-sparkles',
+    bg: 'linear-gradient(135deg, #2563EB, #0EA5E9)',
+    title: '✨ 星塔抽卡',
+    desc: '记录旅人与秘闻招募，查看垫抽、保底和这一轮到底有多欧。',
+  },
+  {
     to: '/about',
     icon: 'fa-user',
     bg: 'linear-gradient(135deg, #06B6D4, #0891B2)',

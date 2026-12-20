@@ -1,0 +1,25 @@
+[Unit]
+Description=Personal website GitHub blog admin
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=awaqwq233
+Group=awaqwq233
+WorkingDirectory=/srv/awa-site-admin/current
+ExecStart=/usr/bin/dotnet /srv/awa-site-admin/current/SiteAdmin.dll
+EnvironmentFile=/etc/awa-site-admin.env
+Restart=on-failure
+RestartSec=5
+StateDirectory=awa-site-admin
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/awa-site-admin
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

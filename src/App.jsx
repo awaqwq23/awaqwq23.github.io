@@ -13,6 +13,7 @@ const About = lazy(() => import('./pages/About'))
 const Docs = lazy(() => import('./pages/Docs'))
 const TodayPicker = lazy(() => import('./pages/TodayPicker'))
 const Lyrics = lazy(() => import('./pages/Lyrics'))
+const StarTower = lazy(() => import('./pages/StarTower'))
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -47,6 +48,7 @@ export default function App() {
           <Route path="/docs" element={<Docs />} />
           <Route path="/today" element={<TodayPicker />} />
           <Route path="/lyrics" element={<Lyrics />} />
+          <Route path="/star-tower" element={<StarTower />} />
           <Route path="*" element={<NotFound />} />
         </Routes></Suspense>
       </main>

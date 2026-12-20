@@ -9,6 +9,7 @@ const links = [
   { to: '/games', icon: 'fa-gamepad', label: '游戏' },
   { to: '/today', icon: 'fa-wand-magic-sparkles', label: '今天选啥' },
   { to: '/lyrics', icon: 'fa-microphone-lines', label: '歌词本' },
+  { to: '/star-tower', icon: 'fa-wand-sparkles', label: '星塔抽卡' },
   { to: '/docs', icon: 'fa-book', label: '文档' },
   { to: '/about', icon: 'fa-info-circle', label: '关于' },
 ]
@@ -49,6 +50,9 @@ export default function Navbar() {
                 {link.label}
               </NavLink>
             ))}
+            <a className="nav-link" href="https://awaqwq233.com/heartbeat/"><i className="fas fa-heart-pulse" /> Heartbeat</a>
+            <a className="nav-link" href="https://awaqwq233.com/admin/"><i className="fas fa-user-lock" /> 后台</a>
+            <a className="nav-link" href="https://awaqwq233.com/auth/"><i className="fas fa-id-card" /> 统一登录</a>
           </div>
 
           <div className="nav-actions">

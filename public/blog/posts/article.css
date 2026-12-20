@@ -127,6 +127,14 @@ h1 {
   line-height: 1.35;
 }
 
+.article-body pre { padding:1rem; overflow-x:auto; border-radius:10px; background:var(--tag); line-height:1.55; }
+.article-body code { font-family:ui-monospace,Consolas,monospace; font-size:.9em; }
+.article-body :not(pre) > code { padding:.15em .35em; border-radius:4px; background:var(--tag); }
+.article-body img { max-width:100%; height:auto; border-radius:10px; }
+.article-body table { display:block; max-width:100%; overflow-x:auto; border-collapse:collapse; margin:1.5rem 0; }
+.article-body th,.article-body td { padding:.55rem .8rem; border:1px solid var(--line); }
+.article-body th { background:var(--tag); }
+
 .article-body blockquote {
   margin: 1.75rem 0 0;
   padding: 1rem 1.25rem;
