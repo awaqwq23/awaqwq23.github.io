@@ -1,19 +1,19 @@
 {
   "status": "ready",
-  "updatedAt": "2026-12-20T05:05:14.059Z",
+  "updatedAt": "2026-12-20T12:21:25.299Z",
   "steamId": "76561198825902593",
   "profile": {
     "name": "awaqwq233",
     "url": "https://steamcommunity.com/profiles/76561198825902593/",
     "avatar": "https://avatars.steamstatic.com/2dbaaaafea7b99a6f70aa52e737976ca0632fb2e_full.jpg",
-    "status": 3,
+    "status": 1,
     "lastLogoff": "2026-12-16T13:41:58.000Z"
   },
   "stats": {
-    "gameCount": 266,
-    "playedGameCount": 191,
-    "totalMinutes": 186181,
-    "recentMinutes": 2701
+    "gameCount": 268,
+    "playedGameCount": 192,
+    "totalMinutes": 186195,
+    "recentMinutes": 2673
   },
   "games": [
     {
@@ -77,9 +77,9 @@
     {
       "appid": 2868840,
       "name": "Slay the Spire 2",
-      "playtimeForever": 9492,
-      "playtimeTwoWeeks": 1002,
-      "lastPlayed": "2026-12-20T03:33:29.000Z",
+      "playtimeForever": 9497,
+      "playtimeTwoWeeks": 974,
+      "lastPlayed": "2026-12-20T11:58:10.000Z",
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/2868840/f92b09dab91f1d1738f72fe0dd9be18dcc2901f9.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/2868840/header.jpg",
       "storeUrl": "https://store.steampowered.com/app/2868840/",
@@ -530,7 +530,7 @@
       "appid": 3446770,
       "name": "Sakura Arms ~Radiant Duels~ ",
       "playtimeForever": 3050,
-      "playtimeTwoWeeks": 885,
+      "playtimeTwoWeeks": 881,
       "lastPlayed": "2026-12-16T09:56:26.000Z",
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/3446770/15ca42ac2596033bbde3e887d628fb0c0a5c5eaa.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/3446770/header.jpg",
@@ -5627,6 +5627,26 @@
       }
     },
     {
+      "appid": 365670,
+      "name": "Blender",
+      "playtimeForever": 9,
+      "playtimeTwoWeeks": 4,
+      "lastPlayed": "2026-12-20T06:12:37.000Z",
+      "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/365670/48733cd333eea6e40711a1b9c6dde32ffe363ced.jpg",
+      "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/365670/header.jpg",
+      "storeUrl": "https://store.steampowered.com/app/365670/",
+      "storeInfo": {
+        "type": "game",
+        "isFree": true,
+        "categoryIds": [],
+        "genreIds": [
+          "51",
+          "53",
+          "58"
+        ]
+      }
+    },
+    {
       "appid": 787480,
       "name": "Phoenix Wright: Ace Attorney Trilogy",
       "playtimeForever": 9,
@@ -8453,6 +8473,50 @@
           "28",
           "2",
           "70"
+        ]
+      }
+    },
+    {
+      "appid": 5711280,
+      "name": "Vampire Party",
+      "playtimeForever": 0,
+      "playtimeTwoWeeks": 0,
+      "lastPlayed": null,
+      "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/5711280/0fa7ff629242649b950b3194415bdd26b15d7da1.jpg",
+      "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/5711280/header.jpg",
+      "storeUrl": "https://store.steampowered.com/app/5711280/",
+      "storeInfo": {
+        "type": "game",
+        "isFree": true,
+        "categoryIds": [
+          2,
+          1,
+          49,
+          36,
+          37,
+          9,
+          38,
+          39,
+          24,
+          22,
+          28,
+          68,
+          78,
+          60,
+          75,
+          80,
+          74,
+          55,
+          56,
+          57,
+          58,
+          23,
+          44,
+          62
+        ],
+        "genreIds": [
+          "1",
+          "4"
         ]
       }
     }
