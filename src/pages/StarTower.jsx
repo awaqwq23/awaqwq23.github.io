@@ -298,7 +298,18 @@ export default function StarTower() {
     setMessage(`已导出 ${records.length} 条记录`)
   }
 
-  function exportImage() {
+  async function exportImage() {
+    const exportRows = chartRows.slice(-10)
+    const exportImages = await Promise.all(exportRows.map(record => {
+      const asset = assets.find(item => item.name === record.name)
+      if (!asset) return null
+      return new Promise(resolve => {
+        const image = new Image()
+        image.onload = () => resolve(image)
+        image.onerror = () => resolve(null)
+        image.src = asset.data
+      })
+    }))
     const canvas = document.createElement('canvas')
     canvas.width = 1400
     canvas.height = 900
@@ -332,7 +343,7 @@ export default function StarTower() {
     context.fillStyle = '#0f172a'
     context.font = '700 24px "Microsoft YaHei", sans-serif'
     context.fillText(`抽数柱状图 · ${evaluation.label}`, 60, 395)
-    chartRows.slice(-10).forEach((record, index) => {
+    exportRows.forEach((record, index) => {
       const y = 438 + index * 39
       const tone = record.result === 'up' && record.hitPity <= 50 ? '#14b8a6' : record.result !== 'none' && record.hitPity > 80 ? '#ec4899' : '#3b82f6'
       const width = Math.max(44, (record.pulls / chartMax) * 920)
@@ -344,7 +355,9 @@ export default function StarTower() {
       context.fill()
       context.fillStyle = '#475569'
       context.font = '500 16px "Microsoft YaHei", sans-serif'
-      context.fillText(`${record.name || (record.result === 'none' ? '垫抽' : RESULT_LABELS[record.result])}`, 60, y + 19)
+      const avatar = exportImages[index]
+      if (avatar) context.drawImage(avatar, 60, y - 2, 29, 29)
+      context.fillText(`${record.name || (record.result === 'none' ? '垫抽' : RESULT_LABELS[record.result])}`, avatar ? 98 : 60, y + 19)
       context.fillStyle = '#ffffff'
       context.font = '700 14px "Microsoft YaHei", sans-serif'
       context.fillText(`${record.pulls} 抽`, 365, y + 18)
