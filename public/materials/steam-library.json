@@ -1,19 +1,19 @@
 {
   "status": "ready",
-  "updatedAt": "2026-12-22T14:05:46.059Z",
+  "updatedAt": "2026-12-22T23:09:38.231Z",
   "steamId": "76561198825902593",
   "profile": {
     "name": "awaqwq233",
     "url": "https://steamcommunity.com/profiles/76561198825902593/",
     "avatar": "https://avatars.steamstatic.com/2dbaaaafea7b99a6f70aa52e737976ca0632fb2e_full.jpg",
-    "status": 1,
-    "lastLogoff": "2026-12-21T04:22:48.000Z"
+    "status": 0,
+    "lastLogoff": "2026-12-22T16:58:13.000Z"
   },
   "stats": {
     "gameCount": 268,
     "playedGameCount": 192,
     "totalMinutes": 186754,
-    "recentMinutes": 2852
+    "recentMinutes": 2810
   },
   "games": [
     {
@@ -530,7 +530,7 @@
       "appid": 3446770,
       "name": "Sakura Arms ~Radiant Duels~ ",
       "playtimeForever": 3050,
-      "playtimeTwoWeeks": 716,
+      "playtimeTwoWeeks": 673,
       "lastPlayed": "2026-12-16T09:56:26.000Z",
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/3446770/15ca42ac2596033bbde3e887d628fb0c0a5c5eaa.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/3446770/header.jpg",
@@ -2858,8 +2858,8 @@
       "appid": 3562120,
       "name": "Magical Princess",
       "playtimeForever": 273,
-      "playtimeTwoWeeks": 268,
-      "lastPlayed": "2026-12-22T08:49:09.000Z",
+      "playtimeTwoWeeks": 269,
+      "lastPlayed": "2026-12-22T15:41:06.000Z",
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/3562120/5389968f75919f988af387140a7ddab1b8553729.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/3562120/header.jpg",
       "storeUrl": "https://store.steampowered.com/app/3562120/",
