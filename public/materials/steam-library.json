@@ -1,19 +1,19 @@
 {
   "status": "ready",
-  "updatedAt": "2026-12-23T13:52:14.346Z",
+  "updatedAt": "2026-12-23T22:59:01.806Z",
   "steamId": "76561198825902593",
   "profile": {
     "name": "awaqwq233",
     "url": "https://steamcommunity.com/profiles/76561198825902593/",
     "avatar": "https://avatars.steamstatic.com/2dbaaaafea7b99a6f70aa52e737976ca0632fb2e_full.jpg",
-    "status": 1,
+    "status": 3,
     "lastLogoff": "2026-12-22T16:58:13.000Z"
   },
   "stats": {
     "gameCount": 268,
     "playedGameCount": 192,
-    "totalMinutes": 186950,
-    "recentMinutes": 3006
+    "totalMinutes": 187131,
+    "recentMinutes": 3186
   },
   "games": [
     {
@@ -304,9 +304,9 @@
     {
       "appid": 3548580,
       "name": "Chill with You Lo-Fi Story",
-      "playtimeForever": 4798,
-      "playtimeTwoWeeks": 120,
-      "lastPlayed": "2026-12-23T13:31:38.000Z",
+      "playtimeForever": 4979,
+      "playtimeTwoWeeks": 300,
+      "lastPlayed": "2026-12-23T16:31:48.000Z",
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/3548580/3ffb16658ded50bd95a62b9a6f38301700964aa9.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/3548580/header.jpg",
       "storeUrl": "https://store.steampowered.com/app/3548580/",
