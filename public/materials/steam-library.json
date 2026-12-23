@@ -1,6 +1,6 @@
 {
   "status": "ready",
-  "updatedAt": "2026-12-23T06:03:24.591Z",
+  "updatedAt": "2026-12-23T13:52:14.346Z",
   "steamId": "76561198825902593",
   "profile": {
     "name": "awaqwq233",
@@ -12,8 +12,8 @@
   "stats": {
     "gameCount": 268,
     "playedGameCount": 192,
-    "totalMinutes": 186754,
-    "recentMinutes": 2810
+    "totalMinutes": 186950,
+    "recentMinutes": 3006
   },
   "games": [
     {
@@ -77,9 +77,9 @@
     {
       "appid": 2868840,
       "name": "Slay the Spire 2",
-      "playtimeForever": 9787,
-      "playtimeTwoWeeks": 1060,
-      "lastPlayed": "2026-12-21T15:36:46.000Z",
+      "playtimeForever": 9863,
+      "playtimeTwoWeeks": 1136,
+      "lastPlayed": "2026-12-23T13:24:14.000Z",
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/2868840/f92b09dab91f1d1738f72fe0dd9be18dcc2901f9.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/2868840/header.jpg",
       "storeUrl": "https://store.steampowered.com/app/2868840/",
@@ -304,9 +304,9 @@
     {
       "appid": 3548580,
       "name": "Chill with You Lo-Fi Story",
-      "playtimeForever": 4678,
-      "playtimeTwoWeeks": 0,
-      "lastPlayed": "2026-04-21T15:53:27.000Z",
+      "playtimeForever": 4798,
+      "playtimeTwoWeeks": 120,
+      "lastPlayed": "2026-12-23T13:31:38.000Z",
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/3548580/3ffb16658ded50bd95a62b9a6f38301700964aa9.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/3548580/header.jpg",
       "storeUrl": "https://store.steampowered.com/app/3548580/",
