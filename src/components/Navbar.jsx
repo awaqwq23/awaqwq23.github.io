@@ -50,9 +50,6 @@ export default function Navbar() {
                 {link.label}
               </NavLink>
             ))}
-            <a className="nav-link" href="https://awaqwq233.com/heartbeat/"><i className="fas fa-heart-pulse" /> Heartbeat</a>
-            <a className="nav-link" href="https://awaqwq233.com/admin/"><i className="fas fa-user-lock" /> 后台</a>
-            <a className="nav-link" href="https://awaqwq233.com/auth/"><i className="fas fa-id-card" /> 统一登录</a>
           </div>
 
           <div className="nav-actions">
