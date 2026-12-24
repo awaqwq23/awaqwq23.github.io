@@ -1,0 +1,83 @@
+.faq-index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem 1rem;
+}
+.faq-index a {
+  color: var(--wine);
+  border: 0;
+  padding: .2rem 0;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+#faq-search {
+  margin: 1.4rem 0 .75rem;
+}
+#faq-search label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: .35rem;
+}
+.faq-search-controls {
+  display: flex;
+  gap: .5rem;
+  max-width: 42rem;
+}
+#faq-query {
+  flex: 1;
+  min-width: 0;
+}
+#faq-count {
+  margin: .35rem 0;
+}
+.faq-scope {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .5rem;
+  margin-top: .6rem;
+}
+#faq-search .faq-scope label {
+  margin: 0;
+  font-weight: 400;
+}
+.faq-entry, .faq-goddess {
+  scroll-margin-top: 1rem;
+}
+.faq-entry {
+  border-top: 1px solid var(--line);
+  padding: .6rem 0;
+}
+.faq-entry summary, .faq-jump summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.faq-entry .meta {
+  font-size: .88rem;
+}
+.faq-entry p {
+  margin: .55rem 0;
+  line-height: 1.85;
+}
+.faq-goddess h3, .faq-jump, .faq-entry:first-of-type {
+  margin-top: .85rem;
+}
+.faq-entry:target {
+  outline: 2px solid var(--wine);
+}
+.faq-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.faq-table td, .faq-table th {
+  border-bottom: 1px solid var(--line);
+  padding: .6rem;
+  text-align: left;
+  vertical-align: top;
+}
+.translated-article a {
+  overflow-wrap: anywhere;
+}
+.translated-article [hidden] {
+  display: none !important;
+}
