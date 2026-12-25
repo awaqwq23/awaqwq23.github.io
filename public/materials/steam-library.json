@@ -1,19 +1,19 @@
 {
   "status": "ready",
-  "updatedAt": "2026-12-25T06:04:40.412Z",
+  "updatedAt": "2026-12-25T13:51:21.962Z",
   "steamId": "76561198825902593",
   "profile": {
     "name": "awaqwq233",
     "url": "https://steamcommunity.com/profiles/76561198825902593/",
     "avatar": "https://avatars.steamstatic.com/2dbaaaafea7b99a6f70aa52e737976ca0632fb2e_full.jpg",
-    "status": 4,
-    "lastLogoff": "2026-12-22T16:58:13.000Z"
+    "status": 1,
+    "lastLogoff": "2026-12-25T13:30:31.000Z"
   },
   "stats": {
     "gameCount": 269,
     "playedGameCount": 193,
-    "totalMinutes": 188602,
-    "recentMinutes": 4382
+    "totalMinutes": 189114,
+    "recentMinutes": 4576
   },
   "games": [
     {
@@ -148,10 +148,39 @@
       }
     },
     {
+      "appid": 3548580,
+      "name": "Chill with You Lo-Fi Story",
+      "playtimeForever": 6650,
+      "playtimeTwoWeeks": 1971,
+      "lastPlayed": "2026-12-25T13:32:36.000Z",
+      "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/3548580/3ffb16658ded50bd95a62b9a6f38301700964aa9.jpg",
+      "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/3548580/header.jpg",
+      "storeUrl": "https://store.steampowered.com/app/3548580/",
+      "storeInfo": {
+        "type": "game",
+        "isFree": false,
+        "categoryIds": [
+          2,
+          22,
+          68,
+          76,
+          74,
+          69,
+          23,
+          62
+        ],
+        "genreIds": [
+          "25",
+          "4",
+          "23"
+        ]
+      }
+    },
+    {
       "appid": 286160,
       "name": "Tabletop Simulator",
       "playtimeForever": 6412,
-      "playtimeTwoWeeks": 214,
+      "playtimeTwoWeeks": 100,
       "lastPlayed": "2026-12-16T16:30:50.000Z",
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/286160/c292fee0c250382933ab61fcfe6255741120f45f.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/286160/header.jpg",
@@ -187,35 +216,6 @@
           "3",
           "28",
           "2"
-        ]
-      }
-    },
-    {
-      "appid": 3548580,
-      "name": "Chill with You Lo-Fi Story",
-      "playtimeForever": 6179,
-      "playtimeTwoWeeks": 1500,
-      "lastPlayed": "2026-12-25T05:41:25.000Z",
-      "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/3548580/3ffb16658ded50bd95a62b9a6f38301700964aa9.jpg",
-      "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/3548580/header.jpg",
-      "storeUrl": "https://store.steampowered.com/app/3548580/",
-      "storeInfo": {
-        "type": "game",
-        "isFree": false,
-        "categoryIds": [
-          2,
-          22,
-          68,
-          76,
-          74,
-          69,
-          23,
-          62
-        ],
-        "genreIds": [
-          "25",
-          "4",
-          "23"
         ]
       }
     },
@@ -334,7 +334,7 @@
       "appid": 250900,
       "name": "The Binding of Isaac: Rebirth",
       "playtimeForever": 4450,
-      "playtimeTwoWeeks": 158,
+      "playtimeTwoWeeks": 122,
       "lastPlayed": "2026-12-12T17:04:56.000Z",
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/250900/16d46c8630499bfc54d20745ac90786a302cd643.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/250900/header.jpg",
@@ -492,6 +492,37 @@
       }
     },
     {
+      "appid": 3446770,
+      "name": "Sakura Arms ~Radiant Duels~ ",
+      "playtimeForever": 3091,
+      "playtimeTwoWeeks": 493,
+      "lastPlayed": "2026-12-25T13:00:03.000Z",
+      "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/3446770/15ca42ac2596033bbde3e887d628fb0c0a5c5eaa.jpg",
+      "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/3446770/header.jpg",
+      "storeUrl": "https://store.steampowered.com/app/3446770/",
+      "storeInfo": {
+        "type": "game",
+        "isFree": false,
+        "categoryIds": [
+          2,
+          1,
+          49,
+          36,
+          22,
+          68,
+          74,
+          23,
+          15,
+          25,
+          62
+        ],
+        "genreIds": [
+          "2",
+          "70"
+        ]
+      }
+    },
+    {
       "appid": 3419430,
       "name": "Bongo Cat",
       "playtimeForever": 3074,
@@ -523,37 +554,6 @@
           "29",
           "28",
           "37"
-        ]
-      }
-    },
-    {
-      "appid": 3446770,
-      "name": "Sakura Arms ~Radiant Duels~ ",
-      "playtimeForever": 3050,
-      "playtimeTwoWeeks": 644,
-      "lastPlayed": "2026-12-16T09:56:26.000Z",
-      "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/3446770/15ca42ac2596033bbde3e887d628fb0c0a5c5eaa.jpg",
-      "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/3446770/header.jpg",
-      "storeUrl": "https://store.steampowered.com/app/3446770/",
-      "storeInfo": {
-        "type": "game",
-        "isFree": false,
-        "categoryIds": [
-          2,
-          1,
-          49,
-          36,
-          22,
-          68,
-          74,
-          23,
-          15,
-          25,
-          62
-        ],
-        "genreIds": [
-          "2",
-          "70"
         ]
       }
     },
@@ -3186,8 +3186,8 @@
       "appid": 2132850,
       "name": "Rabbit and Steel",
       "playtimeForever": 237,
-      "playtimeTwoWeeks": 0,
-      "lastPlayed": "2026-08-04T15:25:32.000Z",
+      "playtimeTwoWeeks": 24,
+      "lastPlayed": "2026-12-25T13:06:23.000Z",
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/2132850/c12f139a29e2d50549fde90783c3ccad6df12cc3.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/2132850/header.jpg",
       "storeUrl": "https://store.steampowered.com/app/2132850/",
