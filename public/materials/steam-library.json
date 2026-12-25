@@ -1,19 +1,19 @@
 {
   "status": "ready",
-  "updatedAt": "2026-12-25T13:51:21.962Z",
+  "updatedAt": "2026-12-25T22:57:59.683Z",
   "steamId": "76561198825902593",
   "profile": {
     "name": "awaqwq233",
     "url": "https://steamcommunity.com/profiles/76561198825902593/",
     "avatar": "https://avatars.steamstatic.com/2dbaaaafea7b99a6f70aa52e737976ca0632fb2e_full.jpg",
-    "status": 1,
-    "lastLogoff": "2026-12-25T13:30:31.000Z"
+    "status": 0,
+    "lastLogoff": "2026-12-25T22:00:11.000Z"
   },
   "stats": {
     "gameCount": 269,
     "playedGameCount": 193,
-    "totalMinutes": 189114,
-    "recentMinutes": 4576
+    "totalMinutes": 189271,
+    "recentMinutes": 4588
   },
   "games": [
     {
@@ -77,9 +77,9 @@
     {
       "appid": 2868840,
       "name": "Slay the Spire 2",
-      "playtimeForever": 10133,
-      "playtimeTwoWeeks": 1406,
-      "lastPlayed": "2026-12-24T16:34:45.000Z",
+      "playtimeForever": 10239,
+      "playtimeTwoWeeks": 1512,
+      "lastPlayed": "2026-12-25T15:48:52.000Z",
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/2868840/f92b09dab91f1d1738f72fe0dd9be18dcc2901f9.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/2868840/header.jpg",
       "storeUrl": "https://store.steampowered.com/app/2868840/",
@@ -334,7 +334,7 @@
       "appid": 250900,
       "name": "The Binding of Isaac: Rebirth",
       "playtimeForever": 4450,
-      "playtimeTwoWeeks": 122,
+      "playtimeTwoWeeks": 1,
       "lastPlayed": "2026-12-12T17:04:56.000Z",
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/250900/16d46c8630499bfc54d20745ac90786a302cd643.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/250900/header.jpg",
@@ -2651,6 +2651,43 @@
       }
     },
     {
+      "appid": 2132850,
+      "name": "Rabbit and Steel",
+      "playtimeForever": 288,
+      "playtimeTwoWeeks": 51,
+      "lastPlayed": "2026-12-25T13:57:28.000Z",
+      "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/2132850/c12f139a29e2d50549fde90783c3ccad6df12cc3.jpg",
+      "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/2132850/header.jpg",
+      "storeUrl": "https://store.steampowered.com/app/2132850/",
+      "storeInfo": {
+        "type": "game",
+        "isFree": false,
+        "categoryIds": [
+          2,
+          1,
+          9,
+          38,
+          39,
+          24,
+          22,
+          28,
+          55,
+          56,
+          57,
+          58,
+          23,
+          44,
+          62
+        ],
+        "genreIds": [
+          "1",
+          "25",
+          "23",
+          "3"
+        ]
+      }
+    },
+    {
       "appid": 391540,
       "name": "Undertale",
       "playtimeForever": 286,
@@ -3178,43 +3215,6 @@
         ],
         "genreIds": [
           "1",
-          "3"
-        ]
-      }
-    },
-    {
-      "appid": 2132850,
-      "name": "Rabbit and Steel",
-      "playtimeForever": 237,
-      "playtimeTwoWeeks": 24,
-      "lastPlayed": "2026-12-25T13:06:23.000Z",
-      "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/2132850/c12f139a29e2d50549fde90783c3ccad6df12cc3.jpg",
-      "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/2132850/header.jpg",
-      "storeUrl": "https://store.steampowered.com/app/2132850/",
-      "storeInfo": {
-        "type": "game",
-        "isFree": false,
-        "categoryIds": [
-          2,
-          1,
-          9,
-          38,
-          39,
-          24,
-          22,
-          28,
-          55,
-          56,
-          57,
-          58,
-          23,
-          44,
-          62
-        ],
-        "genreIds": [
-          "1",
-          "25",
-          "23",
           "3"
         ]
       }
@@ -5668,7 +5668,7 @@
       "name": "Blender",
       "playtimeForever": 9,
       "playtimeTwoWeeks": 4,
-      "lastPlayed": "2026-12-20T06:12:37.000Z",
+      "lastPlayed": "2026-12-25T14:04:41.000Z",
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/365670/48733cd333eea6e40711a1b9c6dde32ffe363ced.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/365670/header.jpg",
       "storeUrl": "https://store.steampowered.com/app/365670/",
