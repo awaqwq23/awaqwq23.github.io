@@ -1,19 +1,19 @@
 {
   "status": "ready",
-  "updatedAt": "2026-12-26T05:56:26.166Z",
+  "updatedAt": "2026-12-26T21:52:30.893Z",
   "steamId": "76561198825902593",
   "profile": {
     "name": "awaqwq233",
     "url": "https://steamcommunity.com/profiles/76561198825902593/",
     "avatar": "https://avatars.steamstatic.com/2dbaaaafea7b99a6f70aa52e737976ca0632fb2e_full.jpg",
-    "status": 0,
+    "status": 4,
     "lastLogoff": "2026-12-26T03:08:43.000Z"
   },
   "stats": {
     "gameCount": 269,
     "playedGameCount": 193,
-    "totalMinutes": 189271,
-    "recentMinutes": 4588
+    "totalMinutes": 189678,
+    "recentMinutes": 4721
   },
   "games": [
     {
@@ -77,9 +77,9 @@
     {
       "appid": 2868840,
       "name": "Slay the Spire 2",
-      "playtimeForever": 10239,
-      "playtimeTwoWeeks": 1512,
-      "lastPlayed": "2026-12-25T15:48:52.000Z",
+      "playtimeForever": 10346,
+      "playtimeTwoWeeks": 1462,
+      "lastPlayed": "2026-12-26T16:22:39.000Z",
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/2868840/f92b09dab91f1d1738f72fe0dd9be18dcc2901f9.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/2868840/header.jpg",
       "storeUrl": "https://store.steampowered.com/app/2868840/",
@@ -150,9 +150,9 @@
     {
       "appid": 3548580,
       "name": "Chill with You Lo-Fi Story",
-      "playtimeForever": 6650,
-      "playtimeTwoWeeks": 1971,
-      "lastPlayed": "2026-12-25T13:32:36.000Z",
+      "playtimeForever": 6950,
+      "playtimeTwoWeeks": 2271,
+      "lastPlayed": "2026-12-26T21:46:32.000Z",
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/3548580/3ffb16658ded50bd95a62b9a6f38301700964aa9.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/3548580/header.jpg",
       "storeUrl": "https://store.steampowered.com/app/3548580/",
@@ -334,7 +334,7 @@
       "appid": 250900,
       "name": "The Binding of Isaac: Rebirth",
       "playtimeForever": 4450,
-      "playtimeTwoWeeks": 1,
+      "playtimeTwoWeeks": 0,
       "lastPlayed": "2026-12-12T17:04:56.000Z",
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/250900/16d46c8630499bfc54d20745ac90786a302cd643.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/250900/header.jpg",
@@ -495,7 +495,7 @@
       "appid": 3446770,
       "name": "Sakura Arms ~Radiant Duels~ ",
       "playtimeForever": 3091,
-      "playtimeTwoWeeks": 493,
+      "playtimeTwoWeeks": 377,
       "lastPlayed": "2026-12-25T13:00:03.000Z",
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/3446770/15ca42ac2596033bbde3e887d628fb0c0a5c5eaa.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/3446770/header.jpg",
