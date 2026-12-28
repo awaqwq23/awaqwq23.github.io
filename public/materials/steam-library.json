@@ -1,13 +1,13 @@
 {
   "status": "ready",
-  "updatedAt": "2026-12-27T22:18:37.626Z",
+  "updatedAt": "2026-12-28T06:41:00.383Z",
   "steamId": "76561198825902593",
   "profile": {
     "name": "awaqwq233",
     "url": "https://steamcommunity.com/profiles/76561198825902593/",
     "avatar": "https://avatars.steamstatic.com/2dbaaaafea7b99a6f70aa52e737976ca0632fb2e_full.jpg",
-    "status": 1,
-    "lastLogoff": "2026-12-27T01:39:32.000Z"
+    "status": 0,
+    "lastLogoff": "2026-12-28T04:35:21.000Z"
   },
   "stats": {
     "gameCount": 270,
