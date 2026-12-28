@@ -1,26 +1,26 @@
 {
   "status": "ready",
-  "updatedAt": "2026-12-28T06:41:00.383Z",
+  "updatedAt": "2026-12-28T22:30:19.753Z",
   "steamId": "76561198825902593",
   "profile": {
     "name": "awaqwq233",
     "url": "https://steamcommunity.com/profiles/76561198825902593/",
     "avatar": "https://avatars.steamstatic.com/2dbaaaafea7b99a6f70aa52e737976ca0632fb2e_full.jpg",
-    "status": 0,
-    "lastLogoff": "2026-12-28T04:35:21.000Z"
+    "status": 3,
+    "lastLogoff": "2026-12-28T13:29:58.000Z"
   },
   "stats": {
     "gameCount": 270,
     "playedGameCount": 194,
-    "totalMinutes": 197013,
-    "recentMinutes": 5582
+    "totalMinutes": 197080,
+    "recentMinutes": 5429
   },
   "games": [
     {
       "appid": 2622000,
       "name": "Astral Party ",
       "playtimeForever": 42613,
-      "playtimeTwoWeeks": 182,
+      "playtimeTwoWeeks": 179,
       "lastPlayed": "2026-12-16T14:52:30.000Z",
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/2622000/28b423d243946c22f001974d22fc4c61b1da7da2.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/2622000/header.jpg",
@@ -77,9 +77,9 @@
     {
       "appid": 2868840,
       "name": "Slay the Spire 2",
-      "playtimeForever": 10658,
-      "playtimeTwoWeeks": 1774,
-      "lastPlayed": "2026-12-27T18:14:28.000Z",
+      "playtimeForever": 10725,
+      "playtimeTwoWeeks": 1772,
+      "lastPlayed": "2026-12-28T16:41:56.000Z",
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/2868840/f92b09dab91f1d1738f72fe0dd9be18dcc2901f9.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/2868840/header.jpg",
       "storeUrl": "https://store.steampowered.com/app/2868840/",
@@ -180,7 +180,7 @@
       "appid": 286160,
       "name": "Tabletop Simulator",
       "playtimeForever": 6412,
-      "playtimeTwoWeeks": 100,
+      "playtimeTwoWeeks": 2,
       "lastPlayed": "2026-12-16T16:30:50.000Z",
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/286160/c292fee0c250382933ab61fcfe6255741120f45f.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/286160/header.jpg",
@@ -529,7 +529,7 @@
       "appid": 3446770,
       "name": "Sakura Arms ~Radiant Duels~ ",
       "playtimeForever": 3091,
-      "playtimeTwoWeeks": 91,
+      "playtimeTwoWeeks": 41,
       "lastPlayed": "2026-12-25T13:00:03.000Z",
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/3446770/15ca42ac2596033bbde3e887d628fb0c0a5c5eaa.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/3446770/header.jpg",
