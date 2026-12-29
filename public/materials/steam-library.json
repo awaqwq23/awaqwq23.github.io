@@ -1,19 +1,19 @@
 {
   "status": "ready",
-  "updatedAt": "2026-12-29T07:11:53.612Z",
+  "updatedAt": "2026-12-29T19:59:28.593Z",
   "steamId": "76561198825902593",
   "profile": {
     "name": "awaqwq233",
     "url": "https://steamcommunity.com/profiles/76561198825902593/",
     "avatar": "https://avatars.steamstatic.com/2dbaaaafea7b99a6f70aa52e737976ca0632fb2e_full.jpg",
-    "status": 1,
-    "lastLogoff": "2026-12-29T06:20:55.000Z"
+    "status": 4,
+    "lastLogoff": "2026-12-29T12:12:02.000Z"
   },
   "stats": {
     "gameCount": 270,
     "playedGameCount": 194,
-    "totalMinutes": 197150,
-    "recentMinutes": 5499
+    "totalMinutes": 197486,
+    "recentMinutes": 5834
   },
   "games": [
     {
@@ -150,9 +150,9 @@
     {
       "appid": 3548580,
       "name": "Chill with You Lo-Fi Story",
-      "playtimeForever": 7855,
-      "playtimeTwoWeeks": 3176,
-      "lastPlayed": "2026-12-29T06:52:06.000Z",
+      "playtimeForever": 8025,
+      "playtimeTwoWeeks": 3346,
+      "lastPlayed": "2026-12-29T09:41:39.000Z",
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/3548580/3ffb16658ded50bd95a62b9a6f38301700964aa9.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/3548580/header.jpg",
       "storeUrl": "https://store.steampowered.com/app/3548580/",
@@ -367,9 +367,9 @@
     {
       "appid": 250900,
       "name": "The Binding of Isaac: Rebirth",
-      "playtimeForever": 4450,
-      "playtimeTwoWeeks": 0,
-      "lastPlayed": "2026-12-12T17:04:56.000Z",
+      "playtimeForever": 4616,
+      "playtimeTwoWeeks": 165,
+      "lastPlayed": "2026-12-29T14:54:02.000Z",
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/250900/16d46c8630499bfc54d20745ac90786a302cd643.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/250900/header.jpg",
       "storeUrl": "https://store.steampowered.com/app/250900/",
