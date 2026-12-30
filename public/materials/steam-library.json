@@ -1,19 +1,19 @@
 {
   "status": "ready",
-  "updatedAt": "2026-12-29T19:59:28.593Z",
+  "updatedAt": "2026-12-30T06:33:39.131Z",
   "steamId": "76561198825902593",
   "profile": {
     "name": "awaqwq233",
     "url": "https://steamcommunity.com/profiles/76561198825902593/",
     "avatar": "https://avatars.steamstatic.com/2dbaaaafea7b99a6f70aa52e737976ca0632fb2e_full.jpg",
-    "status": 4,
+    "status": 3,
     "lastLogoff": "2026-12-29T12:12:02.000Z"
   },
   "stats": {
     "gameCount": 270,
     "playedGameCount": 194,
     "totalMinutes": 197486,
-    "recentMinutes": 5834
+    "recentMinutes": 5831
   },
   "games": [
     {
@@ -5919,7 +5919,7 @@
       "appid": 5084260,
       "name": "Fireboy & Watergirl 1: The Forest Temple",
       "playtimeForever": 5,
-      "playtimeTwoWeeks": 3,
+      "playtimeTwoWeeks": 0,
       "lastPlayed": "2026-12-16T05:19:32.000Z",
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/5084260/d0692ad25e0acd3b98ffeec585f4a34f6d9537a3.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/5084260/header.jpg",
@@ -7164,7 +7164,7 @@
       "playtimeForever": 0,
       "playtimeTwoWeeks": 0,
       "lastPlayed": null,
-      "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/577740/8ec65580cb2e3d9564d1afa757c9cfc643250411.jpg",
+      "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/577740/310174afbd865d9b265bfcddc2e60e35dd43bbb9.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/577740/header.jpg",
       "storeUrl": "https://store.steampowered.com/app/577740/",
       "storeInfo": {
