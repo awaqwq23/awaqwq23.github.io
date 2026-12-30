@@ -1,26 +1,26 @@
 {
   "status": "ready",
-  "updatedAt": "2026-12-30T06:33:39.131Z",
+  "updatedAt": "2026-12-30T19:35:03.519Z",
   "steamId": "76561198825902593",
   "profile": {
     "name": "awaqwq233",
     "url": "https://steamcommunity.com/profiles/76561198825902593/",
     "avatar": "https://avatars.steamstatic.com/2dbaaaafea7b99a6f70aa52e737976ca0632fb2e_full.jpg",
-    "status": 3,
+    "status": 4,
     "lastLogoff": "2026-12-29T12:12:02.000Z"
   },
   "stats": {
     "gameCount": 270,
     "playedGameCount": 194,
-    "totalMinutes": 197486,
-    "recentMinutes": 5831
+    "totalMinutes": 197650,
+    "recentMinutes": 5810
   },
   "games": [
     {
       "appid": 2622000,
       "name": "Astral Party ",
       "playtimeForever": 42613,
-      "playtimeTwoWeeks": 179,
+      "playtimeTwoWeeks": 0,
       "lastPlayed": "2026-12-16T14:52:30.000Z",
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/2622000/28b423d243946c22f001974d22fc4c61b1da7da2.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/2622000/header.jpg",
@@ -180,7 +180,7 @@
       "appid": 286160,
       "name": "Tabletop Simulator",
       "playtimeForever": 6412,
-      "playtimeTwoWeeks": 2,
+      "playtimeTwoWeeks": 0,
       "lastPlayed": "2026-12-16T16:30:50.000Z",
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/286160/c292fee0c250382933ab61fcfe6255741120f45f.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/286160/header.jpg",
@@ -529,7 +529,7 @@
       "appid": 3446770,
       "name": "Sakura Arms ~Radiant Duels~ ",
       "playtimeForever": 3091,
-      "playtimeTwoWeeks": 41,
+      "playtimeTwoWeeks": 40,
       "lastPlayed": "2026-12-25T13:00:03.000Z",
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/3446770/15ca42ac2596033bbde3e887d628fb0c0a5c5eaa.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/3446770/header.jpg",
@@ -2654,42 +2654,11 @@
       }
     },
     {
-      "appid": 49520,
-      "name": "Borderlands 2",
-      "playtimeForever": 288,
-      "playtimeTwoWeeks": 0,
-      "lastPlayed": "2024-08-05T07:39:29.000Z",
-      "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/49520/a3f4945226e69b6196074df4c776e342d3e5a3be.jpg",
-      "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/49520/header.jpg",
-      "storeUrl": "https://store.steampowered.com/app/49520/",
-      "storeInfo": {
-        "type": "game",
-        "isFree": false,
-        "categoryIds": [
-          2,
-          1,
-          9,
-          22,
-          28,
-          29,
-          23,
-          41,
-          42,
-          43,
-          62
-        ],
-        "genreIds": [
-          "1",
-          "3"
-        ]
-      }
-    },
-    {
       "appid": 2132850,
       "name": "Rabbit and Steel",
-      "playtimeForever": 288,
-      "playtimeTwoWeeks": 51,
-      "lastPlayed": "2026-12-25T13:57:28.000Z",
+      "playtimeForever": 290,
+      "playtimeTwoWeeks": 53,
+      "lastPlayed": "2026-12-30T13:18:44.000Z",
       "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/2132850/c12f139a29e2d50549fde90783c3ccad6df12cc3.jpg",
       "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/2132850/header.jpg",
       "storeUrl": "https://store.steampowered.com/app/2132850/",
@@ -2717,6 +2686,73 @@
           "1",
           "25",
           "23",
+          "3"
+        ]
+      }
+    },
+    {
+      "appid": 2273430,
+      "name": "BlazBlue Entropy Effect",
+      "playtimeForever": 290,
+      "playtimeTwoWeeks": 41,
+      "lastPlayed": "2026-12-30T14:08:48.000Z",
+      "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/2273430/060539eb9cbd6121e431a0c580ba1d52e2b0edd0.jpg",
+      "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/2273430/header.jpg",
+      "storeUrl": "https://store.steampowered.com/app/2273430/",
+      "storeInfo": {
+        "type": "game",
+        "isFree": false,
+        "categoryIds": [
+          2,
+          1,
+          9,
+          38,
+          48,
+          39,
+          24,
+          22,
+          28,
+          55,
+          56,
+          57,
+          58,
+          23,
+          62
+        ],
+        "genreIds": [
+          "1",
+          "25",
+          "23"
+        ]
+      }
+    },
+    {
+      "appid": 49520,
+      "name": "Borderlands 2",
+      "playtimeForever": 288,
+      "playtimeTwoWeeks": 0,
+      "lastPlayed": "2024-08-05T07:39:29.000Z",
+      "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/49520/a3f4945226e69b6196074df4c776e342d3e5a3be.jpg",
+      "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/49520/header.jpg",
+      "storeUrl": "https://store.steampowered.com/app/49520/",
+      "storeInfo": {
+        "type": "game",
+        "isFree": false,
+        "categoryIds": [
+          2,
+          1,
+          9,
+          22,
+          28,
+          29,
+          23,
+          41,
+          42,
+          43,
+          62
+        ],
+        "genreIds": [
+          "1",
           "3"
         ]
       }
@@ -3146,42 +3182,6 @@
           "9",
           "28",
           "18"
-        ]
-      }
-    },
-    {
-      "appid": 2273430,
-      "name": "BlazBlue Entropy Effect",
-      "playtimeForever": 248,
-      "playtimeTwoWeeks": 0,
-      "lastPlayed": "2026-12-01T13:30:26.000Z",
-      "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/2273430/060539eb9cbd6121e431a0c580ba1d52e2b0edd0.jpg",
-      "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/2273430/header.jpg",
-      "storeUrl": "https://store.steampowered.com/app/2273430/",
-      "storeInfo": {
-        "type": "game",
-        "isFree": false,
-        "categoryIds": [
-          2,
-          1,
-          9,
-          38,
-          48,
-          39,
-          24,
-          22,
-          28,
-          55,
-          56,
-          57,
-          58,
-          23,
-          62
-        ],
-        "genreIds": [
-          "1",
-          "25",
-          "23"
         ]
       }
     },
@@ -4010,6 +4010,34 @@
       }
     },
     {
+      "appid": 1335940,
+      "name": "Ball-it Hell",
+      "playtimeForever": 142,
+      "playtimeTwoWeeks": 23,
+      "lastPlayed": "2026-12-30T16:04:38.000Z",
+      "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/1335940/1176facd91969f271363a6aeb62ee2a59543cd75.jpg",
+      "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/1335940/header.jpg",
+      "storeUrl": "https://store.steampowered.com/app/1335940/",
+      "storeInfo": {
+        "type": "game",
+        "isFree": false,
+        "categoryIds": [
+          2,
+          22,
+          28,
+          23,
+          15,
+          25,
+          62
+        ],
+        "genreIds": [
+          "1",
+          "4",
+          "23"
+        ]
+      }
+    },
+    {
       "appid": 1931770,
       "name": "Chants of Sennaar",
       "playtimeForever": 131,
@@ -4116,34 +4144,6 @@
           "4",
           "23",
           "28"
-        ]
-      }
-    },
-    {
-      "appid": 1335940,
-      "name": "Ball-it Hell",
-      "playtimeForever": 118,
-      "playtimeTwoWeeks": 0,
-      "lastPlayed": "2026-10-29T15:59:12.000Z",
-      "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/1335940/1176facd91969f271363a6aeb62ee2a59543cd75.jpg",
-      "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/1335940/header.jpg",
-      "storeUrl": "https://store.steampowered.com/app/1335940/",
-      "storeInfo": {
-        "type": "game",
-        "isFree": false,
-        "categoryIds": [
-          2,
-          22,
-          28,
-          23,
-          15,
-          25,
-          62
-        ],
-        "genreIds": [
-          "1",
-          "4",
-          "23"
         ]
       }
     },
@@ -4290,6 +4290,46 @@
         ],
         "genreIds": [
           "4",
+          "28",
+          "2"
+        ]
+      }
+    },
+    {
+      "appid": 641990,
+      "name": "The Escapists 2",
+      "playtimeForever": 100,
+      "playtimeTwoWeeks": 89,
+      "lastPlayed": "2026-12-30T15:39:23.000Z",
+      "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/641990/c1d2bb67884d14088b7befc3d442df6eb801cd13.jpg",
+      "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/641990/header.jpg",
+      "storeUrl": "https://store.steampowered.com/app/641990/",
+      "storeInfo": {
+        "type": "game",
+        "isFree": false,
+        "categoryIds": [
+          2,
+          1,
+          49,
+          36,
+          37,
+          9,
+          38,
+          39,
+          24,
+          22,
+          28,
+          29,
+          23,
+          25,
+          41,
+          42,
+          43,
+          44,
+          62
+        ],
+        "genreIds": [
+          "23",
           "28",
           "2"
         ]
@@ -5630,6 +5670,37 @@
       }
     },
     {
+      "appid": 5084260,
+      "name": "Fireboy & Watergirl 1: The Forest Temple",
+      "playtimeForever": 11,
+      "playtimeTwoWeeks": 6,
+      "lastPlayed": "2026-12-30T13:25:57.000Z",
+      "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/5084260/d0692ad25e0acd3b98ffeec585f4a34f6d9537a3.jpg",
+      "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/5084260/header.jpg",
+      "storeUrl": "https://store.steampowered.com/app/5084260/",
+      "storeInfo": {
+        "type": "game",
+        "isFree": false,
+        "categoryIds": [
+          2,
+          1,
+          9,
+          39,
+          24,
+          22,
+          68,
+          23,
+          44,
+          62
+        ],
+        "genreIds": [
+          "1",
+          "25",
+          "23"
+        ]
+      }
+    },
+    {
       "appid": 413410,
       "name": "Danganronpa: Trigger Happy Havoc",
       "playtimeForever": 10,
@@ -5654,46 +5725,6 @@
         ],
         "genreIds": [
           "25"
-        ]
-      }
-    },
-    {
-      "appid": 641990,
-      "name": "The Escapists 2",
-      "playtimeForever": 10,
-      "playtimeTwoWeeks": 0,
-      "lastPlayed": "2026-11-28T08:50:16.000Z",
-      "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/641990/c1d2bb67884d14088b7befc3d442df6eb801cd13.jpg",
-      "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/641990/header.jpg",
-      "storeUrl": "https://store.steampowered.com/app/641990/",
-      "storeInfo": {
-        "type": "game",
-        "isFree": false,
-        "categoryIds": [
-          2,
-          1,
-          49,
-          36,
-          37,
-          9,
-          38,
-          39,
-          24,
-          22,
-          28,
-          29,
-          23,
-          25,
-          41,
-          42,
-          43,
-          44,
-          62
-        ],
-        "genreIds": [
-          "23",
-          "28",
-          "2"
         ]
       }
     },
@@ -5912,37 +5943,6 @@
           "23",
           "3",
           "2"
-        ]
-      }
-    },
-    {
-      "appid": 5084260,
-      "name": "Fireboy & Watergirl 1: The Forest Temple",
-      "playtimeForever": 5,
-      "playtimeTwoWeeks": 0,
-      "lastPlayed": "2026-12-16T05:19:32.000Z",
-      "iconUrl": "https://media.steampowered.com/steamcommunity/public/images/apps/5084260/d0692ad25e0acd3b98ffeec585f4a34f6d9537a3.jpg",
-      "headerUrl": "https://cdn.akamai.steamstatic.com/steam/apps/5084260/header.jpg",
-      "storeUrl": "https://store.steampowered.com/app/5084260/",
-      "storeInfo": {
-        "type": "game",
-        "isFree": false,
-        "categoryIds": [
-          2,
-          1,
-          9,
-          39,
-          24,
-          22,
-          68,
-          23,
-          44,
-          62
-        ],
-        "genreIds": [
-          "1",
-          "25",
-          "23"
         ]
       }
     },
