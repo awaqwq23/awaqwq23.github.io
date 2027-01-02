@@ -35,8 +35,12 @@ const GAMES = [
   { id: 'token-clicker', name: 'SEPA 手速测试', emoji: '💳', desc: '5 秒连点，每次薅到 Claude 1k Token', tag: '新作', bg: 'linear-gradient(135deg, #111827, #d97757 62%, #f59e0b)', Comp: TokenClicker },
 ]
 
+const gameTags = ['全部', ...new Set(GAMES.map(game => game.tag))]
+
 export default function Games() {
   const [active, setActive] = useState(null)
+  const [filter, setFilter] = useState('全部')
+  const visibleGames = GAMES.filter(game => filter === '全部' || game.tag === filter)
   const topRef = useRef(null)
   const location = useLocation()
 
@@ -52,7 +56,8 @@ export default function Games() {
     const Comp = game.Comp
     return (
       <div className="page" ref={topRef}>
-        <div className="section-header">
+        <div className="section-header world-header">
+          <span className="world-kicker">AWA’S ARCADE</span>
           <h1><span style={{ marginRight: '0.4rem' }}>{game.emoji}</span>{game.name}</h1>
           <p className="text-muted" style={{ fontSize: '0.9rem' }}>
             <span style={{ cursor: 'pointer', color: 'var(--primary)' }} onClick={() => setActive(null)}>
@@ -77,14 +82,21 @@ export default function Games() {
   return (
     <div className="page">
       <AS>
-        <div className="section-header">
+        <div className="section-header world-header">
+          <span className="world-kicker">AWA’S ARCADE</span>
           <h1><i className="fas fa-dice" style={{ color: 'var(--primary)' }} /> 本站小游戏</h1>
           <p>{GAMES.length} 款纯浏览器小游戏，无需下载，随点随玩 🎮 成绩会存在本地</p>
           <div className="section-line" />
         </div>
       </AS>
+      <div className="world-toolbar">
+        <div className="filter-pills" role="group" aria-label="筛选游戏">
+          {gameTags.map(tag => <button type="button" key={tag} aria-pressed={filter === tag} onClick={() => setFilter(tag)}>{tag}</button>)}
+        </div>
+        <button type="button" className="btn btn-primary random-game" onClick={() => setActive(GAMES[Math.floor(Math.random() * GAMES.length)].id)}>🎲 随机开一局</button>
+      </div>
       <div className="games-grid">
-        {GAMES.map((g, i) => (
+        {visibleGames.map((g, i) => (
           <AS key={g.id} d={i * 0.06}>
             <button className="game-card" onClick={() => setActive(g.id)}>
               <div className="game-card-head" style={{ background: g.bg }}>

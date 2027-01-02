@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import { SisterSites } from '../components/Footer'
 
 function useScrollReveal() {
   const ref = useRef(null); const [show, setShow] = useState(false)
@@ -26,19 +27,26 @@ const timeline = [
   { title: '注册github账号 命运的齿轮开始转动', time: '2017 年 3 月', desc: '注册 GitHub 账号，开始了开源之旅（哇我居然这么早就注册了）' },
 ]
 
+const statuses = ['🟢 正在写时尚小垃圾', '☕ 信息学部摸鱼中', '🎮 Steam 喜加一中', '🎵 听歌学日语中']
+
 export default function About() {
+  const [status, setStatus] = useState(0)
   return (
     <div className="page">
       {/* Profile */}
       <AS>
         <div className="about-profile">
-          <img
-            src="https://avatars.githubusercontent.com/u/26668842?v=4"
-            alt="awaqwq233"
-            className="about-avatar"
-          />
+          <div className="profile-photo">
+            <img
+              src="https://avatars.githubusercontent.com/u/26668842?v=4"
+              alt="awaqwq233"
+              className="about-avatar"
+            />
+            <span>awa · everyday little things</span>
+          </div>
           <div className="about-info">
             <h1>awaqwq233</h1>
+            <button type="button" className="status-pill" aria-label={`${statuses[status]}，点击切换状态`} onClick={() => setStatus((status + 1) % statuses.length)}>{statuses[status]}</button>
             <p className="tagline">
               <i className="fas fa-map-pin" style={{ color: 'var(--primary)' }} /> Wuhan University
               &nbsp;·&nbsp; <i className="fas fa-code" /> C# / Python / Web
@@ -48,7 +56,7 @@ export default function About() {
               <a href="https://github.com/awaqwq23" target="_blank" rel="noopener">
                 <i className="fab fa-github" /> GitHub
               </a>
-              <a href="javascript:location.href='mailto:'+['awapwq233','outlook.com'].join('@')">
+              <a href="mailto:awapwq233@outlook.com">
                 <i className="fas fa-envelope" /> Email
               </a>
             </div>
@@ -63,6 +71,13 @@ export default function About() {
           <p>存放点文章，网站、收藏和自己偷的时尚小垃圾（ 学计算机是这样的喵 即使不知道能干什么但还是做了</p>
           <p>本站使用 <strong>React</strong> 构建，部署在 <strong>GitHub Pages</strong> 上。我喜欢你喵！今天也要开心哦</p>
         </div>
+      </AS>
+
+      <AS d={0.12}>
+        <section className="about-section sister-sites-shelf">
+          <h2>🏡 我的其他小站</h2>
+          <SisterSites />
+        </section>
       </AS>
 
       {/* Skills */}

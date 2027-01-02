@@ -24,7 +24,7 @@ export function useTheme() {
     const next = (document.documentElement.getAttribute('data-theme') === 'dark') ? 'light' : 'dark'
     document.documentElement.setAttribute('data-theme', next)
     try { localStorage.setItem('theme', next) } catch (e) { /* ignore */ }
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'dark' ? '#0B1121' : '#1E3A5F')
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'dark' ? '#120F18' : '#FBF7F0')
     listeners.forEach((cb) => cb(next))
   }, [])
 

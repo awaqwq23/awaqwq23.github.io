@@ -1,9 +1,10 @@
-import { lazy, Suspense, useEffect } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef } from 'react'
 import { Routes, Route, useLocation, Link } from 'react-router'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import BackToTop from './components/BackToTop'
 import { useEconomyClock } from './games/aiEconomy'
+import { useTheme } from './hooks/useTheme'
 
 const Home = lazy(() => import('./pages/Home'))
 const Blog = lazy(() => import('./pages/Blog'))
@@ -21,6 +22,27 @@ function ScrollToTop() {
   return null
 }
 
+function RouteProgress() {
+  const bar = useRef(null)
+  useEffect(() => {
+    const update = () => {
+      const height = document.documentElement.scrollHeight - window.innerHeight
+      const fraction = height > 0 ? Math.max(0, Math.min(1, window.scrollY / height)) : 0
+      bar.current.style.transform = `scaleX(${fraction})`
+    }
+    const observer = new ResizeObserver(update)
+    observer.observe(document.body)
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+    }
+  }, [])
+  return <div className="route-progress-bar" ref={bar} aria-hidden="true" />
+}
+
 function NotFound() {
   return (
     <div className="page notfound">
@@ -34,9 +56,19 @@ function NotFound() {
 
 export default function App() {
   useEconomyClock()
+  const { pathname } = useLocation()
+  const routeKey = pathname.split('/')[1].toLowerCase() || 'home'
+  const [theme] = useTheme()
+  useLayoutEffect(() => {
+    document.documentElement.dataset.route = routeKey
+    document.querySelector('meta[name="theme-color"]').content =
+      getComputedStyle(document.documentElement).getPropertyValue('--bg-primary').trim()
+  }, [routeKey, theme])
+
   return (
-    <div className="app">
+    <div className="app" data-route={routeKey}>
       <ScrollToTop />
+      <RouteProgress />
       <Navbar />
       <main className="main-content">
         <Suspense fallback={<div className="route-loading"><i className="fas fa-spinner fa-spin" /><span>正在加载当前页面…</span></div>}><Routes>
